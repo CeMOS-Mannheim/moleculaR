@@ -19,7 +19,7 @@ normalizeIntensity(
 )
 }
 \arguments{
-\item{x}{A native Cardinal object or a temporary legacy MassPeaks list.}
+\item{x}{A native Cardinal MSImagingArrays or MSImagingExperiment object.}
 
 \item{method}{The normalization method, one of
 c('medianFoldChange', 'RMS', 'TIC', 'median', 'IS').}
@@ -52,7 +52,7 @@ medianFoldChange. The default targets Cardinal's byte budget, or 16 MiB.}
 }
 \value{
 Native input returns the same Cardinal class with completed, file-backed
-intensities in a new backing file. Legacy input returns a normalized list.
+intensities in a new backing file.
 }
 \description{
 This normalizes spectral intensities based on a number of different methods.
@@ -70,16 +70,6 @@ Existing queued preprocessing must be processed explicitly before this call.
 Native medianFoldChange requires aligned centroided MSImagingExperiment data.
 Reference-zero features are excluded from ratios; zeroAsMissing controls the
 interpretation of other zeros. Arrays are never aligned implicitly.
-
-On the temporary legacy path, \code{medianFoldChange} is done such that for every spectrum a median
-fold-change of peak intensities is calculated with reference to the mean spectrum
-which is then taken as a normalization factor for that particular spectrum (see
-reference 1). The \code{RMS}, \code{TIC} and \code{median} normalization methods are
-equivalent to their counterparts in other packages (ex. MALDIquant), they are
-just adapted to process centroided data of \code{MassPeak} Objects. Note that for
-\code{medianFoldChange} normalization, it is important to run peak binning beforehand.
-The \code{IS} method assumes the presence of an internal standard at \code{mz} m/z against
-which all intensities are normalized (pixel-wise).
 }
 \references{
 \enumerate{

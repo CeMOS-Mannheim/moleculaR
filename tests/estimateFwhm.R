@@ -49,19 +49,16 @@ stopifnot(fails(estimateFwhm(modality = "unknown")),
 mass <- seq(100, 200, by = 0.002)
 centres <- seq(110, 190, by = 4)
 intensity <- 1 + Reduce(`+`, lapply(centres, function(m) 100 * exp(-0.5 * ((mass - m) / 0.05)^2)))
-spectrum <- MALDIquant::createMassSpectrum(mass = mass, intensity = intensity)
+spectrum <- list(mz = mass, intensity = intensity)
 notice <- messages(measured <- estimateFwhm(spectrum))
 measuredList <- estimateFwhm(list(spectrum), spectraSampling = 1)
 expected <- 2 * sqrt(2 * log(2)) * 0.05
-stopifnot(length(notice) == 0L, inherits(measured, "fwhm"),
+stopifnot(length(notice) == 1L, inherits(measured, "fwhm"),
           near(getFwhm(measured, centres), rep(expected, length(centres)), tolerance = 0.03),
           near(getFwhm(measuredList, centres), getFwhm(measured, centres)))
-centroided <- MALDIquant::createMassPeaks(mass = centres,
-      intensity = rep(100, length(centres)), snr = rep(10, length(centres)),
-      metaData = list(fwhm = rep(expected, length(centres))))
-precomputed <- estimateFwhm(list(centroided), spectraSampling = 1)
+precomputed <- estimateFwhm(data.frame(mz = centres, fwhm = expected, snr = 10))
 stopifnot(near(getFwhm(precomputed, centres), rep(expected, length(centres))))
-flat <- MALDIquant::createMassSpectrum(mass = mass, intensity = rep(1, length(mass)))
+flat <- list(mz = mass, intensity = rep(1, length(mass)))
 stopifnot(fails(estimateFwhm(flat)))
 
 # Plotting and SVG export work for both measured and approximate models.

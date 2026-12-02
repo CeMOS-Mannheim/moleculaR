@@ -7,7 +7,7 @@
 initLipidSearch(swissdb)
 }
 \arguments{
-\item{swissdb:}{The swiss lipids db as dataframe.}
+\item{swissdb}{The swiss lipids db as dataframe.}
 }
 \value{
 an S3 object with three entreis; a list containing lipid entries

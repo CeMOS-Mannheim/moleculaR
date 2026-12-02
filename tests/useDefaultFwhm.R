@@ -4,9 +4,11 @@ near <- function(x, y) isTRUE(all.equal(unname(x), unname(y), tolerance = 1e-12)
 fails <- function(expr) inherits(tryCatch(force(expr), error = identity), "error")
 
 # Default FTICR calibration and preservation of the example curve's shape.
-exampleData <- new.env()
-data("processed-example-Data", package = "moleculaR", envir = exampleData)
-reference <- exampleData$fwhmObj
+calibration <- readRDS(system.file("extdata", "fticr-fwhm-reference.rds", package="moleculaR"))
+curve <- calibration$interpolation
+reference <- fwhm(stats::approxfun(curve$x, curve$y,
+    method=if(curve$method==1L) "linear" else "constant",
+    yleft=curve$yleft, yright=curve$yright, f=curve$f, na.rm=curve$na.rm))
 model <- useDefaultFwhm()
 masses <- c(150, 249, 400, 800, 1100)
 stopifnot(inherits(model, "fwhm"),

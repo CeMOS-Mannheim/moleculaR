@@ -24,15 +24,15 @@ packages <- c(
     # Bioconductor MSI infrastructure.
     "BiocVersion", "Cardinal", "CardinalIO", "matter", "BiocParallel",
 
-    # Existing spectral reference and spatial analysis.
-    "MALDIquant", "MALDIquantForeign", "Matrix",
+    # Native accessors and spatial analysis.
+    "ProtGenerics", "S4Vectors", "Matrix",
     "spatstat.geom", "spatstat.explore", "spatstat.random", "spatstat.utils",
 
     # Existing visualization/application dependencies.
-    "raster", "viridis", "vioplot", "shiny", "shinyWidgets", "shinythemes",
+    "raster", "viridis", "vioplot", "shiny",
 
     # Development and reproducibility tools.
-    "testthat", "roxygen2", "pkgload", "renv"
+    "testthat", "roxygen2", "pkgload", "renv", "rmarkdown", "knitr", "callr"
 )
 missing <- packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
 

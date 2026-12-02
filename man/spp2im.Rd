@@ -24,4 +24,3 @@ an object of type `im` (see `spatstat` documentation).
 \description{
 A method to convert `anlaytePointPattern` objects to `im` objects.
 }
-\keyword{internal}

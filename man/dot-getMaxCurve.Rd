@@ -7,9 +7,9 @@
 .getMaxCurve(x, y, plot = FALSE)
 }
 \arguments{
-\item{x:}{a numeric vector.}
+\item{x}{a numeric vector.}
 
-\item{plot:}{a logical to plot the result for validation purposes. Defaults to FALSE.}
+\item{plot}{a logical to plot the result for validation purposes. Defaults to FALSE.}
 }
 \value{
 Returns the maximum curvature threshold (elbow point) of `x`.

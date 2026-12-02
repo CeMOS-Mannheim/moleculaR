@@ -7,13 +7,12 @@ NULL
 #' This function Calculates the normalized cross correlation between two
 #' images of type `im` (see `spatstat` documentation).
 #'
-#' @param im0:    a reference image object of type `im`.
-#' @param im1:    a second image object of type `im`.
+#' @param im0    a reference image object of type `im`.
+#' @param im1    a second image object of type `im`.
 #' @return
 #' A numeric, the calculated normalized cross correlation
 #'
 #' @export
-#' @keywords internal
 #'
 ncc <- function(im0, im1){
 
@@ -40,13 +39,12 @@ ncc <- function(im0, im1){
 #'  between two
 #' images of type `im` (see `spatstat` documentation).
 #'
-#' @param im0:    a reference image object of type `im`.
-#' @param im1:    a second image object of type `im`.
+#' @param im0    a reference image object of type `im`.
+#' @param im1    a second image object of type `im`.
 #' @return
 #' A numeric, the calculated mean squared error.
 #'
 #' @export
-#' @keywords internal
 #'
 mse <- function(im0, im1){
 
@@ -70,17 +68,16 @@ mse <- function(im0, im1){
 #' This function Calculates the Dice similarity coefficient of two
 #' window objects of type `owin` (see `?spatstat.geom::owin`).
 #'
-#' @param win0:    a reference image object of type `owin`.
-#' @param win1:    a second image object of type `owin`.
-#' @param winBackground: an optional bounding window of type `owin` which acts as
+#' @param win0    a reference image object of type `owin`.
+#' @param win1    a second image object of type `owin`.
+#' @param winBackground an optional bounding window of type `owin` which acts as
 #' the background window for both `win0` and `win1`. This is only used for
 #' visualization.
-#' @param plot:   whether to plot the result.
+#' @param plot   whether to plot the result.
 #' @return
 #' A numeric, the calculated Dice similarity coefficient.
 #'
 #' @export
-#' @keywords internal
 #'
 dsc <- function(win0, win1, winBackground = NULL, plot = FALSE){
 
@@ -146,7 +143,6 @@ dsc <- function(win0, win1, winBackground = NULL, plot = FALSE){
 #' @return an object of type `im` (see `spatstat` documentation).
 #'
 #' @export
-#' @keywords internal
 #'
 
 spp2im <- function(obj, weighted = TRUE, rescale = FALSE, zero.rm = FALSE, ...){
@@ -199,7 +195,6 @@ spp2im <- function(obj, weighted = TRUE, rescale = FALSE, zero.rm = FALSE, ...){
 #' @return an object of type `anlaytePointPattern`.
 #'
 #' @export
-#' @keywords internal
 #'
 
 im2spp <- function(obj, win , rescale = FALSE, zero.rm = TRUE, mzVal = "mz"){

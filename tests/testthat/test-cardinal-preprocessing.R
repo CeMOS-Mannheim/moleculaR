@@ -19,13 +19,9 @@ test_that("FTICR calibration is numeric and preserves knots, defaults and extrap
     reference <- readRDS(system.file("extdata", "fticr-fwhm-reference.rds", package = "moleculaR"))
     expect_true(all(vapply(reference$interpolation, is.atomic, logical(1))))
     expect_equal(getFwhm(useDefaultFwhm(), f$fticrMasses), f$fticrPredictions, tolerance = 1e-12)
-    legacy <- new.env(parent = asNamespace("moleculaR"))
-    sys.source(test_path("..", "fixtures", "legacy", "phase4", "useDefaultFwhm.R"), legacy)
-    grid <- sort(unique(c(seq(50, 2000, length.out = 2001), reference$interpolation$x)))
-    for (anchor in list(NULL, c(massRes = 150000, mass = 400))) {
-        expect_equal(getFwhm(useDefaultFwhm(anchor), grid),
-                     getFwhm(legacy$useDefaultFwhm(anchor), grid), tolerance = 1e-12)
-    }
+    frozen <- readRDS(test_path("..", "fixtures", "legacy", "phase6", "utilities.rds"))
+    expect_equal(getFwhm(useDefaultFwhm(), frozen$grid), frozen$default, tolerance = 1e-12)
+    expect_equal(getFwhm(useDefaultFwhm(c(massRes = 150000, mass = 400)), frozen$grid), frozen$custom, tolerance = 1e-12)
     # A default model must not load any part of the legacy dataset.
     local_mocked_bindings(data = function(...) stop("legacy data load"), .package = "utils")
     expect_s3_class(useDefaultFwhm(), "fwhm")
@@ -226,8 +222,7 @@ test_that("frequency filtering counts positive pixels inclusively and preserves 
 test_that("native preprocessing reaches seeded maps without MALDIquant algorithms", {
     f <- legacy_fixture()
     profile <- phase4_fixture()
-    local_mocked_bindings(detectPeaks = function(...) stop("legacy picker called"),
-        createMassSpectrum = function(...) stop("legacy spectrum created"), .package = "MALDIquant")
+    expect_false("MALDIquant" %in% loadedNamespaces())
     model <- suppressMessages(estimateFwhm(profile$profile))
     x <- make_msi_experiment(f$mz, f$intensity, f$coordinates)
     normalized <- normalizeIntensity(x, "TIC")
@@ -248,12 +243,14 @@ test_that("native preprocessing reaches seeded maps without MALDIquant algorithm
 test_that("native preprocessing workers preserve library environment and backend ownership", {
     backend <- BiocParallel::SnowParam(workers = 2L, progressbar = FALSE)
     previous <- Sys.getenv("R_LIBS", unset = NA_character_)
+    previousAutoload <- Sys.getenv("RENV_CONFIG_AUTOLOADER_ENABLED", unset = NA_character_)
     on.exit({
         BiocParallel::bpstop(backend)
         if (is.na(previous)) Sys.unsetenv("R_LIBS") else Sys.setenv(R_LIBS = previous)
     }, add = TRUE)
     Sys.unsetenv("R_LIBS")
     actual <- normalizeIntensity(phase4_input(), "TIC", BPPARAM = backend)
+    expect_identical(Sys.getenv("RENV_CONFIG_AUTOLOADER_ENABLED", unset = NA_character_), previousAutoload)
     expect_true(is.na(Sys.getenv("R_LIBS", unset = NA_character_)))
     expect_false(BiocParallel::bpisup(backend))
     expected <- normalizeIntensity(phase4_input(), "TIC")

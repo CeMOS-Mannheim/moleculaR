@@ -9,6 +9,7 @@
 # Fresh Snow workers must be able to load dependencies from this isolated
 # library before BiocParallel can export the parent's functions.
 Sys.setenv(R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep))
+Sys.setenv(RENV_CONFIG_AUTOLOADER_ENABLED = "FALSE")
 pkgload::load_all(".", quiet = TRUE)
 
 results <- testthat::test_local(".", reporter = "summary", stop_on_failure = TRUE)

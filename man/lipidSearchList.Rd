@@ -21,4 +21,3 @@ A class to re-arrange lipid listings in the SwissLipid database to facilitate co
 serach. It splits the full database into lipid class-oriented lists. This function is for
 internal use and normally should not be called by the user.
 }
-\keyword{internal}

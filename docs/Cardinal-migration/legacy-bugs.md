@@ -37,6 +37,14 @@ git show Cardinal-dev:docs/Cardinal-migration/legacy-bugs.md
 | LEGACY-002 | Simulation window operations depend on unimported functions being attached | Medium: affected simulation shapes fail | Fixed and validated on main in `323cf40` | Fixed in `e111d98` |
 | LEGACY-003 | A valid rectangular `spwin` causes an error in searchAnalyte | Medium: supported spatial input fails | Fixed and validated on main in `b9a9368` | Handled by Cardinal input in `321e1bc`; temporary sparse path still affected |
 
+### Phase 6 status (2026-12-02)
+
+The temporary sparse extraction backend is retired on Cardinal-dev. Both
+LEGACY-001 and LEGACY-003 are absent from supported native extraction; the public
+sparse constructor/export remain numerical interchange utilities. The original
+reproductions below remain historical, and legacy main's independent repair
+records are unchanged. No frozen fixture or legacy implementation was modified.
+
 ### Legacy repair synchronization (2026-11-25)
 
 Read local `main` at `b9a9368dafc2c51596d67eff83f2136e809091fd` using

@@ -251,17 +251,14 @@ test_that("Snow workers agree with serial extraction and respect backend ownersh
     expect_equal(batch_fields(parallel), batch_fields(expected), ignore_attr = TRUE)
 })
 
-test_that("batch compatibility path and default chunk configuration remain usable", {
+test_that("batch requires native input and default chunk configuration remains usable", {
     f <- legacy_fixture()
     sparse <- sparseIntensityMatrix(Matrix::Matrix(t(f$intensity), sparse = TRUE), f$mz, f$coordinates)
-    # The retained legacy window diagnostic warns on the fixture's hole.
-    actual <- suppressWarnings(batchAnalyteSearch(sparse, batch_model(),
-        m = c(100, 100), verbose = FALSE))
-    expect_equal(actual$n, 2 * length(f$patterns$Gaussian$x))
+    expect_error(batchAnalyteSearch(sparse, batch_model(), m = c(100, 100), verbose = FALSE), "Cardinal")
     expect_error(batchAnalyteSearch(sparse, batch_model(), m = 100,
-        cache = new.env(), verbose = FALSE), "Cardinal input")
+        cache = new.env(), verbose = FALSE), "Cardinal")
     expect_error(batchLipidSearch(sparse, batch_model(), sldb = batch_lipids(),
-        BPPARAM = BiocParallel::SerialParam()), "Cardinal input")
+        BPPARAM = BiocParallel::SerialParam()), "Cardinal")
     previous <- Cardinal::getCardinalChunksize()
     on.exit(Cardinal::setCardinalChunksize(previous), add = TRUE)
     Cardinal::setCardinalChunksize(2)

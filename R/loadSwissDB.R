@@ -3,7 +3,7 @@
 #' This function reads the swisslipids database previously douwnloaded as a file. It keeps the entries at "Species" level and
 #' adds a columns for the number of double bonds.
 #'
-#' @param path: 	path to the SwissLipids database file.
+#' @param path 	path to the SwissLipids database file.
 #' @return
 #' a filtered data frame holding the entries of the swisslipids database at the "species" level. Entries with no
 #' `Abbreviation*` record are removed. Two additional columns are added `numDoubleBond` and `lipidClass` to hold

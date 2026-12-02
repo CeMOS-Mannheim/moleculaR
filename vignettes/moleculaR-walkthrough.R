@@ -1,268 +1,81 @@
-## ----conf, include = FALSE----------------------------------------------------
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  fig.width = 8,
-  fig.height = 6
-)
-
-## ----setup, eval=FALSE, include=TRUE------------------------------------------
-#  # not run
-#  install.packages("devtools")
-#  devtools::install_github("CeMOS-Mannheim/moleculaR", build_vignettes=TRUE)
-#  
-#  library(moleculaR)
-#  
-
-## ----importData, eval=FALSE, include=TRUE-------------------------------------
-#  #-- not run --#
-#  
-#  # read MSI data
-#  imzmlFile         <- "pathToFile.imzML"
-#  msData            <- readCentrData(path = imzmlFile)
-#  
-#  # single spectrum
-#  spectrFile        <- "pathToFile.tsv"
-#  msSpectr          <- readSingleSpect(spectrFile)
-#  
-
-## ----import-mtspc, eval=FALSE, include=TRUE-----------------------------------
-#  #-- not run --#
-#  
-#  # load the metaspace annotations file
-#  pathToMtspc       <- "pathToFile.csv"
-#  mtspc             <- read.csv(file = pathToMtspc, skip = 2, header = TRUE, colClasses = "character")
-#  
-
-## ----import-sldb, eval=FALSE, include=TRUE------------------------------------
-#  #-- not run --#
-#  
-#  # load the processed swisslipids db
-#  pathTosldb        <- system.file("extdata", "swisslipids-speciesOnly-sep2020.tsv", package = "moleculaR", mustWork = TRUE)
-#  sldb              <- loadSwissDB(pathTosldb)
-#  
-
-## ----fwhm-esitmation, eval=FALSE, include=TRUE--------------------------------
-#  #-- not run --#
-#  
-#  # estimate fwhm from msSpectr
-#  fwhmObj           <- estimateFwhm(s = msSpectr)
-#  
-
-## ----fwhm-defaults, eval=FALSE----------------------------------------------
-#  # Approximate instrument models when no profile spectrum is available
-#  fwhmObj <- estimateFwhm() # FTICR: resolving power 123000 at m/z 249
-#  fwhmObj <- estimateFwhm(modality = "TOF-reflector")
-#  fwhmObj <- estimateFwhm(modality = "TIMS-TOF")
-#  fwhmObj <- estimateFwhm(userMassRes = c(massRes = 150000, mass = 400))
-#  getFwhm(fwhmObj, 400) # 400 / 150000
-#  # Measured widths remain preferable: estimateFwhm(s = msSpectr)
-
-## ----preproc, eval=FALSE, include=TRUE----------------------------------------
-#  #-- not run --#
-#  
-#  # bin peaks
-#  msData            <-  MALDIquant::binPeaks(msData,
-#                                             tolerance = getFwhm(fwhmObj, 400)/400, #focusing on lipids
-#                                             method = "relaxed")
-#  
-#  
-#  # filter out peaks which occur in less than 1% of the time
-#  # Note: use 'moleculaR::' namespace to distinguish it from MALDIquant::filterPeaks if MALDIquant is loaded.
-#  msData            <- moleculaR::filterPeaks(x = msData, minFreq = 0.01)
-#  
-#  
-
-## ----load---------------------------------------------------------------------
+## ----setup, include=FALSE-----------------------------------------------------
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 5)
 library(moleculaR)
 
-data("processed-example-Data")
 
-# to see the loaded objects
-ls()
-
-
-## ----plotFwhm-----------------------------------------------------------------
-plot(fwhmObj)
-
-## ----getFwhm------------------------------------------------------------------
-# FWHM at m/z 400
-getFwhm(fwhmObj, 400)
-
-## ----sparseMat----------------------------------------------------------------
-#// create sparse matrix representation
-spData <- createSparseMat(x = msData)
-
-## ----query--------------------------------------------------------------------
-# input by m/z value
-queryMass         <- 788.5447 
-
-## ----ionImage-----------------------------------------------------------------
-# compute the regular ion image - returns an AnalytePiontPattern
-sppIonImage      <- searchAnalyte(m = queryMass, 
-                                  fwhm = getFwhm(fwhmObj, queryMass), 
-                                  spData = spData, 
-                                  wMethod = "sum")
+## ----example------------------------------------------------------------------
+example <- readExampleData()
+msData <- example$msData
+model <- example$fwhmObj
+msData
 
 
-# compute a raster image of the sppIonImage 
-ionImage        <- spatstat.geom::pixellate(sppIonImage,
-                          weights = sppIonImage$marks$intensity,
-                          W = spatstat.geom::as.mask(sppIonImage$window,
-                                                dimyx=c(diff(sppIonImage$window$yrange),
-                                                        diff(sppIonImage$window$xrange))),
-                          padzero = FALSE)
+## ----own-data, eval=FALSE-----------------------------------------------------
+# msData <- readMsi("dataset.imzML", memory = FALSE)
+# # readCentrData() is also available and now returns a native Cardinal object.
+# # Select one run with readMsi(..., run = "sample") when necessary.
 
 
-
-## ----sppmoi, results='hide', warning=FALSE------------------------------------
-# compute spatial point pattern of the analyte
-sppMoi          <- searchAnalyte(m = queryMass, 
-                            fwhm = getFwhm(fwhmObj, queryMass), 
-                            spData = spData,
-                            wMethod = "Gaussian")
+## ----widths-------------------------------------------------------------------
+getFwhm(model, c(249, 788.5447))
+focusPlot(msData, 788.5447, getFwhm(model, 788.5447), pixel = 1)
 
 
-plotAnalyte(sppMoi, analyte = paste0("m/z ", round(queryMass, 4)))
-
-## ----MPM, results='hide', fig.width=12, fig.height=16, warning=FALSE----------
-#// compute MPM - default parameters
-probImg         <- probMap(sppMoi)
-
-txt  <- paste0("m/z ", round(queryMass, 4), " ± ", round(getFwhm(fwhmObj, queryMass), 4))
-
-#// plot everything together
-par(cex.lab = 2, cex.main = 2, cex.axis = 1.5)
-plot(probImg, what = "detailed", analyte = txt, ionImage = ionImage)
+## ----measured, eval=FALSE-----------------------------------------------------
+# profile <- readSingleSpect("profile.tsv", header = FALSE)
+# measured <- estimateFwhm(profile, peakMethod = "diff", SNR = 5,
+#                          peakSampling = .Machine$integer.max)
+# # Supplied widths are another native input:
+# # measured <- estimateFwhm(data.frame(mz = peakMasses, fwhm = widths))
 
 
-
-## ----ion-image-matrix, eval=FALSE-------------------------------------------
-#  myMatrix <- matrix(NA_real_, nrow = 20, ncol = 15)
-#  myMatrix[3:18, 3:13] <- 1
-#  myMatrix[7:13, 6:10] <- 10
-#  sppFromMatrix <- ionImage2spp(myMatrix, orientation = "yx")
-#  mpmFromMatrix <- probMap(sppFromMatrix, bw = 1, seed = 1)
-#  plot(mpmFromMatrix, what = "MPM")
-#  # Optional mass metadata:
-#  sppFromMatrix <- ionImage2spp(myMatrix, orientation = "yx", mzVal = 788.5447)
-
-## ----ion-image-mpm, eval=FALSE----------------------------------------------
-#  # MALDIquant is an additional input format, using [x, y, mass].
-#  ionArray <- MALDIquant::msiSlices(msData, center = queryMass,
-#                                    tolerance = 0.05)
-#  sppFromImage <- ionImage2spp(ionArray)
-#  mpmFromImage <- probMap(sppFromImage, seed = 1)
-#  plot(mpmFromImage, what = "MPM")
-#  ionArrays <- MALDIquant::msiSlices(msData, center = c(queryMass, 810.6),
-#                                     tolerance = 0.05)
-#  sppSecond <- ionImage2spp(ionArrays, slice = 2)
-
-## ----CPPMs, results='hide'----------------------------------------------------
-cat("Batch lipid search is ongoing - this will take several minutes - \n")
-
-lipidHits <- batchLipidSearch(spData = spData, fwhmObj = fwhmObj, sldb = sldb,
-                               adduct = c("M+H", "M+Na", "M+K"),
-                               numCores = 4, 
-                               verifiedMasses = as.numeric(mtspc$mz),
-                               confirmedOnly = TRUE, verbose = TRUE)
-
-lipidHits
-
-## ----metadata-----------------------------------------------------------------
-# show metaData 
-head(lipidHits$metaData)
-
-## ----lipidClasses-------------------------------------------------------------
-# whow all detected lipid classes
-unique(lipidHits$metaData$lipidClass)
-
-## ----CPPM.plot, results='hide', fig.width=12, fig.height=16, warning=FALSE----
-# choose one lipid species
-lipidClass <- "PA(x:x)"
-
-# subset lipidHits
-paHits <- subsetAnalytes(lipidHits, lipidClass == "PA(x:x)")
+## ----single-------------------------------------------------------------------
+mass <- 788.5447
+analyte <- searchAnalyte(mass, getFwhm(model, mass), msData)
+map <- probMap(analyte, bw = 2, seed = 1, verbose = FALSE)
+plot(map, what = "MPM")
 
 
-# compute MPM - default parameters
-probImg    <- probMap(paHits, bwMethod = "scott", sqrtTansform = TRUE)
+## ----collective---------------------------------------------------------------
+combined <- batchAnalyteSearch(msData, model, m = c(760.5851, mass),
+                               verbose = FALSE)
+collective <- probMap(combined, bw = 2, seed = 1, verbose = FALSE)
+plot(collective, what = "MPM")
 
 
-#// plot everything together
-par(cex.lab = 2, cex.main = 2, cex.axis = 1.5)
-plot(probImg, what = "detailed", 
-      analyte = paste0(lipidClass, " - n=", 
-                       length(probImg$sppMoi$metaData$mzVals)))
+## ----lipids, eval=FALSE-------------------------------------------------------
+# lipids <- batchLipidSearch(msData, model, sldb = example$sldb,
+#     adduct = c("M+H", "M+Na"), verifiedMasses = example$mtspc$mz,
+#     confirmedOnly = TRUE)
 
 
-## ----lyso-GPLs----------------------------------------------------------------
-# create a subset representing lysoGPLs
-ofInterest <- c("LPA(x:x)", "LPC(x:x)", "LPE(x:x)", "LPG(x:x)","LPI(x:x)", "LPS(x:x)", 
-                "PA(x:x)", "PC(x:x)", "PE(x:x)","PG(x:x)", "PI(x:x)", "PS(x:x)")
-
-# subset lipidHits
-lysoGPLs <- subsetAnalytes(lipidHits, lipidClass %in% ofInterest)
-
-lysoGPLs
-
-# detected classes
-cat("detected lipid classes: \n")
-unique(lysoGPLs$metaData$lipidClass)
-
-## ----metadataCols-------------------------------------------------------------
-# meta data table columns
-colnames(lysoGPLs$metaData)
-
-## ----adducts,fig.width=12, fig.height=10--------------------------------------
-# detected adducts
-cat("detected adducts: ")
-table(lysoGPLs$metaData$adduct)
+## ----processing---------------------------------------------------------------
+normalized <- normalizeIntensity(msData, "TIC", scale = 1)
+selected <- shrinkData(msData, c(760.5851, mass), model)
+noisy <- superimposeNoise(msData, method = "Gaussian", mz = mass,
+    fwhm = getFwhm(model, mass), seed = 4)
 
 
-# subsetting
-kHits           <- subsetAnalytes(lysoGPLs, adduct == "M+K")
-# or NHits      <- subsetAnalytes(lysoGPLs, adduct == "M+Na")
-# or HHits      <- subsetAnalytes(lysoGPLs, adduct == "M+H")
+## ----aligned, eval=FALSE------------------------------------------------------
+# aligned <- Cardinal::bin(msData, resolution = 10, units = "ppm", method = "sum")
+# aligned <- Cardinal::process(aligned)
+# filtered <- filterPeaks(aligned, minFreq = 0.01)
+# interchange <- createSparseMat(filtered)
 
 
-## ----ions.plot.K, results='hide', fig.width=12, fig.height=16, warning=FALSE----
-
-# compute CPPM
-probImg    = probMap(kHits, bwMethod = "scott", sqrtTansform = TRUE)
-
-if(probImg$sppMoi$n > 50000) {
-  cat("plotting ", format(probImg$sppMoi$n, big.mark = ","), " points - this takes time! \n")
-}
-par(cex.lab = 2, cex.main = 2, cex.axis = 1.5)
-
-plot(probImg, what = "detailed", analyte = paste0("[M+k]+ of (lyso)GPLs - n=", length(probImg$sppMoi$metaData$mzVals)))
+## ----simulation---------------------------------------------------------------
+simulation <- simulatespp(.1, .1, seq_len(10000), radius = 2,
+    backgroundLength = 20, seed = 4, sppPlot = FALSE)
+plotAnalyte(simulation)
 
 
+## ----images-------------------------------------------------------------------
+image <- matrix(c(1, 0, NA, 2, 3, 4), nrow = 2)
+points <- ionImage2spp(image, orientation = "yx", mzVal = "external image")
+points$n
 
 
-## ----subsetting.saturation----------------------------------------------------
-detectedSaturation <- c("sat", "mono-unsat", "di-unsat", "poly-unsat")
-
-
-# subsetting
-satHits             <- subsetAnalytes(lysoGPLs, numDoubleBonds == 0)
-# or monoHits       <- subsetAnalytes(lysoGPLs, numDoubleBonds == 1)
-# or diHits         <- subsetAnalytes(lysoGPLs, numDoubleBonds == 2)
-# or polyHits       <- subsetAnalytes(lysoGPLs, numDoubleBonds > 2)
-
-
-## ----cppms.unsat.plot,results='hide', fig.width=12, fig.height=16, warning=FALSE----
-# compute CPPM
-probImg    = probMap(satHits, bwMethod = "scott", sqrtTansform = TRUE)
-
-if(probImg$sppMoi$n > 50000) {
-  cat("plotting ", format(probImg$sppMoi$n, big.mark = ","), " points - this takes time! \n")
-}
-par(cex.lab = 2, cex.main = 2, cex.axis = 1.5)
-plot(probImg, what = "detailed", analyte = paste0("mono-unsat of ", "(lyso)GPLs", " - n=", length(probImg$sppMoi$metaData$mzVals)))
-
-
-## -----------------------------------------------------------------------------
-sessionInfo()
+## ----shiny, eval=FALSE--------------------------------------------------------
+# runShiny("package-app")
+# runShiny("example-app")
 

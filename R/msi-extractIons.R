@@ -81,7 +81,9 @@
 # A worker returns only positive query values. Sort an unaligned spectrum once,
 # then locate each interval by binary search; duplicates and stored zeros remain.
 .msiAggregateIons <- function(intensity, mz, queries, method) {
-    .msiValidateMasses(mz)
+    # Cardinal/matter may serialize this worker into a different environment.
+    # Resolve package helpers explicitly instead of relying on copied globals.
+    utils::getFromNamespace(".msiValidateMasses", "moleculaR")(mz)
     if (!is.numeric(intensity) || length(intensity) != length(mz) ||
         any(!is.finite(intensity)) || any(intensity < 0)) {
         stop("Retrieved intensities must be finite, non-negative, and match the m/z values.")
@@ -100,7 +102,7 @@
         if (!length(selected)) next
         signal <- intensity[selected]
         values[j] <- switch(method,
-            Gaussian = sum(signal * gaussWeight(mz[selected], queries$mz[j], queries$fwhm[j])),
+            Gaussian = sum(signal * moleculaR::gaussWeight(mz[selected], queries$mz[j], queries$fwhm[j])),
             sum = sum(signal), mean = mean(signal), max = max(signal))
     }
     if (any(!is.finite(values))) stop("Aggregated analyte intensity is not finite.")

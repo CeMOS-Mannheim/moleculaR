@@ -25,4 +25,3 @@ an object of type `anlaytePointPattern`.
 \description{
 A method to convert `im` objects to `anlaytePointPattern` objects.
 }
-\keyword{internal}

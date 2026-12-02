@@ -7,3 +7,11 @@
 ^CARDINAL_MIGRATION_AGENT\.md$
 data-external
 ^LICENSE\.md$
+^planned fixes\.txt$
+^vignettes/old versions$
+^vignettes/shiny-imgs$
+^vignettes/figure$
+^vignettes/.*\.orig$
+^vignettes/moleculaR-walkthrough\.R$
+^vignettes/precompile\.R$
+^tests/fixtures/legacy/.*\.R$

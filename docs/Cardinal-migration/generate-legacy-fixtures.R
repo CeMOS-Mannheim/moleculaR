@@ -1,4 +1,6 @@
 # Rebuild compact scientific references using the preserved pre-migration function.
+# Historical generator: run on the preserved legacy branch/environment, not
+# against the Phase 6 native-only package. Normal tests only read the fixtures.
 # Run from the repository root only when deliberately rebuilding the reference:
 #   Rscript --vanilla docs/Cardinal-migration/generate-legacy-fixtures.R
 #

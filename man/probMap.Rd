@@ -52,9 +52,7 @@ same input `sppMoi`}
 
 \item{verbose}{whether to output progress.}
 
-\item{csrIntensities}{How the intensities for the csrMoi model are generated, c("resample", "Poisson", "Gaussian").}
-
-\item{...:}{arguments passed to `plot` for bandwidth plotting when `bwMethod="spAutoCor"`.}
+\item{...}{arguments passed to `plot` for bandwidth plotting when `bwMethod="spAutoCor"`.}
 }
 \value{
 #' An S3 object of type molProbMap with the following entries \cr

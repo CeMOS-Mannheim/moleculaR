@@ -7,6 +7,7 @@
 #' @param x 	mass shift; the distance (in Da) from the theoretical mass that is being searched to the measured masses in a spectrum.
 #' @param m a numeric, the theoretical mass.
 #' @param fwhm a numeric, the estimated fwhm as a function of m/z, see `?estimateFwhm`.
+#' @param ionMode Optional negative/positive ionization indicators used for plot ticks.
 #' @param plot whether to plot.
 #' @param savePlot whether to save a plot as svg.
 #' @param path path to the saved plot.
@@ -61,9 +62,8 @@ gaussWeight   <- function(x, m, fwhm, ionMode = NA, plot = FALSE, savePlot = FAL
        if(savePlot)
        {
               # plot the the detecetd martix-pixels ontop of the optical image
-              Cairo::Cairo(file = path,
-                           width = 3000, height = 2000, type = "svg",# units = "px",
-                           dpi = 100) #"auto"
+              grDevices::svg(filename = path, width = 30, height = 20)
+              on.exit(grDevices::dev.off(), add = TRUE)
 
               par(las = 2, mar = c(10, 5, 5, 5), cex = 3)
               gx     <- seq(m-(10*s), m+(10*s), s/10)
@@ -92,7 +92,6 @@ gaussWeight   <- function(x, m, fwhm, ionMode = NA, plot = FALSE, savePlot = FAL
 
 
 
-              dev.off()
        }
 
        return(w)

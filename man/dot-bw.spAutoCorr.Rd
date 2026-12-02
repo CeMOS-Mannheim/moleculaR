@@ -13,15 +13,15 @@
 )
 }
 \arguments{
-\item{sppMoi:}{The spatial point pattern, object of type `ppp`.}
+\item{sppMoi}{The spatial point pattern, object of type `ppp`.}
 
-\item{bw:}{bandwidth steps at which to compute density and the corresponding Moran's I statistic.}
+\item{bw}{bandwidth steps at which to compute density and the corresponding Moran's I statistic.}
 
-\item{plot:}{whether to plot the result.}
+\item{plot}{whether to plot the result.}
 
-\item{verbose:}{whether to output progress.}
+\item{verbose}{whether to output progress.}
 
-\item{...:}{arguments passed to `plot` for bandwidth plotting.}
+\item{...}{arguments passed to `plot` for bandwidth plotting.}
 }
 \value{
 A numeric, the estimated Gaussian bandwidth.
@@ -30,4 +30,4 @@ A numeric, the estimated Gaussian bandwidth.
 This function computes the Gaussian bandwidth based on sensitivity analysis of spatial autocorrlation.
 This is used internally in `moleculaR::probMap`.
 }
-\keyword{internal}
+\keyword{spatial}

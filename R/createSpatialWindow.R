@@ -3,13 +3,13 @@
 #' This function creates `spatstat.geom::owin` polygonal spatial window which represents
 #' the boundaries of the tissue under study.
 #'
-#' @param pixelCoords: 	a data frame with x and y columns containing the coordinates
+#' @param pixelCoords 	a data frame with x and y columns containing the coordinates
 #' of all pixels within a given MSI data. A `matrix` will be coerced into a
 #' data frame.
-#' @param isPolygon: a logical, whether `pixelCoords` represents the coordinates
+#' @param isPolygon a logical, whether `pixelCoords` represents the coordinates
 #' of a polygon or not.
-#' @param clean: logical, whether to fill holes created by missing pixels.
-#' @param plot:  whether to plot.
+#' @param clean logical, whether to fill holes created by missing pixels.
+#' @param plot  whether to plot.
 #' @param pixelSize Optional positive pixel width (one number for square pixels,
 #' or x and y widths). For pixel coordinates, fixes the grid spacing instead of
 #' inferring it from observed positions. Supports single rows or columns and

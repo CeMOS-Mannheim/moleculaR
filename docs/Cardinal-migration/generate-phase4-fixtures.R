@@ -1,4 +1,6 @@
 # Deliberately capture the Phase 3 baseline before modifying preprocessing.
+# Historical generator: run with the preserved Phase 3 package/environment.
+# Phase 6 no longer bundles the legacy data or supports legacy spectral inputs.
 # Run from the repository root with the isolated migration library available.
 # This OVERWRITES phase4 fixtures and the extracted numeric FTICR reference;
 # ordinary regression tests must only read these artifacts.

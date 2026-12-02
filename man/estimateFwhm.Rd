@@ -28,7 +28,6 @@ estimateFwhm(
 with mz/intensity vectors, a list of those profiles, a native Cardinal
 object with known profile status, or an mz/fwhm table of precomputed widths
 (optional snr column). A numeric m/z vector can be paired with intensity.
-Existing MALDIquant spectra/lists remain temporarily supported. Omit or
 supply NULL to use \code{\link[=useDefaultFwhm]{useDefaultFwhm()}}.}
 
 \item{spectraSampling}{an integer specifying how many spectra should be used for fwhm estimation
@@ -38,8 +37,7 @@ supply NULL to use \code{\link[=useDefaultFwhm]{useDefaultFwhm()}}.}
 the lower the faster. Defaults to 1000.}
 
 \item{numCores}{Positive worker count for native Cardinal processing. The
-default is serial; values above one use Snow workers. Legacy inputs retain
-their existing platform-specific behavior.}
+default is serial; values above one use Snow workers.}
 
 \item{smoothingMethod}{a character, one of \code{c('loess','superSmoother')}, the method that is used for fitting a smoothing curve to
 represent fwhm as a function of m/z. Defaults to \code{loess} which produced better fits but takes
@@ -104,11 +102,6 @@ Known centroided or unknown-status Cardinal input cannot supply measured
 widths directly. Use a native mz/fwhm table when widths were measured elsewhere.
 Invalid/unbounded calculated widths are discarded with a warning and recorded;
 at least five distinct valid width samples are required for native fitting.
-
-If \code{s} is a list of centroided \code{MassPeaks} objects, the function assumes that FWHM values have been
-(externally) pre-computed and attached to each centroided spectrum (\code{MassPeaks} object) via the
-\code{metaData} slot (see \code{?MALDIquant::MassPeaks}) such that for every centroided spectrum \code{s[[i]]} the
-FWHM values corresponding to all detected peaks \code{s[[i]]@mass} are stored in \code{s[[i]]@metaData$fwhm}.
 }
 \examples{
 fticr <- estimateFwhm()

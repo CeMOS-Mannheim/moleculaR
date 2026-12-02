@@ -7,7 +7,7 @@
 "test-cardinal-batch.R","optional cache reuses only equivalent spectra, queries and processing states",9,0,FALSE,FALSE,0,9
 "test-cardinal-batch.R","a batch reads each spectrum once and cache hits perform no spectral reads",6,0,FALSE,FALSE,0,6
 "test-cardinal-batch.R","Snow workers agree with serial extraction and respect backend ownership",13,0,FALSE,FALSE,0,13
-"test-cardinal-batch.R","batch compatibility path and default chunk configuration remain usable",5,0,FALSE,FALSE,0,5
+"test-cardinal-batch.R","batch requires native input and default chunk configuration remains usable",5,0,FALSE,FALSE,0,5
 "test-cardinal-batch.R","cache hits refresh lipid labels and confirmation without re-reading spectra",5,0,FALSE,FALSE,0,5
 "test-cardinal-extraction.R","all aggregations follow hand-calculated spectra in pixel order",12,0,FALSE,FALSE,0,12
 "test-cardinal-extraction.R","inclusive boundaries, duplicate and unsorted peaks are explicit",8,0,FALSE,FALSE,0,8
@@ -19,7 +19,7 @@
 "test-cardinal-import.R","multi-run import supports exact run selection without mixing coordinates",4,0,FALSE,FALSE,0,4
 "test-cardinal-import.R","invalid paths, missing binaries, corrupt files and options fail",14,0,FALSE,FALSE,0,14
 "test-cardinal-legacy-spatial.R","equivalent spectra reproduce the fixed legacy extraction reference",65,0,FALSE,FALSE,0,65
-"test-cardinal-legacy-spatial.R","temporary legacy sparse dispatch preserves existing aggregation",12,0,FALSE,FALSE,0,12
+"test-cardinal-legacy-spatial.R","matrix interchange is explicit and native extraction remains authoritative",2,0,FALSE,FALSE,0,2
 "test-cardinal-legacy-spatial.R","unaligned observed-peak means differ by the documented denominator",3,0,FALSE,FALSE,0,3
 "test-cardinal-legacy-spatial.R","strict mass windows quantify the nearest-index boundary difference",3,0,FALSE,FALSE,0,3
 "test-cardinal-legacy-spatial.R","unchanged probMap reproduces seeded legacy densities and classifications",26,0,FALSE,FALSE,0,26
@@ -32,8 +32,8 @@
 "test-cardinal-preprocessing.R","median and aligned fold-change workers preserve documented observed/zero semantics",13,0,FALSE,FALSE,0,13
 "test-cardinal-preprocessing.R","normalization validates queues and output, keeps zero spectra, and preserves source files",15,0,FALSE,FALSE,0,15
 "test-cardinal-preprocessing.R","frequency filtering counts positive pixels inclusively and preserves metadata",22,0,FALSE,FALSE,0,22
-"test-cardinal-preprocessing.R","native preprocessing reaches seeded maps without MALDIquant algorithms",6,0,FALSE,FALSE,0,6
-"test-cardinal-preprocessing.R","native preprocessing workers preserve library environment and backend ownership",5,0,FALSE,FALSE,0,5
+"test-cardinal-preprocessing.R","native preprocessing reaches seeded maps without MALDIquant algorithms",7,0,FALSE,FALSE,0,7
+"test-cardinal-preprocessing.R","native preprocessing workers preserve library environment and backend ownership",6,0,FALSE,FALSE,0,6
 "test-cardinal-preprocessing.R","Cardinal byte budgets remain distinct from record counts",6,0,FALSE,FALSE,0,6
 "test-cardinal-shiny.R","Shiny uploads, auxiliary files and cleanup are owned and bounded",14,0,FALSE,FALSE,0,14
 "test-cardinal-shiny.R","Shiny input parsing and mass bounds do not construct a global intensity representation",16,0,FALSE,FALSE,0,16
@@ -43,6 +43,15 @@
 "test-cardinal-shiny.R","Shiny lipid groups preserve annotations and explicit standardization errors",15,0,FALSE,FALSE,0,15
 "test-cardinal-shiny.R","Shiny session actions invalidate correctly and close only owned files",31,0,FALSE,FALSE,0,31
 "test-cardinal-shiny.R","both Shiny interfaces use namespaced native workflows and validate launch choices",17,0,FALSE,FALSE,0,17
+"test-cardinal-utilities.R","public utilities remain discoverable without legacy spectral dependencies",11,0,FALSE,FALSE,0,11
+"test-cardinal-utilities.R","focused plots read one spectrum and preserve target-width-color pairing",20,0,FALSE,FALSE,0,20
+"test-cardinal-utilities.R","Gaussian SVG export uses a public standard device and restores the caller device",3,0,FALSE,FALSE,0,3
+"test-cardinal-utilities.R","sparse export retains feature orientation, duplicates, zeros and metadata",7,0,FALSE,FALSE,0,7
+"test-cardinal-utilities.R","mass selection streams strict intervals and retains empty acquired pixels",15,0,FALSE,FALSE,0,15
+"test-cardinal-utilities.R","all noise methods reproduce saved aligned legacy references and retain native metadata",86,0,FALSE,FALSE,0,86
+"test-cardinal-utilities.R","unaligned noise inserts theoretical peaks and derived files never overwrite inputs",7,0,FALSE,FALSE,0,7
+"test-cardinal-utilities.R","an interrupted derived writer removes only its newly owned files",3,0,FALSE,FALSE,0,3
+"test-cardinal-utilities.R","example regeneration exports a portable native pair and refuses existing files",8,0,FALSE,FALSE,0,8
 "test-spatstat-namespaces.R","the package namespace contains no dynamic spatstat copies",9,0,FALSE,FALSE,0,9
 "test-spatstat-namespaces.R","spatial combination, image conversion, and expression evaluation work",11,0,FALSE,FALSE,0,11
 "test-spatstat-namespaces.R","all simulation shapes resolve their geometry explicitly",7,0,FALSE,FALSE,0,7

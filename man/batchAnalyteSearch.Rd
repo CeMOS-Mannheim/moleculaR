@@ -20,8 +20,7 @@ batchAnalyteSearch(
 )
 }
 \arguments{
-\item{spData}{A native Cardinal `MSImagingArrays` or `MSImagingExperiment`,
-or a temporary legacy `sparseIntensityMatrix`.}
+\item{spData}{A native Cardinal `MSImagingArrays` or `MSImagingExperiment`,}
 
 \item{fwhmObj}{an S3 object of type `fwhm` with the estimated fwhm data.}
 
@@ -31,8 +30,7 @@ spatial window out of the coordinates of all points of the dataset stored in `sp
 \item{m}{a numeric vector of m/z values of interest.}
 
 \item{numCores}{Number of workers. Cardinal uses serial execution by default
-and a cross-platform BiocParallel SnowParam for values greater than one.
-The legacy path uses `parallel::mclapply` and is serial on Windows.}
+and a cross-platform BiocParallel SnowParam for values greater than one.}
 
 \item{wMethod}{wighting method; c("Gaussian", "sum", "max", "mean").}
 
@@ -42,8 +40,7 @@ annotation result.}
 
 \item{confirmedOnly}{if `TRUE`, returns detections only if confirmed by `verifiedMasses`.}
 
-\item{verbose}{Logical; show pixel-block progress for Cardinal input. The
-legacy path ignores this when `numCores > 1`.}
+\item{verbose}{Logical; show pixel-block progress for Cardinal input.}
 
 \item{chunkSize}{Cardinal input only: positive integer number of pixels per
 block. NULL uses Cardinal's configured chunk size or number of chunks.}

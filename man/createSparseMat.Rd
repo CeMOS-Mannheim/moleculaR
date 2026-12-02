@@ -2,20 +2,22 @@
 % Please edit documentation in R/createSparseMat.R
 \name{createSparseMat}
 \alias{createSparseMat}
-\title{Creates a sparse matrix from a list of 'MassPeaks' objects}
+\title{Export aligned Cardinal intensities as a sparse matrix}
 \usage{
-createSparseMat(x)
+createSparseMat(x, featureChunkSize = NULL)
 }
 \arguments{
-\item{x:}{a list of \code{MassPeaks objects}.}
+\item{x}{An aligned Cardinal MSImagingExperiment with completed processing.
+Align or bin MSImagingArrays explicitly with Cardinal first.}
+
+\item{featureChunkSize}{Optional feature rows per block; see [filterPeaks()].}
 }
 \value{
-An S3 class 'sparseIntensityMatrix' with three slots; 'spmat' - sparse matrix
-of type 'Matrix::dgCMatrix' holding the spectral intensities (see \code{?Matrix::sparseMatrix}),
-'mzAxis' - a numeric holding all m/z bins (in Da) and, finally, 'coordinates' - a two-column matrix
-holding the coordinates of the spectra which are stored in rows of 'spmat'.
+A [sparseIntensityMatrix()] containing a dgCMatrix, the measured
+  shared mass axis and acquisition-order coordinates. Output memory grows
+  with all nonzero spectral values; this is an opt-in whole-data export.
 }
 \description{
-The sparse matrix is created via 'Matrix::sparseMatrix'. This type
-of representation speeds-up computation compared to 'MALDIquant::MassPeaks'.
+Explicit interchange utility for workflows needing a pixel-by-feature
+Matrix matrix. Probability mapping uses Cardinal objects directly.
 }

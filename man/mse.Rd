@@ -7,9 +7,9 @@
 mse(im0, im1)
 }
 \arguments{
-\item{im0:}{a reference image object of type `im`.}
+\item{im0}{a reference image object of type `im`.}
 
-\item{im1:}{a second image object of type `im`.}
+\item{im1}{a second image object of type `im`.}
 }
 \value{
 A numeric, the calculated mean squared error.
@@ -19,4 +19,3 @@ This function Calculates the mean squared error
  between two
 images of type `im` (see `spatstat` documentation).
 }
-\keyword{internal}

@@ -494,3 +494,98 @@ Confirmed and suspected legacy defects are tracked separately in
   replace remaining legacy example/vignette/API paths, remove MALDIquant and
   compatibility dependencies, update documentation/data/NAMESPACE/renv.lock and
   verify installation/tests without MALDIquant. Phase 7 covers large-scale work.
+
+
+## 2026-12-02 — Step 19: Phase 6 audit and public utility policy
+
+- Confirmed clean Cardinal-dev at ba400cf. Inspected remaining spectral adapters,
+  public exports, utility implementations, old data/vignettes and test dependencies.
+- Recorded D026-D028 before implementation. Preserve public utilities and expose
+  shrinkData/simulatespp; replace spectral inputs and remove legacy backends.
+- Identified focusPlot, superimposeNoise, .shrinkData, createSparseMat,
+  readCentrData and recreateExData, plus legacy dispatch in extraction,
+  normalization/filtering/FWHM and tests that still load legacy objects.
+- Validation and measured limitations will be recorded as implementation proceeds.
+
+## 2026-12-02 — Step 20: native public utilities and independent references
+
+- Replaced the remaining spectral adapters and temporary legacy dispatch with
+  native Cardinal paths. Kept all previous exports; added shrinkData,
+  readExampleData and the existing simulatespp to the documented public API.
+- Added streamed derived mass/intensity output with metadata/provenance, safe
+  new destinations and partial-write cleanup. focusPlot reads one pixel and
+  keeps unsorted targets paired with widths/colors; noise supports both classes.
+- Before removing the old runtime data, replayed ba400cf's noise implementation
+  and frozen Phase 4 FTICR code into a new compact phase6/utilities.rds reference.
+  All four seeded noise methods agree on equivalent aligned numerical inputs;
+  dense-grid default/custom FTICR predictions are preserved. Earlier fixtures
+  and frozen sources were not regenerated or modified.
+- The new utility suite passes 154 assertions, covering native/file-backed
+  storage, empty spectra, strict boundaries, plotting, metadata, input checks,
+  source immutability, public exports, reproducible simulation, portable example
+  export and the saved noise references. Final suite counts follow.
+- Replaced ordinary legacy replay/data-loading tests with saved numerical
+  evidence; removed runtime legacy RData and retired internal searchLipid/code.
+  Historical code stays in Git and frozen fixtures. Native matrices remain an
+  explicit aligned-data interchange utility, not an extraction backend.
+- Updated all public roxygen help, parameter syntax and method signatures,
+  removed internal-only labels from public utilities, replaced the optional
+  Cairo SVG path with the standard graphics device, and began native README/
+  walkthrough and dependency cleanup. Vignette tooling is now available in the
+  project library (rmarkdown 2.32/tinytex 0.62); no global library was changed.
+
+## 2026-12-02 — Step 21: archive isolation, vignette and worker corrections
+
+- The complete source suite passed 980 assertions across 57 tests after the
+  utility migration. An initial matrix assertion compared incidental row names;
+  corrected it to compare numeric contents, with coordinates checked separately.
+- The first isolated archive built and evaluated the full HTML vignette. It
+  exposed missing helper resolution in two installed Snow paths and a too-small
+  SVG device for the preserved large-font layout. Corrected the SVG dimensions;
+  its device/weight regression passes without Cairo.
+- Recorded D029 and made serialized worker helper lookups explicit through the
+  package namespace. Owned startup prevents renv profiles from replacing the
+  selected library and restores both environment variables. Installed checks
+  expose their actual temporary library to caller-started backends. Fresh
+  installed native-only Snow extraction and normalization now pass.
+- Corrected remaining help argument mismatches and declared the existing idx
+  data-mask binding. All 44 original public exports are retained. Parsed
+  expressions in R/probMap.R are identical to ba400cf; scientific fixtures and
+  native example/calibration assets remain unchanged. No tolerances were loosened.
+- Updated the lockfile from declared dependencies/development tools, removing
+  legacy and unused imports. It reflects pre-existing installed-version drift
+  for S7/sass/shiny/terra; this phase did not upgrade those packages. The native
+  dependency library contains neither legacy spectral package. Final complete
+  source/archive results follow after the worker regression rerun.
+
+
+## 2026-12-02 -- Step 22: complete Phase 6 native-only package validation
+
+- Final source and installed-package suites each pass **981 assertions across
+  57 tests**, with zero failures/errors/test warnings/skips. Nine public-utility
+  tests provide 160 assertions. Backend environment restoration is covered.
+- The native source archive builds/installs and R CMD check --no-manual reports
+  **Status: OK: zero errors, warnings and notes**. All four standalone scripts,
+  examples, evaluated native HTML vignette and independent vignette rebuild pass.
+  Earlier package-check warning/note categories are resolved. Manual PDF generation
+  remains disabled; startup build-version/network index notices are separate.
+- The isolated check library cannot resolve MALDIquant or MALDIquantForeign.
+  Fresh installed Snow extraction/normalization and the complete archive suite
+  pass there. Updated phase6-environment.txt, package-build/check.txt and the
+  per-test CSV retain evidence. validate-phase6.R reproduces this isolation.
+- Installed the validated source archive into the repository-local migration
+  library after successful checks; user/global libraries were not modified.
+- Controlled utility comparison CSV records maximum absolute difference zero
+  for four noise methods on both representations and default/custom FTICR on a
+  2,001-point grid. Its script uses only native inputs and immutable references.
+- Completed the dependency/public utility audit, README, native walkthrough,
+  generated help/NAMESPACE/Collate, environment setup/snapshot tooling, historical
+  generator guidance and phase-6.md. All 44 original public exports remain;
+  shrinkData/readExampleData/simulatespp add three discoverable public APIs.
+- Original scientific fixtures and native example/calibration assets are
+  unchanged. Installed package size is 38.7 MB versus the previous 51.7 MB;
+  no new execution-memory or large-scale performance claim is made.
+- Phase 6 is complete in the recorded Windows/runtime scope. Phase 7 remains
+  larger-acquisition benchmarking, broader biological/scale checks and other
+  platforms; browser automation and manual PDF production are also unvalidated.
+  No probability-map algorithm or numerical comparison tolerance was changed.

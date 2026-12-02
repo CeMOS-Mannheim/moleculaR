@@ -1,5 +1,8 @@
 # Phase 5: Cardinal Shiny integration
 
+This phase is a historical milestone. Phase 6 public utility/dependency cleanup
+and native-only package validation are recorded in [phase-6.md](phase-6.md).
+
 Implemented on Cardinal-dev, starting at 8b61395. Decisions D021-D025 are in
 scientific-decisions.md; implementation and validation steps are in change-log.md.
 

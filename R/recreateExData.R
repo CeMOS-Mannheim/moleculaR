@@ -1,159 +1,67 @@
-#' Re-create example data
+#' Export a portable native example dataset
 #'
-#' This function is for internal use only. It re-creates the example data used within the package.
-#'
-#' @param pathToImzml:        path to imzML file.
-#' @param pathToSingleSpctr:  path to the single spectrum tsv file.
-#' @param pathToSldb:         path to the swisslipids database tsv file.
-#' @param pathToMtspc:        path to the Metaspace annotation csv file.
-#' @param shrink:             whether to shrink the msData to only retain the identified m/z in
-#' the Metaspace annotation file.
-#' @param saveTo:             where to save the resulting example data.
-#' @return
-#' Saves a RData file of the example data.
-#'
+#' Prepare a dataset for examples or other MSI workflows. No global alignment,
+#' frequency filter or normalization is performed implicitly.
+#' @param pathToImzml Path to a known-centroided imzML/ibd pair.
+#' @param pathToSingleSpctr Optional separate profile TSV for measured FWHM.
+#'   NULL uses the preserved default FTICR model.
+#' @param pathToSldb Optional species TSV; NULL uses packaged lipid metadata.
+#' @param pathToMtspc Optional annotation CSV with mz (METASPACE exports accepted).
+#' @param shrink Logical; retain annotation mass windows using [shrinkData()].
+#' @param saveTo Existing output directory. Existing example files are refused.
+#' @param header Logical; whether the separate profile TSV has a header.
+#' @return Invisibly, a list with imzML and metadata paths. The imzML/ibd pair
+#'   and example-metadata.rds together form a portable dataset. The metadata file
+#'   contains the FWHM model, annotation masses, species table and provenance;
+#'   it contains no live Cardinal object or temporary input path.
+#' @seealso [readExampleData()], [readMsi()]
 #' @export
-#' @keywords internal
-#'
-recreateExData     <- function(pathToImzml, pathToSingleSpctr = NULL,
-                              pathToSldb = NULL, pathToMtspc = NULL,
-                              shrink = TRUE, saveTo = getwd()) {
-
-
-
-      #// read the file into R
-      cat("loading imzML data .. \n")
-      msData      <- readCentrData(path = pathToImzml)
-
-
-
-      #// single spectrum -  load a local tsv file
-      if(is.null(pathToSingleSpctr)){
-            pathToSingleSpctr <- system.file("extdata",
-                                            "pos-XIII-82492-singleSpectrum.tsv",
-                                            package = "moleculaR",
-                                            mustWork = TRUE)
-
-      }
-      cat("reading single spectrum  .. \n")
-      msSpectr    <- readSingleSpect(pathToSingleSpctr)
-
-
-      #// load the processed swisslipids db internally
-      if(is.null(pathToSldb)){
-            pathToSldb <- system.file("extdata", "swisslipids-speciesOnly-sep2020.tsv",
-                                     package = "moleculaR", mustWork = TRUE)
-
-      }
-      cat("loading SwissLipids data .. \n")
-      sldb        <- loadSwissDB(pathToSldb)
-
-
-      #// load the metaspace annotations file
-      if(is.null(pathToMtspc)) {
-            pathToMtspc <- system.file("extdata", "metaspace_annotations.csv",
-                                      package = "moleculaR", mustWork = TRUE)
-      }
-      mtspc       <- read.csv(file = pathToMtspc, skip = 2,header = TRUE, colClasses = "character")
-
-
-      #// pre-processing
-
-      #// estimate fwhm from msSpectr ----
-      cat("preprocessing: fwhm estimation .. \n")
-      fwhmObj        <- estimateFwhm(s = msSpectr, plot = FALSE)
-
-
-      # bin peaks
-      cat("preprocessing: peak binning .. \n")
-      msData      <-  MALDIquant::binPeaks(msData,
-                                          tolerance = getFwhm(fwhmObj, 400)/400, #focusing on lipids
-                                          method = "relaxed")
-
-
-      # filter out peaks which occur in less than 1% of the time - the
-      # built-in function of MALDIquant crashes for bigger datasets
-      cat("preprocessing: peak filtration .. \n")
-      msData      <- filterPeaks(x = msData, minFreq = 0.01)
-
-
-      # normalization
-      #msData     <- foldChangeNorm(msData) <-- this is optional
-
-
-      #// create spatial window
-      #spwin       <- as.polygonal(owin(mask = as.data.frame(MALDIquant::coordinates(msData))))
-      #spwin$bdry  <- spwin$bdry[-2] # fix the small glitch
-
-      #// shrink msData
-      if(shrink){
-            cat("preprocessing: shrinking data .. \n")
-            msData<- .shrinkData(x = msData, mzKeep = as.numeric(mtspc$mz), fwhmObj = fwhmObj)
-
-      }
-
-      #// create sparseIntensityMatrix representation
-      cat("preprocessing: creating sparseIntensityMatrix .. \n")
-      spData      <- createSparseMat(msData)
-
-
-      #// remove everything else
-      rm(pathToImzml, pathToSingleSpctr, pathToSldb, pathToMtspc,
-         shrink, msSpectr)
-
-      #// save image to working dir
-      save(list = c("msData", "sldb", "mtspc", "fwhmObj"),
-           file = file.path(saveTo, "processed-example-Data.RData"), compress = TRUE)
-
-
-      cat("Done. \n")
-      return(NULL)
-
+recreateExData <- function(pathToImzml, pathToSingleSpctr = NULL,
+                           pathToSldb = NULL, pathToMtspc = NULL,
+                           shrink = TRUE, saveTo = getwd(), header = FALSE) {
+    if (!is.character(saveTo) || length(saveTo) != 1L || is.na(saveTo) || !dir.exists(saveTo)) stop("saveTo must be an existing directory.")
+    if (!is.logical(shrink) || length(shrink) != 1L || is.na(shrink)) stop("shrink must be TRUE or FALSE.")
+    targets <- file.path(saveTo, c("example.imzML", "example.ibd", "example-metadata.rds"))
+    # The writer can also emit run/pixel metadata sidecars. Use a private staging
+    # directory and refuse any destination collision before publishing files.
+    if (any(file.exists(targets))) stop("Example output already exists.")
+    data <- readMsi(pathToImzml, verbose = FALSE)
+    .msiValidate(data, extraction = TRUE)
+    model <- if (is.null(pathToSingleSpctr)) useDefaultFwhm() else
+        suppressMessages(estimateFwhm(readSingleSpect(pathToSingleSpctr, header = header), peakSampling = .Machine$integer.max))
+    lipidPath <- system.file("extdata", "shiny-example", "swisslipids-species.rds", package = "moleculaR", mustWork = TRUE)
+    lipids <- if (is.null(pathToSldb)) readRDS(lipidPath) else loadSwissDB(pathToSldb)
+    if (is.null(pathToMtspc)) pathToMtspc <- system.file("extdata", "shiny-example", "annotations.csv", package = "moleculaR", mustWork = TRUE)
+    masses <- .shinyAnnotations(pathToMtspc)
+    staging <- tempfile("moleculaR-example-", tmpdir = saveTo)
+    dir.create(staging)
+    staging <- normalizePath(staging, winslash = "/", mustWork = TRUE)
+    parent <- normalizePath(saveTo, winslash = "/", mustWork = TRUE)
+    on.exit({
+        if (identical(dirname(staging), parent) &&
+            startsWith(basename(staging), "moleculaR-example-")) unlink(staging, recursive = TRUE)
+    }, add = TRUE)
+    if (shrink) data <- shrinkData(data, masses, model, outfile = file.path(staging, "selected"))
+    Cardinal::writeMSIData(data, file = file.path(staging, "example.imzML"), bundle = FALSE,
+        intensity.type = "float64", verbose = FALSE, BPPARAM = BiocParallel::SerialParam())
+    saveRDS(list(fwhmObj = model, verifiedMasses = masses, sldb = lipids,
+        provenance = list(source = basename(pathToImzml), centroided = TRUE, shrunk = shrink,
+            widthSource = if (is.null(pathToSingleSpctr)) "default FTICR" else basename(pathToSingleSpctr),
+            selection = "inclusive three-sigma intervals; no automatic alignment or filtering")),
+        file.path(staging, "example-metadata.rds"))
+    files <- list.files(staging, full.names = TRUE)
+    files <- files[!grepl("selected[.](mz|intensity)[.]bin$|[.]log$", files)]
+    destination <- file.path(saveTo, basename(files))
+    if (any(file.exists(destination))) stop("Example metadata sidecar already exists.")
+    published <- character()
+    complete <- FALSE
+    on.exit(if (!complete) unlink(published), add = TRUE)
+    for (i in seq_along(files)) {
+        if (!file.copy(files[i], destination[i], overwrite = FALSE)) stop("Could not publish example files.")
+        published <- c(published, destination[i])
+    }
+    # Verify the exported pair before its temporary spectral backing is removed.
+    .msiValidate(readMsi(targets[1], verbose = FALSE), extraction = TRUE)
+    complete <- TRUE
+    invisible(list(imzML = targets[1], metadata = targets[3]))
 }
-
-
-#' Shrink data
-#'
-#' This function is for internal use only. It tries to shrink MSI data (in terms of size) for including it within
-#' a package.
-#'
-#' @param x: 	   Dataset, a list of \code{MALDIquant::MassPeaks} objects.
-#' @param mzKeep: numeric vector, m/z values to retain.
-#' @param fwhmObj: the 'fwhm' S3 object. See \code{?moleculaR::estimateFwhm}.
-#' @return
-#' Filtered list of \code{MALDIquant::MassPeaks} objects.
-#'
-#' @export
-#' @keywords internal
-#'
-.shrinkData     <- function(x, mzKeep, fwhmObj) {
-
-   if(!MALDIquant::isMassPeaksList(x)) {
-      stop("x must be a list of MassPeaks objects.\n")
-   }
-
-   mzKeep      <- sort(mzKeep)
-   x           <- lapply(x, FUN = function(i) {
-
-      xm       <- MALDIquant::mass(i)
-      xkpIdx   <- MALDIquant::match.closest(x = mzKeep,
-                                           table = xm,
-                                           tolerance = getFwhm(fwhmObj, mzKeep))
-      xkpIdx   <- xkpIdx[!is.na(xkpIdx)]
-
-      mt       <- list()
-      mt$imaging$pos <- MALDIquant::metaData(i)$imaging$pos # keep only pixel coordinates
-
-
-      MALDIquant::createMassPeaks(mass = xm[xkpIdx],
-                                  intensity = MALDIquant::intensity(i)[xkpIdx],
-                                  snr = MALDIquant::snr(i)[xkpIdx],
-                                  metaData = mt)
-
-   })
-
-
-   return(x)
-
-}
-

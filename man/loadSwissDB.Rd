@@ -7,7 +7,7 @@
 loadSwissDB(path)
 }
 \arguments{
-\item{path:}{path to the SwissLipids database file.}
+\item{path}{path to the SwissLipids database file.}
 }
 \value{
 a filtered data frame holding the entries of the swisslipids database at the "species" level. Entries with no

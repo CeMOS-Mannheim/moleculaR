@@ -2,7 +2,7 @@
 % Please edit documentation in R/recreateExData.R
 \name{recreateExData}
 \alias{recreateExData}
-\title{Re-create example data}
+\title{Export a portable native example dataset}
 \usage{
 recreateExData(
   pathToImzml,
@@ -10,27 +10,36 @@ recreateExData(
   pathToSldb = NULL,
   pathToMtspc = NULL,
   shrink = TRUE,
-  saveTo = getwd()
+  saveTo = getwd(),
+  header = FALSE
 )
 }
 \arguments{
-\item{pathToImzml:}{path to imzML file.}
+\item{pathToImzml}{Path to a known-centroided imzML/ibd pair.}
 
-\item{pathToSingleSpctr:}{path to the single spectrum tsv file.}
+\item{pathToSingleSpctr}{Optional separate profile TSV for measured FWHM.
+NULL uses the preserved default FTICR model.}
 
-\item{pathToSldb:}{path to the swisslipids database tsv file.}
+\item{pathToSldb}{Optional species TSV; NULL uses packaged lipid metadata.}
 
-\item{pathToMtspc:}{path to the Metaspace annotation csv file.}
+\item{pathToMtspc}{Optional annotation CSV with mz (METASPACE exports accepted).}
 
-\item{shrink:}{whether to shrink the msData to only retain the identified m/z in
-the Metaspace annotation file.}
+\item{shrink}{Logical; retain annotation mass windows using [shrinkData()].}
 
-\item{saveTo:}{where to save the resulting example data.}
+\item{saveTo}{Existing output directory. Existing example files are refused.}
+
+\item{header}{Logical; whether the separate profile TSV has a header.}
 }
 \value{
-Saves a RData file of the example data.
+Invisibly, a list with imzML and metadata paths. The imzML/ibd pair
+  and example-metadata.rds together form a portable dataset. The metadata file
+  contains the FWHM model, annotation masses, species table and provenance;
+  it contains no live Cardinal object or temporary input path.
 }
 \description{
-This function is for internal use only. It re-creates the example data used within the package.
+Prepare a dataset for examples or other MSI workflows. No global alignment,
+frequency filter or normalization is performed implicitly.
 }
-\keyword{internal}
+\seealso{
+[readExampleData()], [readMsi()]
+}

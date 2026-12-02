@@ -2,7 +2,7 @@
 #'
 #' This function initializes some lists for lipid search.
 #'
-#' @param swissdb: 	The swiss lipids db as dataframe.
+#' @param swissdb 	The swiss lipids db as dataframe.
 #' @return
 #' an S3 object with three entreis; a list containing lipid entries
 #' organized into lipid classes, an additional empty 'hitslist'

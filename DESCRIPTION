@@ -17,25 +17,24 @@ Imports:
       matter (>= 2.14.0),
       BiocParallel,
       ProtGenerics,
+      S4Vectors,
       methods,
+      stats,
+      graphics,
+      grDevices,
+      utils,
       spatstat.geom,
       spatstat.explore,
       spatstat.random,
       spatstat.utils,
       Matrix, 
-      MALDIquant, 
       raster,
       viridis,
-      parallel,
       vioplot,
-      shiny,
-      shinyWidgets,
-      shinythemes
+      shiny
 Encoding: UTF-8
-LazyData: true
 Suggests:
     CardinalIO,
-    MALDIquantForeign,
     rmarkdown,
     knitr,
     testthat (>= 3.2.0)
@@ -45,7 +44,6 @@ Collate:
     'S3classes.R'
     'batchAnalyteSearch.R'
     'batchLipidSearch.R'
-    'classDefinitions.R'
     'createSparseMat.R'
     'createSpatialWindow.R'
     'downloadExData.R'
@@ -53,12 +51,12 @@ Collate:
     'evalspatialExpr.R'
     'filterDuplicates.R'
     'filterPeaks.R'
+    'focusPlot.R'
     'gaussWeight.R'
     'helping-functions.R'
     'icon.R'
     'ionImage2spp.R'
     'legacy-initLipidSearch.R'
-    'legacy-searchLipid.R'
     'loadSwissDB.R'
     'moleculaR.R'
     'msi-accessors.R'
@@ -66,6 +64,7 @@ Collate:
     'msi-extractIons.R'
     'msi-fwhm.R'
     'msi-preprocessing.R'
+    'msi-utilities.R'
     'normalizeIntensity.R'
     'plotting-functions.R'
     'probMap.R'

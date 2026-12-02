@@ -7,9 +7,9 @@
 ncc(im0, im1)
 }
 \arguments{
-\item{im0:}{a reference image object of type `im`.}
+\item{im0}{a reference image object of type `im`.}
 
-\item{im1:}{a second image object of type `im`.}
+\item{im1}{a second image object of type `im`.}
 }
 \value{
 A numeric, the calculated normalized cross correlation
@@ -18,4 +18,3 @@ A numeric, the calculated normalized cross correlation
 This function Calculates the normalized cross correlation between two
 images of type `im` (see `spatstat` documentation).
 }
-\keyword{internal}

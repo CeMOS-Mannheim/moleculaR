@@ -13,21 +13,21 @@ createSpatialWindow(
 )
 }
 \arguments{
+\item{pixelCoords}{a data frame with x and y columns containing the coordinates
+of all pixels within a given MSI data. A `matrix` will be coerced into a
+data frame.}
+
+\item{isPolygon}{a logical, whether `pixelCoords` represents the coordinates
+of a polygon or not.}
+
+\item{clean}{logical, whether to fill holes created by missing pixels.}
+
+\item{plot}{whether to plot.}
+
 \item{pixelSize}{Optional positive pixel width (one number for square pixels,
 or x and y widths). For pixel coordinates, fixes the grid spacing instead of
 inferring it from observed positions. Supports single rows or columns and
 gaps between observed pixels. Ignored when \code{isPolygon = TRUE}.}
-
-\item{pixelCoords:}{a data frame with x and y columns containing the coordinates
-of all pixels within a given MSI data. A `matrix` will be coerced into a
-data frame.}
-
-\item{isPolygon:}{a logical, whether `pixelCoords` represents the coordinates
-of a polygon or not.}
-
-\item{clean:}{logical, whether to fill holes created by missing pixels.}
-
-\item{plot:}{whether to plot.}
 }
 \value{
 A spatial window object of type `spatstat.geom::owin`.

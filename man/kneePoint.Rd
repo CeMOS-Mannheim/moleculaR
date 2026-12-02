@@ -15,20 +15,20 @@ kneePoint(
 )
 }
 \arguments{
-\item{sign}{+1 for increasing values (knee) and  -1 for decreasing values (elbow).}
+\item{x}{x values representing the bandwidth values}
 
-\item{x:}{x values representing the bandwidth values}
+\item{y}{y values representing the Moran's I statistic.}
 
-\item{y:}{y values representing the Moran's I statistic.}
+\item{df}{degrees of freedom for the smoothing spline.}
 
-\item{df:}{degrees of freedom for the smoothing spline.}
-
-\item{plot:}{whether to plot the result.}
-
-\item{xQuery:}{x values to be used for smoothing the original curve via
+\item{xQuery}{x values to be used for smoothing the original curve via
 a fitted spline.}
 
-\item{...:}{arguments passed to `plot`.}
+\item{plot}{whether to plot the result.}
+
+\item{sign}{+1 for increasing values (knee) and  -1 for decreasing values (elbow).}
+
+\item{...}{arguments passed to `plot`.}
 }
 \value{
 Returns a numeric, the calculated knee point representing the optimum bandwidth.
@@ -43,4 +43,4 @@ Satopaa, Ville, et al. "Finding a" kneedle" in a haystack: Detecting knee points
 in system behavior." 2011 31st international conference on distributed computing
 systems workshops. IEEE, 2011. (doi: 10.1109/ICDCSW.2011.20)
 }
-\keyword{internal}
+\keyword{spatial}

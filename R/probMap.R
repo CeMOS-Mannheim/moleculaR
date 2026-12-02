@@ -13,7 +13,6 @@
 #' removing edge artifacts which might otherwise impact the result.
 #' @param bwMethod The method used for computing the Gaussian bandwidth, c("spAutoCor", "scott").
 #' @param diagPlots    whether to plot the Gaussian bw selection procedure, ignored when \code{bwMethod = "scott"}.
-#' @param csrIntensities How the intensities for the csrMoi model are generated, c("resample", "Poisson", "Gaussian").
 #' @param reference   An sppMoi object that is designated as the "control" or "null" alternative of \code{sppMoi}. If supplied the
 #' csrMoi model will be generated from the intensities of this object.
 #' @param csrMoi       Pre-computed wighted csrMoi model corresponding to the given sppMoi. This
@@ -24,7 +23,7 @@
 #' number generation. If set, ensures that the same CSR model is generated at different runs for the
 #' same input `sppMoi`
 #' @param verbose   whether to output progress.
-#' @param ...: arguments passed to `plot` for bandwidth plotting when `bwMethod="spAutoCor"`.
+#' @param ... arguments passed to `plot` for bandwidth plotting when `bwMethod="spAutoCor"`.
 
 #' @return
 #' #' An S3 object of type molProbMap with the following entries \cr
@@ -472,16 +471,16 @@ probMap                     <- function(sppMoi,
 #' This function computes the Gaussian bandwidth based on sensitivity analysis of spatial autocorrlation.
 #' This is used internally in `moleculaR::probMap`.
 #'
-#' @param sppMoi: 	   The spatial point pattern, object of type `ppp`.
-#' @param bw:        bandwidth steps at which to compute density and the corresponding Moran's I statistic.
-#' @param plot:      whether to plot the result.
-#' @param verbose:   whether to output progress.
-#' @param ...: arguments passed to `plot` for bandwidth plotting.
+#' @param sppMoi 	   The spatial point pattern, object of type `ppp`.
+#' @param bw        bandwidth steps at which to compute density and the corresponding Moran's I statistic.
+#' @param plot      whether to plot the result.
+#' @param verbose   whether to output progress.
+#' @param ... arguments passed to `plot` for bandwidth plotting.
 #' @return
 #' A numeric, the estimated Gaussian bandwidth.
 #'
 #' @export
-#' @keywords internal
+#' @keywords spatial
 
 .bw.spAutoCorr <- function(sppMoi, bw = c(0.5, seq(1, 9, 1)),
                            plot = FALSE, verbose = FALSE, ...) {
@@ -552,20 +551,20 @@ probMap                     <- function(sppMoi,
 #' algorithm (satopaa et al, 2011). This is used internally in `moleculaR::.calcGaussBW`.
 #' This is a simplified implementation.
 #'
-#' @param x: 	   x values representing the bandwidth values
-#' @param y:         y values representing the Moran's I statistic.
-#' @param df:        degrees of freedom for the smoothing spline.
-#' @param plot:   whether to plot the result.
-#' @param xQuery:    x values to be used for smoothing the original curve via
+#' @param x 	   x values representing the bandwidth values
+#' @param y         y values representing the Moran's I statistic.
+#' @param df        degrees of freedom for the smoothing spline.
+#' @param plot   whether to plot the result.
+#' @param xQuery    x values to be used for smoothing the original curve via
 #' a fitted spline.
 #' @param sign +1 for increasing values (knee) and  -1 for decreasing values (elbow).
-#' @param ...: arguments passed to `plot`.
+#' @param ... arguments passed to `plot`.
 #'
 #' @return
 #' Returns a numeric, the calculated knee point representing the optimum bandwidth.
 #'
 #' @export
-#' @keywords internal
+#' @keywords spatial
 #'
 #' @references
 #' Satopaa, Ville, et al. "Finding a" kneedle" in a haystack: Detecting knee points
@@ -689,8 +688,8 @@ kneePoint     <- function(x, y, df = 7,
 #' Finds the maximum curvature (elbow point) of vector of values representing a curve by finding the maximum distance from the
 #' curve to the line drawn between the peak and tail of that curve. **Deprecated**.
 #'
-#' @param x:    a numeric vector.
-#' @param plot: a logical to plot the result for validation purposes. Defaults to FALSE.
+#' @param x    a numeric vector.
+#' @param plot a logical to plot the result for validation purposes. Defaults to FALSE.
 #'
 #'
 #' @return Returns the maximum curvature threshold (elbow point) of `x`.
@@ -779,10 +778,11 @@ kneePoint     <- function(x, y, df = 7,
 #' Note that this function is already available in recent \code{spatstat} versions (see \code{?.bw.scott}).
 #' This is used internally in `moleculaR::probMap`.
 #'
-#' @param X: 	   A point pattern (object of class \code{ppp}).
-#' @param isotropic:       Logical value indicating whether to compute a single bandwidth
+#' @param X 	   A point pattern (object of class \code{ppp}).
+#' @param isotropic       Logical value indicating whether to compute a single bandwidth
 #' for an isotropic Gaussian kernel (isotropic=TRUE) or separate bandwidths for each
 #' coordinate axis (isotropic=FALSE, the default).
+#' @param d Optional spatial dimension; inferred from X when omitted.
 #' @return
 #' A numeric, estimated Gaussian bandwidth.
 
@@ -811,7 +811,7 @@ kneePoint     <- function(x, y, df = 7,
 #' This function is equivalent to `spatstat.geom::erosion` but applied to the `spp`
 #' object and retains its attributes
 #'
-#' @param spp: 	   A spatial point pattern (object of class \code{spp}).
+#' @param spp 	   A spatial point pattern (object of class \code{spp}).
 #' @return
 #' Another `spp` object with its window eroded on the edges with a fixed r = 0.5
 #' length units (pixels).

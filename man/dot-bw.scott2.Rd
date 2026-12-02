@@ -7,11 +7,13 @@
 .bw.scott2(X, isotropic = FALSE, d = NULL)
 }
 \arguments{
-\item{X:}{A point pattern (object of class \code{ppp}).}
+\item{X}{A point pattern (object of class \code{ppp}).}
 
-\item{isotropic:}{Logical value indicating whether to compute a single bandwidth
+\item{isotropic}{Logical value indicating whether to compute a single bandwidth
 for an isotropic Gaussian kernel (isotropic=TRUE) or separate bandwidths for each
 coordinate axis (isotropic=FALSE, the default).}
+
+\item{d}{Optional spatial dimension; inferred from X when omitted.}
 }
 \value{
 A numeric, estimated Gaussian bandwidth.

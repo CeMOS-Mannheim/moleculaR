@@ -383,3 +383,69 @@ profile and makes repeated initialization reproducible. The map seed controls
 the existing CSR calculation independently. The packaged full SwissLipids species
 metadata are also exported to a plain RDS asset, so Main can retain its default
 database without loading the legacy spectral bundle.
+## 2026-12-02 — D026: Phase 6 public utilities and native-only runtime
+
+The user requests preserving useful utilities as public APIs, including use
+outside probabilistic mapping. Retain all existing exports. Migrate focusPlot,
+superimposeNoise, recreateExData and .shrinkData to native Cardinal inputs;
+provide the discoverable shrinkData name and export/document simulatespp.
+Keep createSparseMat/sparseIntensityMatrix as explicit numerical interchange
+utilities for already aligned data, never an automatic analysis backend.
+readCentrData becomes a native readMsi alias. Remove the temporary spectral
+backends and unused internal searchLipid, not the public lipid table utilities.
+Frozen legacy sources and numerical fixtures remain immutable in Git/tests.
+Ordinary tests consume saved numerical references without loading MALDIquant.
+
+## 2026-12-02 — D027: utility mass selection, noise and derived storage
+
+focusPlot reads one explicitly selected spectrum and keeps each mass paired
+with its width/color when sorting. Numeric profiles are also accepted. It uses
+base graphics with the unchanged Gaussian formula and inclusive focus limits.
+shrinkData retains every measured observation inside inclusive three-sigma
+windows (about 1.274 FWHM), replacing a nearest-peak match within one FWHM.
+Arrays remain unaligned. This intentional
+selection change follows the existing direct-extraction definition.
+
+superimposeNoise supports both Cardinal representations without alignment.
+The reference distribution for each target is its summed per-pixel signal in
+the requested FWHM/searchFactor interval, including acquired zeros. Gaussian,
+Poisson and spike distributions retain their established formulas. Add the
+sampled signal at the exact theoretical mass (or the explicitly offset
+interference mass), updating an exact match or inserting a new observation.
+This replaces a nearest-global-bin dependency; it is an explicit simulation
+definition, not a claim of identical output on arbitrary legacy axes. Provide
+a seed, validate inputs, retain zero pixels, and record the settings.
+
+Derived spectra are written one spectrum at a time to new double-precision
+mass/intensity backing files and returned as MSImagingArrays. Pixel, run,
+experiment and general metadata are retained; feature-level metadata from a
+shared input are retained separately in provenance because changed per-pixel
+axes no longer have shared feature rows. Extra spectral measurement arrays
+cannot be transformed generically and are rejected explicitly. Never overwrite
+inputs or an existing output. Persistent objects require their backing files.
+recreateExData exports a portable native pair plus metadata/model files rather
+than a serialized object referencing a temporary or external source path.
+
+## 2026-12-02 — D028: examples, independent references and release checks
+
+Use the existing native cropped example through a public readExampleData helper;
+preserve the numeric FTICR calibration independently. Retire the runtime legacy
+RData bundle only after recording its numerical calibration/reference evidence.
+Historical source/fixtures remain in Git and tests/fixtures/legacy. Rebuild the
+active walkthrough from native APIs, keep historical walkthroughs outside the
+package build, regenerate all public help and NAMESPACE, and prune dependencies
+only after native utility tests pass. Validate a built archive with a library
+that contains neither MALDIquant nor MALDIquantForeign, including its tests,
+examples and vignette. This does not establish Phase 7 scale/platform acceptance.
+
+## 2026-12-02 — D029: installed Snow workers and native library identity
+
+Native-only archive checks exposed missing internal helper resolution in
+Cardinal/matter-serialized workers, masked by the development installation.
+Qualify helper/weight lookups in the batch and factor workers through the
+moleculaR namespace. The mathematical operations are unchanged. During owned
+worker startup, also disable renv autoactivation so a project profile cannot
+replace the caller's validated library paths; restore both caller environment
+variables afterward. The installed test harness exposes its actual temporary
+check library to caller-started workers. Keep backend lifecycle tests and run
+fresh installed-package Snow extraction/normalization before final checks.

@@ -3,10 +3,10 @@
 #' This evaluates an arbitrary expression involving spatial point pattern objects 'ppp' which encode
 #' analyte distributions of MSI data.
 #'
-#' @param expr: 	   A character vector representing the arithmetic expression of 'ppp' objects listed in 'dataList'.
-#' @param dataList:  A named list containing the 'ppp' objects involved in 'expr'.
-#' @param win:     The window 'owin' object which all elements of 'dataList' share.
-#' @param normMethod: a character, the method used for normalizing intensities of `ppp` objects
+#' @param exprn A character vector representing the arithmetic expression of 'ppp' objects listed in 'dataList'.
+#' @param dataList  A named list containing the 'ppp' objects involved in 'expr'.
+#' @param win     The window 'owin' object which all elements of 'dataList' share.
+#' @param normMethod a character, the method used for normalizing intensities of `ppp` objects
 #' in `dataList`. This is particularly important when `CPPMs` are considered i.e. `ppp` objects
 #' carrying more than one analyte. One of `c("imageMean", "pixelMean")`. Defaults to `imageMean`.
 #'

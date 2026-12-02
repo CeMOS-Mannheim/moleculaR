@@ -7,13 +7,13 @@
 evalSpatialExpr(exprn, dataList, win, normMethod = "imageMean")
 }
 \arguments{
-\item{expr:}{A character vector representing the arithmetic expression of 'ppp' objects listed in 'dataList'.}
+\item{exprn}{A character vector representing the arithmetic expression of 'ppp' objects listed in 'dataList'.}
 
-\item{dataList:}{A named list containing the 'ppp' objects involved in 'expr'.}
+\item{dataList}{A named list containing the 'ppp' objects involved in 'expr'.}
 
-\item{win:}{The window 'owin' object which all elements of 'dataList' share.}
+\item{win}{The window 'owin' object which all elements of 'dataList' share.}
 
-\item{normMethod:}{a character, the method used for normalizing intensities of `ppp` objects
+\item{normMethod}{a character, the method used for normalizing intensities of `ppp` objects
 in `dataList`. This is particularly important when `CPPMs` are considered i.e. `ppp` objects
 carrying more than one analyte. One of `c("imageMean", "pixelMean")`. Defaults to `imageMean`.}
 }

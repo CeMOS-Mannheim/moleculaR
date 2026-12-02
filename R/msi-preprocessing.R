@@ -95,8 +95,8 @@
 # missing/zero standard factors are retained for provenance, not imputed.
 .msiNormalizationFactor <- function(intensity, mz, method, reference, standard, tolerance,
                                      zeroAsMissing, scale) {
-    .msiValidateMasses(mz)
-    .msiValidateIntensities(intensity, mz)
+    utils::getFromNamespace(".msiValidateMasses", "moleculaR")(mz)
+    utils::getFromNamespace(".msiValidateIntensities", "moleculaR")(intensity, mz)
     positive <- any(intensity > 0)
     if (!positive && method != "IS") return(c(factor = 1, positive = 0))
     factor <- switch(method,

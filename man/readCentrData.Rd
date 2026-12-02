@@ -2,23 +2,23 @@
 % Please edit documentation in R/readCentrData.R
 \name{readCentrData}
 \alias{readCentrData}
-\title{Read imzML data}
+\title{Read centroided MSI data}
 \usage{
 readCentrData(path, verbose = FALSE, ...)
 }
 \arguments{
-\item{path:}{character string, path to the imzML file which should be read in.}
+\item{path}{Path to an imzML file with its matching ibd file.}
 
-\item{verbose:}{logical, verbose output?}
+\item{verbose}{Logical; show Cardinal reader progress.}
 
-\item{...:}{other arguments passed to \code{MALDIquantForeign::importImzMl}.}
+\item{...}{Additional arguments to [readMsi()], including memory and run.}
 }
 \value{
-A list of \code{MALDIquant::MassPeaks} objects if the input file is of 'processed' type.
+A file-backed Cardinal MSI object by default. Import does not guess
+  centroid status or peak-pick profile data.
 }
 \description{
-A wrapper for \code{MALDIquantForeign::importImzMl} for reading centroided (i.e. processed)
-and continuous imzML data. Note that to use this function, \code{MALDIquantForeign} has 
-to be installed separately, i.e. \code{MALDIquantForeign} is not installed automatically with 
-\code{moleculaR}.
+Public convenience alias for [readMsi()]. Both processed and continuous
+imzML layouts are supported. The return value is now a native Cardinal
+object; no list of individual spectrum objects is constructed.
 }

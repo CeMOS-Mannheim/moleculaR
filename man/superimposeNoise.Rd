@@ -2,7 +2,7 @@
 % Please edit documentation in R/superimposeNoise.R
 \name{superimposeNoise}
 \alias{superimposeNoise}
-\title{Superimpose noise over MSI data}
+\title{Add simulated spectral noise to MSI data}
 \usage{
 superimposeNoise(
   x = NULL,
@@ -16,43 +16,62 @@ superimposeNoise(
   mzTrim = 0,
   numSpikedPeaks = 10,
   returnMat = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  seed = NULL,
+  outfile = NULL
 )
 }
 \arguments{
-\item{x:}{dataset, a list of \code{MALDIquant::MassPeaks} objects.}
+\item{x}{A known-centroided Cardinal MSI object with completed processing.}
 
-\item{spData:}{a corresponding sparse MSI matrix of type 'sparseIntensityMatrix'.}
+\item{spData}{Alternative name for x. Supply exactly one of these arguments.}
 
-\item{method:}{character string, the method used to add noise c("Poisson", "Gaussian","intensityArtifacts","interference").}
+\item{method}{Gaussian, Poisson, intensityArtifacts, or interference.}
 
-\item{mz:}{numeric, m/z value where the noise will be added.}
+\item{mz}{Positive target masses, without duplicates.}
 
-\item{fwhm:}{numeric, the fwhm at the specified m/z.}
+\item{fwhm}{Positive FWHM values paired with mz.}
 
-\item{noiseFactor:}{integer, this will be multiplied by the standard deviation of intensities at \code{mz} which will
-be plugged into \code{rnorm} to generate the intensities of the Gaussian noise.}
+\item{noiseFactor}{Non-negative multiplier for Gaussian SD or Poisson mean.}
 
-\item{searchFactor:}{integer, search tolerance, how many standard deviations (sigma) around \code{mz} to include in the search of
-\code{mz} peak presence.}
+\item{searchFactor}{Positive number of Gaussian SDs for reference extraction.}
 
-\item{sigmainterference:}{integer, how many standard deviations (sigma) away from \code{mz} to place the interfering peak.}
+\item{sigmainterference}{Non-negative offset in Gaussian SDs, no larger than
+searchFactor, used only for interference.}
 
-\item{mzTrim:}{numeric, this will trim the m/z axis to only include \code{[mz-mzTrim,mz+mzTrim]}. Skipped if set to \code{0}
-(default) or \code{length(mz) > 1}.}
+\item{mzTrim}{Non-negative half-width for trimming a single target; zero
+retains the full spectra. Multiple targets require zero.}
 
-\item{numSpikedPeaks:}{integer, number of spiked peaks for \code{intensityArtifacts} method.}
+\item{numSpikedPeaks}{Number of distinct acquired pixels receiving artifacts.}
 
-\item{returnMat:}{if \code{TRUE} returns a sparse MSI matrix of type `sparseIntensityMatrix`. Otherwise, returns a list of
-\code{MALDIquant::MassPeaks} objects (default).}
+\item{returnMat}{Logical; TRUE explicitly exports an aligned sparse matrix.
+This requires aligned input and no inserted mass rows or trimming.}
 
-\item{verbose:}{whether to print progress.}
+\item{verbose}{Logical; show reference-extraction progress.}
+
+\item{seed}{Optional non-negative integer random seed.}
+
+\item{outfile}{Optional new backing-file prefix; see [shrinkData()].}
 }
 \value{
-A list of `MassPeaks` objects contaminated with noise, if \code{returnMat = FALSE)} or a sparse matrix of type \code{Matrix::dgCMatrix}
-otherwise.
+File-backed MSImagingArrays, retaining pixel/run/experiment metadata.
+  With returnMat=TRUE, a [sparseIntensityMatrix()]. No source is overwritten.
 }
 \description{
-This contaminates MSI data with additive noise at certain m/z locations. This is used
-for testing purposes.
+Public simulation utility supporting both Cardinal MSI representations.
+Reference signals are per-pixel sums in inclusive FWHM windows. Noise is
+added at exact theoretical masses; interference uses an explicit offset.
+}
+\details{
+Gaussian noise is abs(rnorm(n, mean(signal), sd(signal)*noiseFactor));
+  one pixel has SD zero. Poisson uses mean(signal)*noiseFactor. Artifacts
+  sample the established 101-point grid from maximum signal to five times
+  that maximum. Interference uses Gaussian noise at mz plus the specified
+  offset. Set.seed or seed makes random draws reproducible. Different runs
+  must be selected explicitly before estimating a shared reference.
+  All-zero queries fail explicitly. Memory includes extracted target signals
+  and sampled noise, and grows with pixel and target counts.
+}
+\seealso{
+[simulatespp()], [focusPlot()], [normalizeIntensity()]
 }

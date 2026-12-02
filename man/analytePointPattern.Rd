@@ -20,6 +20,8 @@ two columns `idx`and `intensity`.}
 
 \item{x, y, intensity, win}{optional, either these arguments or 'spp' have to be supplied.}
 
+\item{mzVals}{Positive analyte masses or a descriptive label for image data.}
+
 \item{metaData}{a named list having additional attributes describing the individual masses in `mzVals`.}
 }
 \value{
@@ -41,4 +43,3 @@ internal use and normally should not be called by the user.
 This contains the `mzVals` and possible other meta data with each row having a unique identifier `idx`
 which then link `metaData` with `spp$marks`.
 }
-\keyword{internal}

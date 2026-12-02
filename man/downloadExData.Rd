@@ -7,7 +7,7 @@
 downloadExData(path = tempdir())
 }
 \arguments{
-\item{path:}{a character string, path to the directory where the downloaded
+\item{path}{a character string, path to the directory where the downloaded
 file is saved. Defaults to \code{tempdir()}. The dataset is save as
 \code{moleculaR-example-data.imzML}.}
 }
@@ -17,4 +17,3 @@ Returns the path to the downloaded example data file.
 \description{
 This downloads an example dataset for package illustration and development.
 }
-\keyword{internal}

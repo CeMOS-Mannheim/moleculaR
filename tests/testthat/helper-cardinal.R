@@ -19,20 +19,6 @@ make_msi_experiment <- function(mz = c(99.9, 100, 100.1, 101), intensity = cbind
 # implementation. Do not regenerate them simply to make a regression pass.
 legacy_fixture <- function() readRDS(testthat::test_path("..", "fixtures", "legacy", "single-analyte.rds"))
 
-# Replay the frozen source without changing it. Its historical unqualified
-# geometry calls are bound only in this private test environment; production
-# functions use explicit namespaces and have no dynamic importer.
-legacy_search_environment <- function() {
-    legacy <- new.env(parent = asNamespace("moleculaR"))
-    legacy$ppp <- spatstat.geom::ppp
-    legacy$owin <- spatstat.geom::owin
-    legacy$as.polygonal <- spatstat.geom::as.polygonal
-
-    sys.source(testthat::test_path("..", "fixtures", "legacy", "searchAnalyte.R"), envir = legacy)
-
-    legacy
-}
-
 fixture_cardinal <- function(arrays = TRUE, dropZeros = FALSE) {
     f <- legacy_fixture()
     if (!arrays)

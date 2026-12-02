@@ -1,41 +1,33 @@
-#' Creates a sparse matrix from a list of 'MassPeaks' objects
+#' Export aligned Cardinal intensities as a sparse matrix
 #'
-#' The sparse matrix is created via 'Matrix::sparseMatrix'. This type
-#' of representation speeds-up computation compared to 'MALDIquant::MassPeaks'.
-#'
-#' @param x:    a list of \code{MassPeaks objects}.
-#' @return
-#' An S3 class 'sparseIntensityMatrix' with three slots; 'spmat' - sparse matrix
-#' of type 'Matrix::dgCMatrix' holding the spectral intensities (see \code{?Matrix::sparseMatrix}),
-#' 'mzAxis' - a numeric holding all m/z bins (in Da) and, finally, 'coordinates' - a two-column matrix
-#' holding the coordinates of the spectra which are stored in rows of 'spmat'.
-#'
+#' Explicit interchange utility for workflows needing a pixel-by-feature
+#' Matrix matrix. Probability mapping uses Cardinal objects directly.
+#' @param x An aligned Cardinal MSImagingExperiment with completed processing.
+#'   Align or bin MSImagingArrays explicitly with Cardinal first.
+#' @param featureChunkSize Optional feature rows per block; see [filterPeaks()].
+#' @return A [sparseIntensityMatrix()] containing a dgCMatrix, the measured
+#'   shared mass axis and acquisition-order coordinates. Output memory grows
+#'   with all nonzero spectral values; this is an opt-in whole-data export.
 #' @export
-#'
-
-createSparseMat             <- function(x) {
-
-        if(!MALDIquant::isMassPeaksList(x)) {
-                stop("Error in CreateSparseMat; x must be a list of MassPeaks objects.\n")
-        }
-
-        .mass                <- unlist(lapply(x, MALDIquant::mass))
-        .intensity           <- unlist(lapply(x, MALDIquant::intensity))
-        .uniqueMass          <- sort.int(unique(.mass))
-        n                    <- lengths(x)
-        r                    <- rep.int(seq_along(x), n)
-        i                    <- findInterval(.mass, .uniqueMass)
-
-
-        spmat                <- Matrix::sparseMatrix(i = r, j = i, x = .intensity,
-                                                    dimnames = list(NULL, NULL),
-                                                    dims = c(length(x), length(.uniqueMass)))
-
-
-        return(sparseIntensityMatrix(spmat = spmat,
-                                     mzAxis = .uniqueMass,
-                                     coordinates = as.data.frame(MALDIquant::coordinates(x))))
-
-
+createSparseMat <- function(x, featureChunkSize = NULL) {
+    .msiCheckProcessing(x)
+    if (!methods::is(x, "MSImagingExperiment")) {
+        stop("createSparseMat requires an aligned MSImagingExperiment; align arrays explicitly first.")
+    }
+    axis <- Cardinal::mz(x)
+    .msiValidateMasses(axis)
+    blocks <- .msiFeatureBlocks(x, featureChunkSize)
+    rows <- columns <- signals <- vector("list", length(blocks))
+    for (k in seq_along(blocks)) {
+        block <- as.matrix(Cardinal::intensity(x)[blocks[[k]], , drop = FALSE])
+        .msiValidateIntensities(block)
+        indices <- which(block > 0, arr.ind = TRUE)
+        rows[[k]] <- indices[, 2]
+        columns[[k]] <- blocks[[k]][indices[, 1]]
+        signals[[k]] <- block[indices]
+    }
+    matrix <- Matrix::sparseMatrix(i = as.integer(unlist(rows)),
+        j = as.integer(unlist(columns)), x = as.numeric(unlist(signals)),
+        dims = c(.msiNumberOfPixels(x), length(axis)))
+    sparseIntensityMatrix(matrix, axis, .msiCoordinates(x))
 }
-

@@ -20,9 +20,8 @@ searchAnalyte(
 
 \item{fwhm}{the fwhm at 'm'.}
 
-\item{spData}{A Cardinal 'MSImagingArrays' or 'MSImagingExperiment' object,
-or a legacy 'sparseIntensityMatrix'. Cardinal input must contain known
-centroided spectra from a single run and no queued preprocessing.}
+\item{spData}{A Cardinal 'MSImagingArrays' or 'MSImagingExperiment' object
+with known centroided spectra from a single run and no queued preprocessing.}
 
 \item{wMethod}{wighting method; c("Gaussian", "sum", "max", "mean").}
 
@@ -45,8 +44,7 @@ An analyte point patter of type \code{ppp} and \code{analytePointPattern} contai
 No detections return an empty \code{ppp}, matching the legacy convention.
 }
 \description{
-Detect an analyte directly in a native Cardinal MSI object. The legacy
-'sparseIntensityMatrix' input remains supported during migration.
+Detect an analyte directly in a native Cardinal MSI object.
 }
 \details{
 For Cardinal input, select measured peaks inclusively within three

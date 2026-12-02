@@ -1,13 +1,11 @@
 #' Analyte detection in an MSI dataset
 #'
-#' Detect an analyte directly in a native Cardinal MSI object. The legacy
-#' 'sparseIntensityMatrix' input remains supported during migration.
+#' Detect an analyte directly in a native Cardinal MSI object.
 #'
 #' @param m the mass to be queried (in Da).
 #' @param fwhm the fwhm at 'm'.
-#' @param spData A Cardinal 'MSImagingArrays' or 'MSImagingExperiment' object,
-#'   or a legacy 'sparseIntensityMatrix'. Cardinal input must contain known
-#'   centroided spectra from a single run and no queued preprocessing.
+#' @param spData A Cardinal 'MSImagingArrays' or 'MSImagingExperiment' object
+#'   with known centroided spectra from a single run and no queued preprocessing.
 #' @param wMethod wighting method; c("Gaussian", "sum", "max", "mean").
 #' @param spwin optional, an object of type `owin`. If not given the function tries to generate the
 #' spatial window out of the coordinates of all points of the dataset stored in `spData` (default behavior).
@@ -44,158 +42,10 @@
 #' @export
 #' @md
 #'
-searchAnalyte     = function(m, fwhm, spData, wMethod = "Gaussian", spwin = NA,
-                             verifiedMasses = NA, confirmedOnly = FALSE,
-                             metaData = list()) {
-
-        if(.msiIsObject(spData)) {
-              return(.searchCardinalAnalyte(m, fwhm, spData, wMethod, spwin,
-                                            verifiedMasses, confirmedOnly, metaData))
-        }
-
-        if(!inherits(spData, "sparseIntensityMatrix"))
-              stop("spData must be a Cardinal MSI object or legacy sparseIntensityMatrix.")
-
-
-
-
-        if(length(m) > 1 | length(fwhm) > 1){
-                stop("'m' length must be equal to one. \n")
-        }
-
-         if(!is.numeric(m) | !is.numeric(fwhm)){
-                  stop("'m' and 'fwhm' must have numeric value. \n")
-         }
-
-         if(is.na(m) | is.na(fwhm)){
-                  stop("'m' and 'fwhm' must have numeric value. \n")
-         }
-
-        if(!identical(spwin, NA)){
-              owinInfo <- summary(spwin)
-
-              if(owinInfo$npoly > 1){
-
-                     if(any(owinInfo$nvertices <= 4)){
-                            warning("The provided window 'spwin' contains several polygonal areas, ",
-                            "one of which does not seem to be a tissue section with number of ",
-                            "vertices less or equal to 4. \n ")
-                     }
-
-              } else{
-                    if(owinInfo$nvertices <= 4){
-                          warning("The provided window 'spwin' does not seem to be a tissue section ",
-                                  "with number of vertices less or equal to 4. \n ")
-                    }
-              }
-
-        }
-
-
-
-       # find sigma of the gaussian --> corresponds to search window
-       s             = fwhm / (2*sqrt(2*log(2))) # sigma i.e. std
-       threeS         = s * 3
-
-
-       #// check if listed in verifiedMasses
-       if(identical(verifiedMasses, NA)) { # if identification were not supplied flag it to FALSE
-
-               mzConfirmed      = FALSE
-
-
-       } else { # identifications supplied
-
-
-               # match closest
-               idxConf        = MALDIquant::match.closest(m, verifiedMasses, threeS, NA_integer_)
-
-               # record
-               mzConfirmed    = ifelse(identical(idxConf, NA_integer_), FALSE, TRUE)
-
-       }
-
-       # window object
-       if(identical(spwin, NA)){
-             spwin <- spatstat.geom::as.polygonal(spatstat.geom::owin(mask = spData$coordinates))
-       }
-
-       if(confirmedOnly){ # if only confirmed detections are needed
-
-               if(!mzConfirmed){ # and there are no confirmed detections then return empty ppp
-                       return(.craeteEmptySpp(spwin))
-               }
-       }
-
-       idx           <- MALDIquant::match.closest(m , spData$mzAxis, threeS, NA)
-
-
-       if(!is.na(idx))
-       {
-
-              idxlwr        <- MALDIquant::match.closest((m - threeS), spData$mzAxis, threeS, idx)
-              idxupr        <- MALDIquant::match.closest((m + threeS), spData$mzAxis, threeS, idx)
-
-
-              coi           <- as(spData$spmat[ , (idxlwr:idxupr), drop = FALSE], "matrix")  #columns of interest
-
-              combinedCols  <- switch(wMethod,
-                     "Gaussian" = {
-                            gw <- gaussWeight(x = spData$mzAxis[(idxlwr:idxupr)],
-                                          m = m,
-                                          fwhm = fwhm)
-
-                            coi           <- sweep(coi, MARGIN = 2, gw, "*")
-
-                            rowSums(coi)
-
-                     },
-                     "sum" = {
-                            rowSums(coi)
-                     },
-                     "mean" = {
-                            rowMeans(coi)
-                     },
-                     "max" = {
-                            apply(coi, 1, max)
-                     })
-
-
-
-
-              detectedIn    <- which(combinedCols > 0) # in which spectra it had a non-zero value
-
-              if(length(detectedIn) > 0) {
-
-                     # coordinates of these spectra
-                     detectedCoord <- spData$coordinates[detectedIn, , drop = F]
-
-
-
-                     # analytePointPattern
-                     rObj <- analytePointPattern(x = detectedCoord[ , "x"],
-                                                 y = detectedCoord[ , "y"],
-                                                 win = spwin,
-                                                 intensity = combinedCols[detectedIn],
-                                                 mzVals = m,
-                                                 metaData = c(list(mzConfirmed = mzConfirmed), metaData))
-
-                     return(rObj)
-
-              }
-
-       }
-
-
-
-        return(.craeteEmptySpp(spwin)) # return empty ppp object
-
-
-
-
-
-
-
+searchAnalyte <- function(m, fwhm, spData, wMethod = "Gaussian", spwin = NA,
+                          verifiedMasses = NA, confirmedOnly = FALSE, metaData = list()) {
+    .searchCardinalAnalyte(m, fwhm, spData, wMethod, spwin,
+                           verifiedMasses, confirmedOnly, metaData)
 }
 
 .craeteEmptySpp <- function(spwin){

@@ -16,8 +16,14 @@
 # paths during startup only, then restore the caller's environment exactly.
 .msiStartBackend <- function(BPPARAM) {
     previous <- Sys.getenv("R_LIBS", unset = NA_character_)
+    previousAutoload <- Sys.getenv("RENV_CONFIG_AUTOLOADER_ENABLED", unset = NA_character_)
     on.exit(if (is.na(previous)) Sys.unsetenv("R_LIBS") else Sys.setenv(R_LIBS = previous))
+    on.exit(if (is.na(previousAutoload)) Sys.unsetenv("RENV_CONFIG_AUTOLOADER_ENABLED") else
+        Sys.setenv(RENV_CONFIG_AUTOLOADER_ENABLED = previousAutoload), add = TRUE)
     Sys.setenv(R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep))
+    # A worker launched in the project directory must not reactivate an older
+    # project library after inheriting the caller's validated runtime paths.
+    Sys.setenv(RENV_CONFIG_AUTOLOADER_ENABLED = "FALSE")
     BiocParallel::bpstart(BPPARAM)
 }
 

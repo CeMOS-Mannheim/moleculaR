@@ -18,6 +18,39 @@ simulatespp(
   sppPlot = TRUE
 )
 }
+\arguments{
+\item{lambdaHotspot}{Non-negative hotspot point density per unit area.}
+
+\item{lambdaBackground}{Non-negative background point density per unit area.}
+
+\item{intensityData}{Finite non-negative empirical intensity values. Each
+quantile pool must contain enough values for sampling without replacement.}
+
+\item{radius}{Hotspot radius (or radii); see [createHotspotWin()].}
+
+\item{backgroundUpperThr}{Background intensity quantile cutoff in [0,1].}
+
+\item{hotspotLowerThr}{Hotspot intensity quantile cutoff in [0,1].}
+
+\item{shape}{centralCircle, multiCircle, or donut.}
+
+\item{backgroundLength}{Positive square-domain side length.}
+
+\item{seed}{Optional random seed for reproducibility.}
+
+\item{gtPlot}{Logical; plot ground-truth windows.}
+
+\item{sppPlot}{Logical; plot the simulated marked point pattern.}
+}
+\value{
+An analytePointPattern with background/foreground metadata, usable
+  with spatial utilities or [probMap()]. Existing sampling is unchanged.
+}
 \description{
--- under development --
+Simulate background and hotspot Poisson point patterns with empirical
+intensity marks. This utility is independent of spectral preprocessing.
+}
+\examples{
+simulation <- simulatespp(0.1, 0.1, seq_len(10000), radius = 2,
+    backgroundLength = 20, seed = 4, sppPlot = FALSE)
 }

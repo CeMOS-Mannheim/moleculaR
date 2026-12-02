@@ -3,10 +3,10 @@
 #' Filters out duplicated analytes based on their m/z value. Normally used for the case
 #' of CPPMs i.e. `spp` objects carrying more than one analyte.
 #'
-#' @param spp: 	   a spatial point pattern of type 'ppp' with its `marks` being a dataframe with
+#' @param spp 	   a spatial point pattern of type 'ppp' with its `marks` being a dataframe with
 #' two columns `idx`and `intensity`.
 #'
-#' @return
+#' @return The point pattern with one analyte metadata row per distinct mass.
 #'
 #' @export
 #'

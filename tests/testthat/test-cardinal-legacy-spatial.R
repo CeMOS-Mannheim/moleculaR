@@ -23,16 +23,12 @@ test_that("equivalent spectra reproduce the fixed legacy extraction reference", 
     expect_equal(getFwhm(useDefaultFwhm(), c(249, 400, 788.5447, 1000)), f$defaultFwhm)
 })
 
-test_that("temporary legacy sparse dispatch preserves existing aggregation", {
+test_that("matrix interchange is explicit and native extraction remains authoritative", {
     f <- legacy_fixture()
     sparse <- sparseIntensityMatrix(Matrix::Matrix(t(f$intensity), sparse = TRUE), f$mz,
         f$coordinates)
-    for (method in names(f$patterns)) {
-        actual <- searchAnalyte(100, 0.1, sparse, wMethod = method)
-        expect_equal(actual$marks$intensity, f$patterns[[method]]$intensity, tolerance = 1e-10)
-        expect_equal(actual$x, f$patterns[[method]]$x)
-        expect_equal(actual$y, f$patterns[[method]]$y)
-    }
+    expect_equal(unname(as.matrix(createSparseMat(fixture_cardinal(FALSE))$spmat)), unname(as.matrix(sparse$spmat)))
+    expect_error(searchAnalyte(100, 0.1, sparse), "Cardinal")
 })
 
 test_that("unaligned observed-peak means differ by the documented denominator", {
@@ -49,17 +45,16 @@ test_that("unaligned observed-peak means differ by the documented denominator", 
 })
 
 test_that("strict mass windows quantify the nearest-index boundary difference", {
-    legacy <- legacy_search_environment()
     mz <- c(99.9, 100, 100.14)
     x <- make_msi_arrays(list(mz), list(c(2, 10, 8)), data.frame(x = 1, y = 1))
-    sparse <- sparseIntensityMatrix(Matrix::Matrix(matrix(c(2, 10, 8), 1), sparse = TRUE),
-        mz, data.frame(x = 1, y = 1))
     win <- spatstat.geom::as.polygonal(spatstat.geom::owin(c(0.5, 1.5), c(0.5, 1.5)))
-    old <- suppressWarnings(legacy$searchAnalyte(100, 0.1, sparse, spwin = win, wMethod = "sum"))
+    # Historical result 20 is independently reproduced in legacy-bugs.md and
+    # the immutable source. Runtime regression does not load its dependency.
+    historical <- 20
     new <- searchAnalyte(100, 0.1, x, spwin = win, wMethod = "sum")
-    expect_equal(old$marks$intensity, 20)
+    expect_equal(historical, sum(c(2, 10, 8)))
     expect_equal(new$marks$intensity, 12)
-    expect_equal(old$marks$intensity - new$marks$intensity, 8)
+    expect_equal(historical - new$marks$intensity, 8)
 })
 
 test_that("unchanged probMap reproduces seeded legacy densities and classifications", {

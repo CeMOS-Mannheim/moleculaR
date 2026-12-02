@@ -63,13 +63,12 @@ isolated[cbind(c(1, 3, 5), c(1, 3, 5))] <- 1:3
 stopifnot(same(spatstat.geom::area.owin(ionImage2spp(isolated)$window), 3),
           same(spatstat.geom::area.owin(ionImage2spp(matrix(1))$window), 1))
 
-# Real msiSlices output: preserve [x, y, mass] coordinates and mass metadata.
+# Provider-independent [x, y, mass] arrays retain coordinates and metadata.
 coords <- expand.grid(x = 2:4, y = 4:8)
-spectra <- lapply(seq_len(nrow(coords)), function(i) {
-      MALDIquant::createMassPeaks(mass = c(400, 800), intensity = c(i, i * 2),
-            metaData = list(imaging = list(pos = unlist(coords[i, ]))))
-})
-ionArray <- MALDIquant::msiSlices(spectra, center = c(400, 800), tolerance = 0.01, adjust = FALSE)
+ionArray <- array(NA_real_, c(4,8,2))
+ionArray[cbind(coords$x,coords$y,1)] <- seq_len(nrow(coords))
+ionArray[cbind(coords$x,coords$y,2)] <- seq_len(nrow(coords))*2
+attr(ionArray,"center") <- c(400,800)
 actual <- ionImage2spp(ionArray, slice = 2)
 stopifnot(same(actual$x, coords$x), same(actual$y, coords$y),
           same(actual$marks$intensity, seq_len(nrow(coords)) * 2),

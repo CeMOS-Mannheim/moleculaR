@@ -21,6 +21,8 @@ gaussWeight(
 
 \item{fwhm}{a numeric, the estimated fwhm as a function of m/z, see `?estimateFwhm`.}
 
+\item{ionMode}{Optional negative/positive ionization indicators used for plot ticks.}
+
 \item{plot}{whether to plot.}
 
 \item{savePlot}{whether to save a plot as svg.}

@@ -2,8 +2,12 @@
 % Please edit documentation in R/moleculaR.R
 \docType{package}
 \name{moleculaR}
+\alias{moleculaR-package}
 \alias{moleculaR}
 \title{moleculaR: Spatial Probabilistic Mapping of Metabolite Ensembles in Mass Spectrometry Imaging}
+\description{
+a computational framework that introduces probabilistic mapping and point-for-point statistical testing of metabolites in tissue. It enables collective molecular projections and consequently spatially- resolved investigation of ion milieus, lipid pathways or user-defined biomolecular ensembles within the same image.
+}
 \section{Description}{
 
 
@@ -21,15 +25,10 @@ License:  MIT \cr
 URL:  https://github.com/CeMOS-Mannheim/moleculaR/  \cr
 }
 
-\section{Main Classes}{
+\section{Public utilities}{
 
-}
-
-\section{Authors}{
-
-}
-
-\section{References}{
-
+Cardinal import, normalization, filtering, FWHM estimation, spectral plots,
+mass-window selection, spectral noise and spatial simulation are available
+independently of probability mapping. See the package walkthrough.
 }
 

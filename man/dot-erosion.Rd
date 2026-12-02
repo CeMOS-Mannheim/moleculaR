@@ -7,7 +7,7 @@
 .erosion(spp)
 }
 \arguments{
-\item{spp:}{A spatial point pattern (object of class \code{spp}).}
+\item{spp}{A spatial point pattern (object of class \code{spp}).}
 }
 \value{
 Another `spp` object with its window eroded on the edges with a fixed r = 0.5

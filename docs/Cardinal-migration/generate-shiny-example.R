@@ -1,10 +1,15 @@
 # Deliberately prepare a small native example from the preserved reduced data.
 # Development only: runtime apps read this imzML pair and never load legacy
-# spectra. Run from the repository root; this overwrites the example artifacts.
+# spectra. Run from a separate legacy-capable development environment; this
+# overwrites example artifacts. The retired bundle is read from its Git baseline.
 .libPaths(c(file.path(getwd(), "renv/library/cardinal-migration"), .libPaths()))
 pkgload::load_all(".", quiet = TRUE)
 legacy <- new.env(parent = baseenv())
-utils::data("processed-example-Data", package = "moleculaR", envir = legacy)
+bundle <- tempfile(fileext = ".RData")
+stopifnot(system2("git", c("show", "ba400cf:data/processed-example-Data.RData"), stdout = bundle) == 0L)
+sourceMd5 <- unname(tools::md5sum(bundle))
+load(bundle, envir = legacy)
+unlink(bundle)
 coordinates <- as.data.frame(MALDIquant::coordinates(legacy$msData))
 centre <- vapply(coordinates, stats::median, numeric(1))
 keep <- which(coordinates$x >= floor(centre[1]) - 15 & coordinates$x <= floor(centre[1]) + 16 &
@@ -38,7 +43,7 @@ saveRDS(database[eligible, columns, drop = FALSE], file.path(output, "lipids.rds
 saveRDS(database[, columns, drop = FALSE], file.path(output, "swisslipids-species.rds"))
 unlink(file.path(output, "example.log"))
 saveRDS(list(source = "Cropped reduced glioblastoma example; not profile spectra",
-    sourceCommit = "8b61395", sourceMd5 = unname(tools::md5sum("data/processed-example-Data.RData")),
+    sourceCommit = "8b61395", sourceMd5 = sourceMd5,
     pixels = length(keep), bounds = lapply(coordinates[keep, ], range),
     centroided = TRUE, reduced = TRUE, normalization = "none", fwhm = "default FTICR",
     annotationFdrMaximum = max(annotations$fdr), lipidRows = sum(eligible)), file.path(output, "provenance.rds"))

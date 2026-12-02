@@ -7,8 +7,11 @@
 filterDuplicates(spp)
 }
 \arguments{
-\item{spp:}{a spatial point pattern of type 'ppp' with its `marks` being a dataframe with
+\item{spp}{a spatial point pattern of type 'ppp' with its `marks` being a dataframe with
 two columns `idx`and `intensity`.}
+}
+\value{
+The point pattern with one analyte metadata row per distinct mass.
 }
 \description{
 Filters out duplicated analytes based on their m/z value. Normally used for the case

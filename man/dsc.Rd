@@ -7,15 +7,15 @@
 dsc(win0, win1, winBackground = NULL, plot = FALSE)
 }
 \arguments{
-\item{win0:}{a reference image object of type `owin`.}
+\item{win0}{a reference image object of type `owin`.}
 
-\item{win1:}{a second image object of type `owin`.}
+\item{win1}{a second image object of type `owin`.}
 
-\item{winBackground:}{an optional bounding window of type `owin` which acts as
+\item{winBackground}{an optional bounding window of type `owin` which acts as
 the background window for both `win0` and `win1`. This is only used for
 visualization.}
 
-\item{plot:}{whether to plot the result.}
+\item{plot}{whether to plot the result.}
 }
 \value{
 A numeric, the calculated Dice similarity coefficient.
@@ -24,4 +24,3 @@ A numeric, the calculated Dice similarity coefficient.
 This function Calculates the Dice similarity coefficient of two
 window objects of type `owin` (see `?spatstat.geom::owin`).
 }
-\keyword{internal}

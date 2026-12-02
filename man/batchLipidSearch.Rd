@@ -21,8 +21,7 @@ batchLipidSearch(
 )
 }
 \arguments{
-\item{spData}{A native Cardinal `MSImagingArrays` or `MSImagingExperiment`,
-or a temporary legacy `sparseIntensityMatrix`.}
+\item{spData}{A native Cardinal `MSImagingArrays` or `MSImagingExperiment`,}
 
 \item{fwhmObj}{an S3 object of type `fwhm` with the estimated fwhm data.}
 
@@ -34,8 +33,7 @@ spatial window out of the coordinates of all points of the dataset stored in `sp
 \item{adduct}{a character vector specifying the ionisation status of interest, c("M-H", "M+H", "M+Na", "M+K").}
 
 \item{numCores}{Number of workers. Cardinal uses serial execution by default
-and cross-platform BiocParallel SnowParam workers when greater than one.
-Legacy input uses `parallel::mclapply` and is serial on Windows.}
+and cross-platform BiocParallel SnowParam workers when greater than one.}
 
 \item{wMethod}{wighting method; c("Gaussian", "sum", "max", "mean").}
 
@@ -45,8 +43,7 @@ annotation result.}
 
 \item{confirmedOnly}{if `TRUE`, returns detections only if confirmed by `verifiedMasses`.}
 
-\item{verbose}{Logical; show pixel-block progress for Cardinal input. The
-legacy path ignores this when `numCores > 1`.}
+\item{verbose}{Logical; show pixel-block progress for Cardinal input.}
 
 \item{chunkSize}{Cardinal pixel block size; see [batchAnalyteSearch()].}
 

@@ -5,7 +5,7 @@
 \title{Plot molecular Probability Maps}
 \usage{
 \method{plot}{molProbMap}(
-  obj,
+  x,
   what = "detailed",
   densityAsBase = FALSE,
   sppArgs = list(),
@@ -19,11 +19,12 @@
   figLegend = TRUE,
   lwd.signifArea = 5,
   col.hotspot = "red",
-  col.coldspot = "blue"
+  col.coldspot = "blue",
+  ...
 )
 }
 \arguments{
-\item{obj}{S3 object of type `molProbMap`.}
+\item{x}{S3 object of type `molProbMap`.}
 
 \item{what}{What to plot, c("detailed", "analytePointPattern", "csrPointPattern", "analyteDensityImage",
 "csrDensityImage", "kdeIntensitiesDistr", "MPM"). The "detailed" option plots all options.}
@@ -63,6 +64,8 @@ and subsequently using `pixellate`.}
 \item{col.hotspot}{a character specifying the color of the hotspot contour.}
 
 \item{col.coldspot}{a character specifying the color of the coldspot contour.}
+
+\item{...}{Additional image plotting arguments, merged with imageArgs.}
 }
 \value{
 nothing, plots only.

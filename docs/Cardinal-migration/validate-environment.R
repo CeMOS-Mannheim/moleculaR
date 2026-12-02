@@ -21,13 +21,15 @@ if (!isTRUE(validity)) stop("Resolve Bioconductor validity issues before snapsho
 # Keep renv's own working state inside ignored project storage, too.
 Sys.setenv(RENV_CONFIG_CACHE_ENABLED = "FALSE", RENV_PATHS_ROOT = file.path(getwd(), "renv",
     "local", "migration-state"))
-# Retired runtime importers may still be installed locally. Exclude them from
-# the lockfile unless renv finds a genuine transitive dependency on either one.
+# Snapshot declared native dependencies plus reproducible development tooling.
+# Legacy packages installed for historical generators must not return to the lock.
+fields <- read.dcf("DESCRIPTION")
+direct <- trimws(gsub("[[:space:]]*\\([^)]*\\)", "",
+    strsplit(paste(fields[1, c("Imports", "Suggests")], collapse = ","), ",")[[1]]))
 renv::snapshot(
     project = getwd(),
     library = .libPaths(),
-    type = "all",
-    exclude = c("import", "spatstat"),
+    packages = unique(c(direct, "pkgload", "roxygen2", "renv", "BiocManager", "callr")),
     prompt = FALSE
 )
 

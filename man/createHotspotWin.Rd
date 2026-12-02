@@ -6,6 +6,16 @@
 \usage{
 createHotspotWin(shape = "centralCircle", radius = 25, backgroundLength = 100)
 }
+\arguments{
+\item{shape}{centralCircle, multiCircle, or donut.}
+
+\item{radius}{One radius, five radii for multiCircle, or inner/outer donut radii.}
+
+\item{backgroundLength}{Side length of the square containing the hotspot.}
+}
+\value{
+A spatstat owin describing the hotspot geometry.
+}
 \description{
 Create a Hotspot Window for Simulation
 }

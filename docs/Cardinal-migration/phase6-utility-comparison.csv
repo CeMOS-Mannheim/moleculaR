@@ -1,0 +1,11 @@
+"functionName","input","method","sourceCommit","maxAbsoluteDifference","fileBacked"
+"superimposeNoise","arrays","Gaussian","ba400cf",0,TRUE
+"superimposeNoise","arrays","Poisson","ba400cf",0,TRUE
+"superimposeNoise","arrays","intensityArtifacts","ba400cf",0,TRUE
+"superimposeNoise","arrays","interference","ba400cf",0,TRUE
+"superimposeNoise","shared","Gaussian","ba400cf",0,TRUE
+"superimposeNoise","shared","Poisson","ba400cf",0,TRUE
+"superimposeNoise","shared","intensityArtifacts","ba400cf",0,TRUE
+"superimposeNoise","shared","interference","ba400cf",0,TRUE
+"useDefaultFwhm","2001-point grid","default FTICR","ba400cf",0,NA
+"useDefaultFwhm","2001-point grid","custom FTICR","ba400cf",0,NA

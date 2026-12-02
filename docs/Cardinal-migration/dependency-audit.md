@@ -1,5 +1,36 @@
 # Dependency and data representation audit
 
+## Phase 6 update (2026-12-02)
+
+Runtime spectral input is now Cardinal-only. The previous export surface is
+retained, with public shrinkData, readExampleData and simulatespp added. Public
+utility help is no longer labelled internal-only. The old native/legacy dispatch
+branches and unused internal searchLipid/commented S4 prototypes are removed.
+
+| Previously dependent utility | Native replacement and scope |
+|---|---|
+| focusPlot | One selected Cardinal spectrum or numeric mz/intensity input; Gaussian overlays; paired target/width/color sorting |
+| superimposeNoise | Native target reference extraction and exact-mass addition; both classes; file-backed arrays; explicit matrix output remains optional |
+| .shrinkData | Existing alias plus public shrinkData; inclusive target intervals with per-spectrum axes |
+| createSparseMat | Explicit aligned Cardinal feature-block export, never a main-workflow prerequisite |
+| sparseIntensityMatrix | Public numerical constructor retained without any spectral package dependency |
+| readCentrData | Native readMsi alias; no layout-based centroid assumption |
+| recreateExData | Portable native pair plus metadata/model export with source preservation |
+| estimateFwhm/normalizeIntensity/filterPeaks | Validated native paths retained; legacy adapters removed |
+| source example data/tests | Native crop and numeric references replace runtime legacy RData/replay |
+
+DESCRIPTION and the selected renv dependency closure contain neither legacy
+spectral package. S4Vectors is a direct dependency for general metadata access;
+unused Shiny theme/widget/parallel imports are removed. Tests use frozen native
+numeric references. Frozen legacy code and historical walkthroughs remain in
+the repository/Git history, excluded from the runtime source archive. References
+to the historical picker and optional provider array conventions are prose,
+not executable calls. Only the explicit matrix interchange/noise-returnMat path
+uses the retained spmat/mzAxis structure. All probability-map extraction uses
+native Cardinal spectra. See phase-6.md for scientific differences and validation.
+
+## Historical starting audit and subsequent updates
+
 Starting commit: `ce10618b608e840f888bb71bb68794c8b44535ab` on `Cardinal-dev`.
 Preserved as `legacy/MALDIquant-reference`. Audit covers R, inst, vignettes,
 tests, DESCRIPTION, NAMESPACE, and repository-wide searches for peak processing.

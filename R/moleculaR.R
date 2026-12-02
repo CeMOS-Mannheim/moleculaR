@@ -13,14 +13,14 @@
 #' License:  MIT \cr
 #' URL:  https://github.com/CeMOS-Mannheim/moleculaR/  \cr
 #'
-#' @section Main Classes:
-#'
-#' @section Authors:
-#'
-#' @section References:
-#'
-#'
-#' @docType package
+#' @section Public utilities:
+#' Cardinal import, normalization, filtering, FWHM estimation, spectral plots,
+#' mass-window selection, spectral noise and spatial simulation are available
+#' independently of probability mapping. See the package walkthrough.
+#' @import stats graphics grDevices utils
 #' @name moleculaR
 #'
-NULL
+"_PACKAGE"
+
+# idx is evaluated in spatstat/data-frame masks by the public subset helpers.
+utils::globalVariables("idx")

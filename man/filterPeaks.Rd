@@ -7,8 +7,7 @@
 filterPeaks(x, minFreq = 0.01, featureChunkSize = NULL)
 }
 \arguments{
-\item{x}{An aligned Cardinal MSImagingExperiment with known centroided status,
-or a temporary legacy MassPeaks list. Native arrays require explicit alignment.}
+\item{x}{An aligned Cardinal MSImagingExperiment with known centroided status.}
 
 \item{minFreq}{Numeric between zero and one. Keep features with frequency >= minFreq,
 including equality.}
@@ -17,12 +16,10 @@ including equality.}
 per block. Default targets Cardinal's configured byte budget, or 16 MiB.}
 }
 \value{
-A filtered native Cardinal object, or the legacy filtered MassPeaks list.
+A filtered native Cardinal object, retaining acquired pixels.
 }
 \description{
 This function filters out peaks which occur in less than 'minFreq' percent of all pixels.
-This is similar to 'MALDIquant::filterPeaks' but is more memory friendly as it relies on
-sparse data representation.
 }
 \details{
 Native frequencies count positive intensities per acquired pixel.

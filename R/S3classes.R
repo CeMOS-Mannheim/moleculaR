@@ -1,7 +1,7 @@
 ## Classes
 ##
-## Cardinal manages the new MSI workflow; MALDIquant and Matrix remain for
-## legacy spectral processing during migration. Spatial objects use the
+## Cardinal manages spectral data; Matrix supports explicit interchange.
+## Spatial objects use the
 ## explicit spatstat child packages, with ppp and owin supplied by spatstat.geom.
 ##
 ##
@@ -12,7 +12,7 @@ NULL
 #' fwhm Class Constructor
 #'
 #' This constructs a 'fwhm' object which stores information about the calculated full width half maximum.
-#' This function is for internal use and normally should not be called by the user.
+#' Use this constructor with a custom interpolator or [estimateFwhm()].
 #'
 #' @param fwhmInterpolator A function that is used to find fwhm value for any given m/z.
 #' @param  peaks  The m/z values of the peaks of a single spectrum.
@@ -27,7 +27,6 @@ NULL
 #' }
 #'
 #' @export
-#' @keywords internal
 #'
 
 fwhm <- function(fwhmInterpolator, peaks = NA_real_, fwhmVals = NA_real_) {
@@ -53,7 +52,8 @@ fwhm <- function(fwhmInterpolator, peaks = NA_real_, fwhmVals = NA_real_) {
 
 
 #' @export
-print.fwhm <- function(obj) {
+print.fwhm <- function(x, ...) {
+      obj <- x
 
       cat("S3 object 'fwhm' holding fwhm data of a certain mass spectrum. \n ")
       cat("fwhm data is based on ", length(obj$peaks), "fwhm values,.\n")
@@ -61,7 +61,8 @@ print.fwhm <- function(obj) {
 }
 
 #' @export
-plot.fwhm <- function(obj, ...) {
+plot.fwhm <- function(x, ...) {
+   obj <- x
 
    r = range(obj$peaks)
    qp = seq(r[1], r[2])
@@ -95,8 +96,8 @@ getFwhm <- function(obj, mzVals) {
 #' sparseIntensityMatrix Class Constructor
 #'
 #' An S3 class to hold mass spectrometry imaging (MSI) intensity data in a sparse representation ('Matrix::dgCMatrix' class)
-#' with few additional slots. It is used to speed-up computation. This constructor is for
-#' internal use and normally should not be called by the user.
+#' with additional metadata for explicit interchange with other workflows.
+#' Native extraction and probability mapping use Cardinal objects directly.
 #'
 #' @param spmat A sparse matrix of type 'Matrix::dgCMatrix' holding MSI intensity data.
 #' @param mzAxis A numeric, the overall m/z axis for the experiment.
@@ -112,7 +113,6 @@ getFwhm <- function(obj, mzVals) {
 #' }
 #'
 #' @export
-#' @keywords internal
 #'
 
 sparseIntensityMatrix <- function(spmat, mzAxis, coordinates) {
@@ -148,7 +148,9 @@ return(obj)
 
 }
 
-print.sparseIntensityMatrix <- function(obj) {
+#' @export
+print.sparseIntensityMatrix <- function(x, ...) {
+      obj <- x
 
       cat("S3 object 'sparseIntensityMatrix' holding sparse intensity data of an MSI dataset. \n")
       cat("spmat: sparse matrix of type 'Matrix::dgCMatrix' with ", nrow(obj$spmat),
@@ -172,6 +174,7 @@ print.sparseIntensityMatrix <- function(obj) {
 #' @param spp a spatial point pattern of type 'ppp' with its `marks` being a dataframe with
 #' two columns `idx`and `intensity`.
 #' @param x,y,intensity,win optional, either these arguments or 'spp' have to be supplied.
+#' @param mzVals Positive analyte masses or a descriptive label for image data.
 #' @param metaData a named list having additional attributes describing the individual masses in `mzVals`.
 #'
 #' @details `mzVals` and `metaData` are combined into a data.frame which becomes a class slot `metaData`.
@@ -186,7 +189,6 @@ print.sparseIntensityMatrix <- function(obj) {
 #' }
 #'
 #' @export
-#' @keywords internal
 #'
 #'
 
@@ -288,7 +290,6 @@ analytePointPattern <- function(spp = NA, x = NA, y = NA, win = NA, intensity = 
 #' An S3 object of type 'molProbMap'.
 #'
 #' @export
-#' @keywords internal
 #'
 molProbMap <- function(bw, sppMoi, csrMoi, rhoMoi, rhoCsr, hotspotpp, hotspotIm, hotspotMask, coldspotpp, coldspotIm, coldspotMask) {
 
@@ -345,7 +346,8 @@ molProbMap <- function(bw, sppMoi, csrMoi, rhoMoi, rhoCsr, hotspotpp, hotspotIm,
 }
 
 #' @export
-print.molProbMap <- function(obj) {
+print.molProbMap <- function(x, ...) {
+      obj <- x
 
       cat("S3 object 'molProbMap' holding molecular probability maps of a given analyte in an MSI dataset. \n ")
 
@@ -369,7 +371,6 @@ print.molProbMap <- function(obj) {
 #' An S3 object of type 'lipidSearchList'.
 #'
 #' @export
-#' @keywords internal
 #'
 
 lipidSearchList <- function(lipidList, hitsList, allClasses) {

@@ -1,48 +1,14 @@
-#' Read imzML data
+#' Read centroided MSI data
 #'
-#' A wrapper for \code{MALDIquantForeign::importImzMl} for reading centroided (i.e. processed)
-#' and continuous imzML data. Note that to use this function, \code{MALDIquantForeign} has 
-#' to be installed separately, i.e. \code{MALDIquantForeign} is not installed automatically with 
-#' \code{moleculaR}. 
-#'
-#' @param path: 	character string, path to the imzML file which should be read in.
-#' @param verbose:      logical, verbose output?
-#' @param ...: other arguments passed to \code{MALDIquantForeign::importImzMl}.
-#'
-#' @return
-#' A list of \code{MALDIquant::MassPeaks} objects if the input file is of 'processed' type.
-#'
+#' Public convenience alias for [readMsi()]. Both processed and continuous
+#' imzML layouts are supported. The return value is now a native Cardinal
+#' object; no list of individual spectrum objects is constructed.
+#' @param path Path to an imzML file with its matching ibd file.
+#' @param verbose Logical; show Cardinal reader progress.
+#' @param ... Additional arguments to [readMsi()], including memory and run.
+#' @return A file-backed Cardinal MSI object by default. Import does not guess
+#'   centroid status or peak-pick profile data.
 #' @export
-#'
-#'
-
-readCentrData     = function(path, verbose = FALSE, ...){
-
-      #// test if imzML of type processed, if not through an error
-      # read the imzml part as a text -  this makes it faster
-      txt         = readLines(con = path, n = 50)
-
-      if(any(grepl(pattern = "continuous", x = txt[3:length(txt)]))){
-
-         stop("Input dataset is of type 'continuous'. Only 'processed' type is supported so far. \n")
-
-      } else {
-
-         cat("Input dataset is of type 'processed'.\n")
-
-         if (requireNamespace("MALDIquantForeign", quietly = TRUE)) {
-
-            MALDIquantForeign::importImzMl(path = path, centroided = TRUE, verbose = verbose, ...)
-
-            } else {
-
-            stop("Please install 'MALDIquantForeign' to use this function: install.packages('MALDIquantForeign').")
-
-            }
-
-         
-
-      }
-
-
+readCentrData <- function(path, verbose = FALSE, ...) {
+    readMsi(path, verbose = verbose, ...)
 }
