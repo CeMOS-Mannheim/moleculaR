@@ -29,6 +29,10 @@ URL:  https://github.com/CeMOS-Mannheim/moleculaR/  \cr
 
 Cardinal import, normalization, filtering, FWHM estimation, spectral plots,
 mass-window selection, spectral noise and spatial simulation are available
-independently of probability mapping. See the package walkthrough.
+independently of probability mapping. See \code{\link{readMsi}},
+\code{\link{normalizeIntensity}}, \code{\link{filterPeaks}},
+\code{\link{estimateFwhm}}, \code{\link{focusPlot}},
+\code{\link{shrinkData}}, \code{\link{superimposeNoise}} and
+\code{\link{simulatespp}}. The package walkthrough includes example workflows.
 }
 

@@ -18,6 +18,6 @@ vectors, accepted directly by \code{estimateFwhm()}. Masses must be positive
 and strictly increasing; intensities must be finite and non-negative.
 }
 \description{
-This reads a single spectrum from a tsv file containing two columnd for m/z and intensity,
-respectively. Note that the first row is counted as the header.
+Read a single spectrum from a TSV with m/z and intensity columns.
+By default, the first row is treated as a header.
 }

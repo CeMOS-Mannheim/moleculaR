@@ -6,8 +6,10 @@ test_that("equivalent spectra reproduce the fixed legacy extraction reference", 
     f <- legacy_fixture()
     for (x in list(fixture_cardinal(TRUE), fixture_cardinal(FALSE))) {
         for (method in names(f$patterns)) {
-            actual <- searchAnalyte(f$target, f$fwhm, x, wMethod = method, verifiedMasses = c(100,
-                200))
+            actual <- searchAnalyte(f$target, f$fwhm, x, wMethod = method, verifiedMasses = c(
+                100,
+                200
+            ))
             expected <- f$patterns[[method]]
             expect_s3_class(actual, "analytePointPattern")
             expect_equal(actual$x, expected$x)
@@ -15,8 +17,10 @@ test_that("equivalent spectra reproduce the fixed legacy extraction reference", 
             expect_equal(actual$marks$intensity, expected$intensity, tolerance = 1e-10)
             expect_equal(actual$metaData$mzConfirmed, expected$mzConfirmed)
             expect_equal(spatstat.geom::area.owin(actual$window), nrow(f$coordinates))
-            expect_true(spatstat.geom::inside.owin(tail(f$coordinates$x, 1), tail(f$coordinates$y,
-                1), actual$window))
+            expect_true(spatstat.geom::inside.owin(tail(f$coordinates$x, 1), tail(
+                f$coordinates$y,
+                1
+            ), actual$window))
             expect_false(spatstat.geom::inside.owin(12, 3, actual$window))
         }
     }
@@ -25,8 +29,10 @@ test_that("equivalent spectra reproduce the fixed legacy extraction reference", 
 
 test_that("matrix interchange is explicit and native extraction remains authoritative", {
     f <- legacy_fixture()
-    sparse <- sparseIntensityMatrix(Matrix::Matrix(t(f$intensity), sparse = TRUE), f$mz,
-        f$coordinates)
+    sparse <- sparseIntensityMatrix(
+        Matrix::Matrix(t(f$intensity), sparse = TRUE), f$mz,
+        f$coordinates
+    )
     expect_equal(unname(as.matrix(createSparseMat(fixture_cardinal(FALSE))$spmat)), unname(as.matrix(sparse$spmat)))
     expect_error(searchAnalyte(100, 0.1, sparse), "Cardinal")
 })
@@ -38,7 +44,7 @@ test_that("unaligned observed-peak means differ by the documented denominator", 
     actual <- .msiExtractIon(x, 100, 0.1, "mean")
     count <- colSums(f$intensity[2:4, , drop = FALSE] > 0)
     expected <- numeric(ncol(f$intensity))
-    expected[count > 0] <- colSums(f$intensity[2:4, , drop = FALSE])[count > 0]/count[count >
+    expected[count > 0] <- colSums(f$intensity[2:4, , drop = FALSE])[count > 0] / count[count >
         0]
     expect_equal(actual, expected)
     expect_gt(max(abs(actual[1:168] - f$patterns$mean$intensity)), 0)

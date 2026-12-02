@@ -17,7 +17,6 @@ coordinate axis (isotropic=FALSE, the default).}
 }
 \value{
 A numeric, estimated Gaussian bandwidth.
-geometric mean
 }
 \description{
 This function Calculate Gaussian bandwideth based on Scott's rule of thumb.

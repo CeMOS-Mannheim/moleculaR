@@ -19,5 +19,32 @@
 #'
 #'
 filterPeaks <- function(x, minFreq = 0.01, featureChunkSize = NULL) {
-    .filterCardinalPeaks(x, minFreq, featureChunkSize)
+    .msiCheckProcessing(x)
+    if (!methods::is(x, "MSImagingExperiment")) {
+        stop("Peak-frequency filtering requires an aligned MSImagingExperiment; align arrays explicitly first.")
+    }
+    if (!isTRUE(ProtGenerics::centroided(x))) {
+        stop("Peak-frequency filtering requires known centroided features.")
+    }
+    if (!is.numeric(minFreq) || length(minFreq) != 1L || !is.finite(minFreq) || minFreq < 0 || minFreq > 1) {
+        stop("minFreq must be a finite number in [0, 1].")
+    }
+    count <- numeric(length(Cardinal::mz(x)))
+    for (rows in .msiFeatureBlocks(x, featureChunkSize)) {
+        values <- as.matrix(Cardinal::intensity(x)[rows, , drop = FALSE])
+        .msiValidateIntensities(values)
+        count[rows] <- rowSums(values > 0)
+    }
+    frequency <- count / .msiNumberOfPixels(x)
+    Cardinal::featureData(x)$count <- count
+    Cardinal::featureData(x)$freq <- frequency
+    keep <- which(frequency >= minFreq)
+    result <- x[keep, , drop = FALSE]
+    .msiRecordProcessing(
+        result, "moleculaR peak frequency filtering",
+        list(
+            minFreq = minFreq, occurrence = "positive intensity per shared feature row",
+            featuresBefore = length(count), featuresAfter = length(keep)
+        )
+    )
 }

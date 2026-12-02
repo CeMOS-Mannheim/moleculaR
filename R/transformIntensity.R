@@ -19,86 +19,79 @@
 #' @export
 #'
 
-transformIntensity <- function(spp, method = "z-score", irange = c(0, 1), forceRange = TRUE){
+transformIntensity <- function(spp, method = "z-score", irange = c(0, 1), forceRange = TRUE) {
+    if (!("analytePointPattern" %in% class(spp))) {
+        stop("spp must be of 'analytePointPattern' and 'ppp' class. \n")
+    }
 
-         if(!("analytePointPattern" %in% class(spp))){
-                  stop("spp must be of 'analytePointPattern' and 'ppp' class. \n")
-         }
+    if (spp$n == 0) {
+        warning("Provided 'spp' has zero points, transformation not possible.\n")
+        return(spp)
+    }
 
-         if(spp$n == 0){
-                  warning("Provided 'spp' has zero points, transformation not possible.\n")
-                  return(spp)
-         }
+    if (diff(irange) <= 0) {
+        stop("incorrect 'irange' provided. \n")
+    }
 
-         if(diff(irange) <= 0){
-                  stop("incorrect 'irange' provided. \n")
-         }
+    # offset the lowest value (zero) because it is reserved to pixels with empty points in spatstat
+    if (min(irange) == 0) {
+        irange[1] <- irange[1] + 0.0001
+    }
 
-          # offset the lowest value (zero) because it is reserved to pixels with empty points in spatstat
-         if(min(irange) == 0){
-              irange[1] <- irange[1] + 0.0001
-         }
+    spp <- switch(method,
+        "z-score" = .zscore(spp),
+        "sqrt" = .sqrt(spp),
+        "scaling" = .scale(spp, irange),
+        stop(
+            "Unrecognized 'method', must be one of",
+            " c('z-score', 'sqrt', 'scaling').\n"
+        )
+    )
 
-         spp <- switch(method,
+    if (forceRange & method != "scaling") {
+        spp <- .scale(spp, irange)
+    }
 
-                       "z-score" = .zscore(spp),
-                       "sqrt" = .sqrt(spp),
-                       "scaling" = .scale(spp, irange),
-                       stop("Unrecognized 'method', must be one of",
-                            " c('z-score', 'sqrt', 'scaling').\n")
-         )
-
-         if(forceRange & method != "scaling"){
-                  spp <- .scale(spp, irange)
-         }
-
-         return(spp)
-
+    return(spp)
 }
 
-.zscore <- function(spp){
+# Standardize each analyte separately, using idx to match marks to metadata.
+.zscore <- function(spp) {
+    numAnalytes <- length(spp$metaData$mzVals)
 
-         numAnalytes <- length(spp$metaData$mzVals)
+    for (ii in 1:numAnalytes) {
+        # which idx
+        idx <- which(spp$marks$idx == spp$metaData$idx[ii])
 
-         for(ii in 1 : numAnalytes){
+        spp$marks$intensity[idx] <- (spp$marks$intensity[idx] - mean(spp$marks$intensity[idx])) /
+            sd(spp$marks$intensity[idx])
+    }
 
-                  # which idx
-                  idx <- which(spp$marks$idx == spp$metaData$idx[ii])
-
-
-                  spp$marks$intensity[idx] <- (spp$marks$intensity[idx] - mean(spp$marks$intensity[idx])) /
-                           sd(spp$marks$intensity[idx])
-
-         }
-
-         return(spp)
-
+    return(spp)
 }
 
-.sqrt <- function(spp){
+# Transform intensity marks without changing point locations or metadata.
+.sqrt <- function(spp) {
+    spp$marks$intensity <- sqrt(spp$marks$intensity)
 
-         spp$marks$intensity <- sqrt(spp$marks$intensity)
-
-         return(spp)
-
+    return(spp)
 }
 
-.scale <- function(spp, irange){
+# Map each analyte's own intensity range to the requested output interval.
+.scale <- function(spp, irange) {
+    numAnalytes <- length(spp$metaData$mzVals)
 
-         numAnalytes <- length(spp$metaData$mzVals)
+    for (ii in 1:numAnalytes) {
+        # which idx
+        idx <- which(spp$marks$idx == spp$metaData$idx[ii])
 
-         for(ii in 1 : numAnalytes){
+        spp$marks$intensity[idx] <- .linMap(spp$marks$intensity[idx], irange[1], irange[2])
+    }
 
-                  # which idx
-                  idx <- which(spp$marks$idx == spp$metaData$idx[ii])
-
-                  spp$marks$intensity[idx] <- .linMap(spp$marks$intensity[idx], irange[1], irange[2])
-
-         }
-
-         return(spp)
+    return(spp)
 }
 
-#.linMap <- function(x, irange) approxfun(range(x), irange)(x)
 # linear mapping of values into a custom range
-.linMap <- function(i, a, b) approxfun(range(i, na.rm = TRUE), c(a, b))(i)
+.linMap <- function(i, a, b) {
+    approxfun(range(i, na.rm = TRUE), c(a, b))(i)
+}

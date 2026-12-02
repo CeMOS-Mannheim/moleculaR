@@ -4,8 +4,10 @@
 test_that("the package namespace contains no dynamic spatstat copies", {
     namespace <- asNamespace("moleculaR")
 
-    for (name in c("installedPckgs", "spatstatFuncs", "correspondPckgs", "ppp", "density.ppp",
-        "summary.owin", "as.polygonal")) {
+    for (name in c(
+        "installedPckgs", "spatstatFuncs", "correspondPckgs", "ppp", "density.ppp",
+        "summary.owin", "as.polygonal"
+    )) {
         expect_false(exists(name, envir = namespace, inherits = FALSE))
     }
 
@@ -53,8 +55,10 @@ test_that("all simulation shapes resolve their geometry explicitly", {
     expect_gt(spatstat.geom::area.owin(multiple), spatstat.geom::area.owin(circle))
     expect_lt(spatstat.geom::area.owin(donut), spatstat.geom::area.owin(circle))
 
-    simulated <- simulatespp(lambdaHotspot = 1, lambdaBackground = 0.1, intensityData = seq_len(10000),
-        radius = 2, backgroundLength = 20, seed = 42, sppPlot = FALSE)
+    simulated <- simulatespp(
+        lambdaHotspot = 1, lambdaBackground = 0.1, intensityData = seq_len(10000),
+        radius = 2, backgroundLength = 20, seed = 42, sppPlot = FALSE
+    )
 
     expect_s3_class(simulated, "analytePointPattern")
     expect_gt(simulated$n, 0)

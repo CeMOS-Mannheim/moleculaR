@@ -10,19 +10,18 @@
 #'
 #' @export
 #'
-downloadExData    <- function(path = tempdir()) {
+downloadExData <- function(path = tempdir()) {
+    # imzml + ibd
+    imzmlUrl <- scan(system.file("extdata", "dataUrl-imzml.txt", package = "moleculaR", mustWork = TRUE),
+        what = "character", sep = " "
+    )
+    ibdUrl <- scan(system.file("extdata", "dataUrl-ibd.txt", package = "moleculaR", mustWork = TRUE),
+        what = "character", sep = " "
+    )
 
-      #// imzml + ibd
-      imzmlUrl    <- scan(system.file("extdata", "dataUrl-imzml.txt", package = "moleculaR", mustWork = TRUE),
-                         what = "character", sep = " ")
-      ibdUrl      <- scan(system.file("extdata", "dataUrl-ibd.txt", package = "moleculaR", mustWork = TRUE),
-                         what = "character", sep = " ")
+    # download
+    download.file(url = imzmlUrl, destfile = file.path(path, "moleculaR-example-data.imzML"))
+    download.file(url = ibdUrl, destfile = file.path(path, "moleculaR-example-data.ibd"))
 
-      #// download
-      download.file(url = imzmlUrl, destfile = file.path(path, "moleculaR-example-data.imzML"))
-      download.file(url = ibdUrl, destfile = file.path(path, "moleculaR-example-data.ibd"))
-
-      return(file.path(path, "moleculaR-example-data.imzML"))
-
+    return(file.path(path, "moleculaR-example-data.imzML"))
 }
-

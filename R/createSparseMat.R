@@ -22,12 +22,15 @@ createSparseMat <- function(x, featureChunkSize = NULL) {
         block <- as.matrix(Cardinal::intensity(x)[blocks[[k]], , drop = FALSE])
         .msiValidateIntensities(block)
         indices <- which(block > 0, arr.ind = TRUE)
+        # Cardinal is feature-by-pixel; the interchange matrix is pixel-by-feature.
         rows[[k]] <- indices[, 2]
         columns[[k]] <- blocks[[k]][indices[, 1]]
         signals[[k]] <- block[indices]
     }
-    matrix <- Matrix::sparseMatrix(i = as.integer(unlist(rows)),
+    matrix <- Matrix::sparseMatrix(
+        i = as.integer(unlist(rows)),
         j = as.integer(unlist(columns)), x = as.numeric(unlist(signals)),
-        dims = c(.msiNumberOfPixels(x), length(axis)))
+        dims = c(.msiNumberOfPixels(x), length(axis))
+    )
     sparseIntensityMatrix(matrix, axis, .msiCoordinates(x))
 }

@@ -2,16 +2,22 @@ phase4_fixture <- function() readRDS(test_path("..", "fixtures", "legacy", "phas
 
 phase4_input <- function(arrays = TRUE, dropZeros = TRUE) {
     f <- phase4_fixture()
-    if (!arrays) return(make_msi_experiment(f$axis, f$signal, f$coordinates))
+    if (!arrays) {
+        return(make_msi_experiment(f$axis, f$signal, f$coordinates))
+    }
     keep <- lapply(seq_len(ncol(f$signal)), function(i) if (dropZeros) f$signal[, i] > 0 else rep(TRUE, length(f$axis)))
-    make_msi_arrays(lapply(keep, function(k) f$axis[k]),
-        lapply(seq_along(keep), function(i) f$signal[keep[[i]], i]), f$coordinates)
+    make_msi_arrays(
+        lapply(keep, function(k) f$axis[k]),
+        lapply(seq_along(keep), function(i) f$signal[keep[[i]], i]), f$coordinates
+    )
 }
 
 phase4_values <- function(x) {
     if (methods::is(x, "MSImagingArrays")) {
         lapply(seq_len(.msiNumberOfPixels(x)), function(i) as.numeric(Cardinal::intensity(x)[[i]]))
-    } else as.matrix(Cardinal::intensity(x))
+    } else {
+        as.matrix(Cardinal::intensity(x))
+    }
 }
 
 test_that("FTICR calibration is numeric and preserves knots, defaults and extrapolation", {
@@ -36,10 +42,12 @@ test_that("single-spectrum TSV input is numeric, validated and independent of MA
     expect_equal(x$intensity, c(0, 2, 1))
     writeLines(c("100\t0", "101\t2"), path)
     expect_equal(readSingleSpect(path, header = FALSE)$mz, c(100, 101))
-    for (lines in list(c("mz\ti", "100\tNA"), c("mz\ti", "100\tInf"),
+    for (lines in list(
+        c("mz\ti", "100\tNA"), c("mz\ti", "100\tInf"),
         c("mz\ti", "101\t1", "100\t2"), c("mz\ti", "100\t1", "100\t2"),
         c("mz\ti", "0\t1"), c("mz\ti", "100\t-1"), c("mz\ti", "bad\t2"),
-        c("mz\ti\tthird", "100\t2\t0"), "mz\ti")) {
+        c("mz\ti\tthird", "100\t2\t0"), "mz\ti"
+    )) {
         writeLines(lines, path)
         expect_error(readSingleSpect(path))
     }
@@ -51,8 +59,10 @@ test_that("numeric half-height widths reproduce frozen legacy calculations", {
     f <- phase4_fixture()
     widths <- .estimatePeakWidths(f$profile$mz, f$profile$intensity, f$peakIndices)
     expect_equal(widths, f$widths$fwhmValues, tolerance = 1e-12)
-    for (input in list(f$profile, as.data.frame(f$profile),
-                       .numericSpectrum(f$profile$mz, f$profile$intensity))) {
+    for (input in list(
+        f$profile, as.data.frame(f$profile),
+        .numericSpectrum(f$profile$mz, f$profile$intensity)
+    )) {
         model <- estimateFwhm(input, peakIndices = f$peakIndices)
         expect_equal(getFwhm(model, f$predictionMasses), f$predictions, tolerance = 1e-10)
         expect_identical(model$estimation$peakSelection, "supplied peakIndices")
@@ -71,11 +81,18 @@ test_that("Cardinal profile picking and native precomputed widths support both r
     expect_equal(length(model$peaks), 21L)
     expect_equal(getFwhm(model, f$predictionMasses), f$predictions, tolerance = 1e-8)
     for (arrays in c(TRUE, FALSE)) {
-        profile <- if (arrays) make_msi_arrays(rep(list(f$profile$mz), 2), rep(list(f$profile$intensity), 2),
-            data.frame(x = 1:2, y = 1), centroided = FALSE) else
-            Cardinal::MSImagingExperiment(spectraData = list(intensity = cbind(f$profile$intensity, f$profile$intensity)),
+        profile <- if (arrays) {
+            make_msi_arrays(rep(list(f$profile$mz), 2), rep(list(f$profile$intensity), 2),
+                data.frame(x = 1:2, y = 1),
+                centroided = FALSE
+            )
+        } else {
+            Cardinal::MSImagingExperiment(
+                spectraData = list(intensity = cbind(f$profile$intensity, f$profile$intensity)),
                 featureData = Cardinal::MassDataFrame(f$profile$mz),
-                pixelData = Cardinal::PositionDataFrame(data.frame(x = 1:2, y = 1)), centroided = FALSE)
+                pixelData = Cardinal::PositionDataFrame(data.frame(x = 1:2, y = 1)), centroided = FALSE
+            )
+        }
         actual <- suppressMessages(estimateFwhm(profile))
         expect_equal(getFwhm(actual, f$predictionMasses), getFwhm(model, f$predictionMasses), tolerance = 1e-10)
         # This is a generated PROFILE pair for adapter testing, not the supplied
@@ -83,7 +100,9 @@ test_that("Cardinal profile picking and native precomputed widths support both r
         path <- write_msi_pair(profile, tempfile(fileext = ".imzML"))
         backed <- readMsi(path, verbose = FALSE)
         expect_equal(getFwhm(suppressMessages(estimateFwhm(backed)), f$predictionMasses),
-                     getFwhm(model, f$predictionMasses), tolerance = 1e-10)
+            getFwhm(model, f$predictionMasses),
+            tolerance = 1e-10
+        )
     }
     table <- data.frame(mz = f$widths$peaks, fwhm = f$widths$fwhmValues, snr = 10)
     expect_equal(getFwhm(estimateFwhm(table), f$predictionMasses), f$predictions, tolerance = 1e-10)
@@ -92,7 +111,9 @@ test_that("Cardinal profile picking and native precomputed widths support both r
     expect_error(estimateFwhm(make_msi_arrays()), "profile spectra")
     expect_error(estimateFwhm(make_msi_arrays(centroided = NA)), "profile spectra")
     multi <- make_msi_arrays(rep(list(f$profile$mz), 2), rep(list(f$profile$intensity), 2),
-        data.frame(x = 1:2, y = 1), runs = c("a", "b"), centroided = FALSE)
+        data.frame(x = 1:2, y = 1),
+        runs = c("a", "b"), centroided = FALSE
+    )
     expect_error(estimateFwhm(multi), "one run")
     expect_error(estimateFwhm(Cardinal::normalize(make_msi_arrays())), "Cardinal::process")
     table$fwhm[1] <- -1
@@ -110,9 +131,12 @@ test_that("native TIC and RMS use Cardinal scaling and can request division-only
         for (method in c("TIC", "RMS")) {
             actual <- normalizeIntensity(x, method)
             direct <- Cardinal::process(Cardinal::normalize(x, tolower(method)),
-                verbose = FALSE, BPPARAM = BiocParallel::SerialParam())
-            expect_equal(phase4_values(actual), phase4_values(direct), tolerance = 1e-10,
-                         ignore_attr = TRUE)
+                verbose = FALSE, BPPARAM = BiocParallel::SerialParam()
+            )
+            expect_equal(phase4_values(actual), phase4_values(direct),
+                tolerance = 1e-10,
+                ignore_attr = TRUE
+            )
             expect_true(methods::is(Cardinal::intensity(actual), "matter"))
             expect_length(ProtGenerics::processingData(actual), 0)
             expect_true(length(attr(ProtGenerics::processingData(actual), "processed")) >= 1)
@@ -123,7 +147,8 @@ test_that("native TIC and RMS use Cardinal scaling and can request division-only
             if (arrays) {
                 division <- normalizeIntensity(x, method, scale = 1)
                 expect_equal(phase4_values(division), f$normalizations[[method]],
-                             tolerance = 1e-10, ignore_attr = TRUE)
+                    tolerance = 1e-10, ignore_attr = TRUE
+                )
             }
         }
     }
@@ -133,7 +158,8 @@ test_that("reference normalization follows Cardinal zero-reference policy within
     x <- phase4_input(FALSE)
     actual <- normalizeIntensity(x, "IS", mz = 200, tol = 0)
     direct <- Cardinal::process(Cardinal::normalize(x, "reference", ref = 200),
-        verbose = FALSE, BPPARAM = BiocParallel::SerialParam())
+        verbose = FALSE, BPPARAM = BiocParallel::SerialParam()
+    )
     expect_equal(phase4_values(actual), phase4_values(direct), tolerance = 1e-10, ignore_attr = TRUE)
     expect_equal(phase4_values(actual)[, 2], numeric(5), ignore_attr = TRUE)
     arrays <- normalizeIntensity(phase4_input(), "IS", mz = 200, tol = 0)
@@ -148,10 +174,14 @@ test_that("reference normalization follows Cardinal zero-reference policy within
 test_that("median and aligned fold-change workers preserve documented observed/zero semantics", {
     f <- phase4_fixture()
     expect_equal(phase4_values(normalizeIntensity(phase4_input(), "median")),
-                 f$normalizations$median, tolerance = 1e-10, ignore_attr = TRUE)
+        f$normalizations$median,
+        tolerance = 1e-10, ignore_attr = TRUE
+    )
     for (method in c("mean", "median", "sum")) {
-        normalized <- normalizeIntensity(phase4_input(FALSE), "medianFoldChange", meanMethod = method,
-                                         featureChunkSize = 2)
+        normalized <- normalizeIntensity(phase4_input(FALSE), "medianFoldChange",
+            meanMethod = method,
+            featureChunkSize = 2
+        )
         values <- phase4_values(normalized)
         for (i in 1:3) expect_equal(unname(values[f$signal[, i] > 0, i]), f$fold[[method]][[i]], tolerance = 1e-10)
     }
@@ -194,16 +224,18 @@ test_that("frequency filtering counts positive pixels inclusively and preserves 
     expect_equal(Cardinal::mz(actual), c(99.9, 100, 100.1))
     expect_equal(as.numeric(Cardinal::featureData(actual)$count), rep(3, 3))
     expect_equal(as.numeric(Cardinal::featureData(actual)$freq), rep(1, 3))
-    equal <- filterPeaks(x, minFreq = 2/3)
+    equal <- filterPeaks(x, minFreq = 2 / 3)
     expect_equal(Cardinal::mz(equal), Cardinal::mz(x))
     expect_equal(as.numeric(Cardinal::featureData(equal)$count), c(3, 3, 3, 2, 2))
     expect_equal(.msiCoordinates(actual), .msiCoordinates(x))
     expect_equal(.msiRun(actual), .msiRun(x))
     expect_equal(Cardinal::experimentData(actual), Cardinal::experimentData(x))
     expect_length(ProtGenerics::processingData(actual), 0)
-    duplicate <- make_msi_experiment(c(100, 100), matrix(c(1, 0, 0, 1, 0, 0), nrow = 2),
-                                     data.frame(x = 1:3, y = 1))
-    expect_equal(nrow(filterPeaks(duplicate, 1/3)), 2)
+    duplicate <- make_msi_experiment(
+        c(100, 100), matrix(c(1, 0, 0, 1, 0, 0), nrow = 2),
+        data.frame(x = 1:3, y = 1)
+    )
+    expect_equal(nrow(filterPeaks(duplicate, 1 / 3)), 2)
     expect_equal(nrow(filterPeaks(duplicate, 0.5)), 0)
     empty <- make_msi_experiment(c(100, 200), matrix(0, 2, 3), data.frame(x = 1:3, y = 1))
     removed <- filterPeaks(empty, 0.1)
@@ -213,8 +245,10 @@ test_that("frequency filtering counts positive pixels inclusively and preserves 
     expect_error(filterPeaks(phase4_input(), 0.5), "aligned")
     expect_error(filterPeaks(Cardinal::normalize(x), 0.5), "Cardinal::process")
     for (bad in c(NA_real_, Inf, -1, 1.1)) expect_error(filterPeaks(x, bad), "minFreq")
-    invalid <- make_msi_experiment(c(100, 200), matrix(c(NA, 1, 0, 1, 0, 1), 2, 3),
-                                   data.frame(x = 1:3, y = 1))
+    invalid <- make_msi_experiment(
+        c(100, 200), matrix(c(NA, 1, 0, 1, 0, 1), 2, 3),
+        data.frame(x = 1:3, y = 1)
+    )
     expect_error(filterPeaks(invalid, 0.5), "intensities")
     expect_error(filterPeaks(x, 0.5, featureChunkSize = 0), "featureChunkSize")
 })
@@ -244,10 +278,13 @@ test_that("native preprocessing workers preserve library environment and backend
     backend <- BiocParallel::SnowParam(workers = 2L, progressbar = FALSE)
     previous <- Sys.getenv("R_LIBS", unset = NA_character_)
     previousAutoload <- Sys.getenv("RENV_CONFIG_AUTOLOADER_ENABLED", unset = NA_character_)
-    on.exit({
-        BiocParallel::bpstop(backend)
-        if (is.na(previous)) Sys.unsetenv("R_LIBS") else Sys.setenv(R_LIBS = previous)
-    }, add = TRUE)
+    on.exit(
+        {
+            BiocParallel::bpstop(backend)
+            if (is.na(previous)) Sys.unsetenv("R_LIBS") else Sys.setenv(R_LIBS = previous)
+        },
+        add = TRUE
+    )
     Sys.unsetenv("R_LIBS")
     actual <- normalizeIntensity(phase4_input(), "TIC", BPPARAM = backend)
     expect_identical(Sys.getenv("RENV_CONFIG_AUTOLOADER_ENABLED", unset = NA_character_), previousAutoload)
@@ -259,7 +296,8 @@ test_that("native preprocessing workers preserve library environment and backend
     actual <- normalizeIntensity(phase4_input(), "RMS", BPPARAM = backend)
     expect_true(BiocParallel::bpisup(backend))
     expect_equal(phase4_values(actual), phase4_values(normalizeIntensity(phase4_input(), "RMS")),
-                 tolerance = 1e-10, ignore_attr = TRUE)
+        tolerance = 1e-10, ignore_attr = TRUE
+    )
 })
 
 test_that("Cardinal byte budgets remain distinct from record counts", {

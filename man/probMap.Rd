@@ -55,10 +55,10 @@ same input `sppMoi`}
 \item{...}{arguments passed to `plot` for bandwidth plotting when `bwMethod="spAutoCor"`.}
 }
 \value{
-#' An S3 object of type molProbMap with the following entries \cr
+An S3 object of type molProbMap with the following entries \cr
 \itemize{
   \item bw: calculated Gaussian bandwidth.
-  \item sppMoi: the input spp with intensities sqrt-transformed if 'sqrtTransform == TRUE'.
+  \item sppMoi: the input point pattern, with optional edge erosion applied.
   \item csrMoi: calculated complete spatial randomness model for the input sppMoi.
   \item rhoMoi: density image of the input point pattern sppMoi.
   \item rhoCsr: density image of the computed csrMoi pattern.
@@ -67,7 +67,7 @@ same input `sppMoi`}
   \item hotspotMask: the hotspot mask of type 'owin'.
   \item coldspotpp: the remaining points (type 'ppp') which lie within the coldspot mask as a spatial point pattern.
   \item coldspotIm: the coldspot image of type 'im'.
-  \item coldspotMask: the hotspot mask of type 'owin'.
+  \item coldspotMask: the coldspot mask of type 'owin'.
 }
 }
 \description{

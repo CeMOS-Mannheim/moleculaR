@@ -19,45 +19,85 @@
 recreateExData <- function(pathToImzml, pathToSingleSpctr = NULL,
                            pathToSldb = NULL, pathToMtspc = NULL,
                            shrink = TRUE, saveTo = getwd(), header = FALSE) {
-    if (!is.character(saveTo) || length(saveTo) != 1L || is.na(saveTo) || !dir.exists(saveTo)) stop("saveTo must be an existing directory.")
-    if (!is.logical(shrink) || length(shrink) != 1L || is.na(shrink)) stop("shrink must be TRUE or FALSE.")
+    if (!is.character(saveTo) || length(saveTo) != 1L || is.na(saveTo) || !dir.exists(saveTo)) {
+        stop("saveTo must be an existing directory.")
+    }
+    if (!is.logical(shrink) || length(shrink) != 1L || is.na(shrink)) {
+        stop("shrink must be TRUE or FALSE.")
+    }
     targets <- file.path(saveTo, c("example.imzML", "example.ibd", "example-metadata.rds"))
     # The writer can also emit run/pixel metadata sidecars. Use a private staging
     # directory and refuse any destination collision before publishing files.
-    if (any(file.exists(targets))) stop("Example output already exists.")
+    if (any(file.exists(targets))) {
+        stop("Example output already exists.")
+    }
     data <- readMsi(pathToImzml, verbose = FALSE)
     .msiValidate(data, extraction = TRUE)
-    model <- if (is.null(pathToSingleSpctr)) useDefaultFwhm() else
+    model <- if (is.null(pathToSingleSpctr)) {
+        useDefaultFwhm()
+    } else {
         suppressMessages(estimateFwhm(readSingleSpect(pathToSingleSpctr, header = header), peakSampling = .Machine$integer.max))
+    }
     lipidPath <- system.file("extdata", "shiny-example", "swisslipids-species.rds", package = "moleculaR", mustWork = TRUE)
-    lipids <- if (is.null(pathToSldb)) readRDS(lipidPath) else loadSwissDB(pathToSldb)
-    if (is.null(pathToMtspc)) pathToMtspc <- system.file("extdata", "shiny-example", "annotations.csv", package = "moleculaR", mustWork = TRUE)
-    masses <- .shinyAnnotations(pathToMtspc)
+    lipids <- if (is.null(pathToSldb)) {
+        readRDS(lipidPath)
+    } else {
+        loadSwissDB(pathToSldb)
+    }
+    if (is.null(pathToMtspc)) {
+        pathToMtspc <- system.file("extdata", "shiny-example", "annotations.csv", package = "moleculaR", mustWork = TRUE)
+    }
+    masses <- .readVerifiedMasses(pathToMtspc)
     staging <- tempfile("moleculaR-example-", tmpdir = saveTo)
     dir.create(staging)
     staging <- normalizePath(staging, winslash = "/", mustWork = TRUE)
     parent <- normalizePath(saveTo, winslash = "/", mustWork = TRUE)
-    on.exit({
-        if (identical(dirname(staging), parent) &&
-            startsWith(basename(staging), "moleculaR-example-")) unlink(staging, recursive = TRUE)
-    }, add = TRUE)
-    if (shrink) data <- shrinkData(data, masses, model, outfile = file.path(staging, "selected"))
-    Cardinal::writeMSIData(data, file = file.path(staging, "example.imzML"), bundle = FALSE,
-        intensity.type = "float64", verbose = FALSE, BPPARAM = BiocParallel::SerialParam())
-    saveRDS(list(fwhmObj = model, verifiedMasses = masses, sldb = lipids,
-        provenance = list(source = basename(pathToImzml), centroided = TRUE, shrunk = shrink,
-            widthSource = if (is.null(pathToSingleSpctr)) "default FTICR" else basename(pathToSingleSpctr),
-            selection = "inclusive three-sigma intervals; no automatic alignment or filtering")),
-        file.path(staging, "example-metadata.rds"))
+    on.exit(
+        {
+            if (identical(dirname(staging), parent) &&
+                startsWith(basename(staging), "moleculaR-example-")) {
+                unlink(staging, recursive = TRUE)
+            }
+        },
+        add = TRUE
+    )
+    if (shrink) {
+        data <- shrinkData(data, masses, model, outfile = file.path(staging, "selected"))
+    }
+    Cardinal::writeMSIData(data,
+        file = file.path(staging, "example.imzML"), bundle = FALSE,
+        intensity.type = "float64", verbose = FALSE, BPPARAM = BiocParallel::SerialParam()
+    )
+    saveRDS(
+        list(
+            fwhmObj = model, verifiedMasses = masses, sldb = lipids,
+            provenance = list(
+                source = basename(pathToImzml), centroided = TRUE, shrunk = shrink,
+                widthSource = if (is.null(pathToSingleSpctr)) {
+                    "default FTICR"
+                } else {
+                    basename(pathToSingleSpctr)
+                },
+                selection = "inclusive three-sigma intervals; no automatic alignment or filtering"
+            )
+        ),
+        file.path(staging, "example-metadata.rds")
+    )
     files <- list.files(staging, full.names = TRUE)
     files <- files[!grepl("selected[.](mz|intensity)[.]bin$|[.]log$", files)]
     destination <- file.path(saveTo, basename(files))
-    if (any(file.exists(destination))) stop("Example metadata sidecar already exists.")
+    if (any(file.exists(destination))) {
+        stop("Example metadata sidecar already exists.")
+    }
     published <- character()
     complete <- FALSE
-    on.exit(if (!complete) unlink(published), add = TRUE)
+    on.exit(if (!complete) {
+        unlink(published)
+    }, add = TRUE)
     for (i in seq_along(files)) {
-        if (!file.copy(files[i], destination[i], overwrite = FALSE)) stop("Could not publish example files.")
+        if (!file.copy(files[i], destination[i], overwrite = FALSE)) {
+            stop("Could not publish example files.")
+        }
         published <- c(published, destination[i])
     }
     # Verify the exported pair before its temporary spectral backing is removed.

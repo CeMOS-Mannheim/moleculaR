@@ -589,3 +589,65 @@ Confirmed and suspected legacy defects are tracked separately in
   larger-acquisition benchmarking, broader biological/scale checks and other
   platforms; browser automation and manual PDF production are also unvalidated.
   No probability-map algorithm or numerical comparison tolerance was changed.
+
+## 2026-12-02 — Step 23: source ownership and readability audit
+
+- Confirmed clean Cardinal-dev at f62b87a. Audited all runtime R definitions,
+  public exports, helper consumers, Shiny modules and source collation.
+- Recorded D030 before implementation. Consolidate public entry points with
+  their own implementations/helpers, split independent utilities and retain
+  genuinely shared native infrastructure. Preserve all public contracts and
+  scientific behavior; use parsed-expression checks alongside regressions.
+- Implementation, complete readability review and validation follow below.
+
+## 2026-12-02 -- Step 24: function ownership and complete runtime review
+
+- Inlined the single-caller normalization, peak filtering, analyte search and
+  measured-FWHM dispatch layers into their public source files. Kept genuinely
+  shared extraction, batch coordination, validation, access, processing, storage
+  and parallel helpers in focused modules. No public API is hidden or removed.
+- Split mixed constructor, plotting, image/comparison, simulation and utility
+  containers into named public-owner files with directly related helpers/S3
+  methods. Separated Shiny UI/server, session files, initialization, analysis
+  and downloads. Corrected filename case in Git for case-sensitive checkouts.
+- Renamed two private helpers: .craeteEmptySpp to .emptyAnalytePointPattern and
+  .shinyAnnotations to .readVerifiedMasses. The latter is shared with example
+  export. Moved the comment-only logo sketch to extras/icon-sketch.R.
+- Reviewed all 139 remaining runtime definitions. Applied four-space formatting
+  (project-local styler 1.11.0), explicit control-flow/function braces, explanatory
+  contract/scientific/storage/state comments, and removed dead commented code.
+  Corrected stale utility/constructor documentation and regenerated help/Collate.
+- Added source-organization.md, a per-function source-refactor-audit.csv, and a
+  repeatable parsed-expression audit against f62b87a. All 139 definitions match
+  the declared wrapper inlining/private renames; all 47 exports/signatures and
+  module-level expressions are preserved. All 11 existing test/launcher files
+  retain their expressions after formatting. No scientific tolerance changed.
+- Added the small public-api.rds formal-argument contract and its regression.
+  The complete source suite passes 984 assertions across 58 tests, with zero
+  failures/errors/test warnings/skips. Frozen legacy fixtures and native example/
+  calibration assets are unchanged. Built native-only validation follows.
+
+## 2026-12-02 -- Step 25: installed validation and refactor completion
+
+- The native-only source archive builds successfully. R CMD check --no-manual
+  reports Status: OK, with zero errors, check warnings and notes. All examples,
+  four standalone scripts, the evaluated vignette and independent vignette
+  rebuilding pass. The installed suite passes the same 984 assertions with no
+  failures/test warnings/skips. Saved package-build/check.txt and environment
+  evidence retain the results; the repository-index network notice is separate
+  from the successful check status. Manual PDF generation remains disabled.
+- The check library cannot resolve MALDIquant or MALDIquantForeign. Parallel
+  Snow tests pass from the installed namespace after the helper/file moves.
+  Installed the validated archive in both project-local migration/native-check
+  libraries; no user or global package library was modified.
+- Replayed the independent utility comparison: maximum absolute difference is
+  zero for all four seeded noise methods on both Cardinal representations and
+  default/custom FTICR models over the 2,001-point grid. No reference was updated.
+- Completed source-organization.md and the per-function parsed audit. All public
+  exports, arguments, formulas, random draws, cache/backing policies and frozen
+  assets remain preserved within the declared source-only transformations.
+- Preserved a separate Maintainer edit made in DESCRIPTION during this work;
+  only the refactor's Collate hunk is included in this stage's commit.
+- This completes the requested source organization/readability work. Phase 7
+  benchmarking/platform acceptance remains outside this refactor; no new scale
+  or cross-platform execution claim is made.

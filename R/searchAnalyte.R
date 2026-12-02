@@ -44,20 +44,69 @@
 #'
 searchAnalyte <- function(m, fwhm, spData, wMethod = "Gaussian", spwin = NA,
                           verifiedMasses = NA, confirmedOnly = FALSE, metaData = list()) {
-    .searchCardinalAnalyte(m, fwhm, spData, wMethod, spwin,
-                           verifiedMasses, confirmedOnly, metaData)
+    tolerance <- .msiValidateTarget(m, fwhm, wMethod)
+    .msiValidate(spData, extraction = TRUE)
+
+    if (!is.logical(confirmedOnly) || length(confirmedOnly) != 1L || is.na(confirmedOnly)) {
+        stop("confirmedOnly must be TRUE or FALSE.")
+    }
+
+    # Reserved names link point marks to analyte metadata. Caller-supplied names
+    # must not shadow those identifiers or the annotation-confirmation field.
+    invalidMetadata <- !is.list(metaData)
+
+    if (!invalidMetadata && length(metaData)) {
+        metadataNames <- names(metaData)
+        reservedNames <- c("idx", "mzVals", "mzConfirmed")
+
+        invalidMetadata <- is.null(metadataNames) ||
+            anyNA(metadataNames) ||
+            any(!nzchar(metadataNames)) ||
+            anyDuplicated(metadataNames) ||
+            any(metadataNames %in% reservedNames)
+    }
+
+    if (invalidMetadata) {
+        stop("metaData must be a named list with unique names excluding idx, mzVals, mzConfirmed.")
+    }
+
+    # Build/validate the window before discarding any analyte zeros. Acquired
+    # zero pixels belong to the tissue domain even though they are not detections.
+    coordinates <- .msiCoordinates(spData)
+
+    if (is.atomic(spwin) && length(spwin) == 1L && is.na(spwin)) {
+        spwin <- createSpatialWindow(coordinates, plot = FALSE)
+    }
+
+    if (!inherits(spwin, "owin")) {
+        stop("spwin must be a spatstat owin window.")
+    }
+
+    if (!all(spatstat.geom::inside.owin(coordinates$x, coordinates$y, spwin))) {
+        stop("spwin must contain every acquired pixel centre.")
+    }
+
+    spwin <- spatstat.geom::as.polygonal(spwin)
+    confirmed <- !is.na(.msiNearestMass(m, verifiedMasses, tolerance))
+
+    # An unconfirmed query can return before reading any spectral values.
+    if (confirmedOnly && !confirmed) {
+        return(.emptyAnalytePointPattern(spwin))
+    }
+
+    intensities <- .msiExtractIon(spData, m, fwhm, method = wMethod)
+    detected <- which(intensities > 0)
+
+    if (!length(detected)) {
+        return(.emptyAnalytePointPattern(spwin))
+    }
+
+    analytePointPattern(
+        x = coordinates$x[detected],
+        y = coordinates$y[detected],
+        win = spwin,
+        intensity = intensities[detected],
+        mzVals = m,
+        metaData = c(list(mzConfirmed = confirmed), metaData)
+    )
 }
-
-.craeteEmptySpp <- function(spwin){
-
-      # creates an empty spp compatible with the internal representation
-      # of moleculaR
-
-      return(spatstat.geom::ppp(x = integer(0),
-                                y = integer(0),
-                                marks = data.frame(idx = integer(0), intensity = numeric(0)),
-                                window = spwin,
-                                checkdup = FALSE,
-                                drop = FALSE))
-}
-

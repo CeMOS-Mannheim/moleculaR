@@ -65,69 +65,85 @@
 #' @export
 #' @md
 ionImage2spp <- function(x, mzVal = NULL, slice = NULL,
-                          orientation = c("xy", "yx"), win = NULL,
-                          zero.rm = TRUE) {
-      dimensions <- dim(x)
-      if(!is.numeric(x) || !(length(dimensions) %in% c(2L, 3L)) ||
-         any(dimensions == 0L)){
-            stop("x must be a non-empty numeric matrix or three-dimensional array.")
-      }
-      orientation <- match.arg(orientation)
-      if(!is.logical(zero.rm) || length(zero.rm) != 1L || is.na(zero.rm)){
-            stop("zero.rm must be TRUE or FALSE.")
-      }
-      centres <- attr(x, "center", exact = TRUE)
-      layer <- 1L
-      if(length(dimensions) == 3L){
-            if(is.null(slice)){
-                  if(dimensions[3] != 1L){
-                        stop("x has multiple layers; select one explicitly with slice.")
-                  }
-                  slice <- 1L
+                         orientation = c("xy", "yx"), win = NULL,
+                         zero.rm = TRUE) {
+    dimensions <- dim(x)
+    if (!is.numeric(x) || !(length(dimensions) %in% c(2L, 3L)) ||
+        any(dimensions == 0L)) {
+        stop("x must be a non-empty numeric matrix or three-dimensional array.")
+    }
+    orientation <- match.arg(orientation)
+    if (!is.logical(zero.rm) || length(zero.rm) != 1L || is.na(zero.rm)) {
+        stop("zero.rm must be TRUE or FALSE.")
+    }
+    centres <- attr(x, "center", exact = TRUE)
+    layer <- 1L
+    if (length(dimensions) == 3L) {
+        if (is.null(slice)) {
+            if (dimensions[3] != 1L) {
+                stop("x has multiple layers; select one explicitly with slice.")
             }
-            if(!is.numeric(slice) || length(slice) != 1L || !is.finite(slice) ||
-               slice < 1 || slice > dimensions[3] || slice != floor(slice)){
-                  stop("slice must be a single integer index within the third dimension.")
-            }
-            layer <- slice
-            # Preserve both spatial dimensions even for a single row or column.
-            x <- matrix(x[, , slice, drop = FALSE], nrow = dimensions[1], ncol = dimensions[2])
-      } else if(!is.null(slice)){
-            stop("slice is only applicable to three-dimensional arrays.")
-      }
-      if(is.null(mzVal)){
-            mzVal <- if(length(centres) >= layer) centres[layer] else "image"
-      }
-      if(!(is.numeric(mzVal) || is.character(mzVal)) || length(mzVal) != 1L ||
-         is.na(mzVal) || (is.numeric(mzVal) && (!is.finite(mzVal) || mzVal <= 0)) ||
-         (is.character(mzVal) && !nzchar(mzVal))){
-            stop("mzVal must be a single positive finite m/z or a non-empty label.")
-      }
-      indices <- which(!is.na(x), arr.ind = TRUE)
-      if(nrow(indices) == 0L){
-            stop("The selected ion image contains no non-missing pixels.")
-      }
-      intensity <- x[indices]
-      if(any(!is.finite(intensity)) || any(intensity < 0)){
-            stop("Non-missing intensities must be finite and non-negative.")
-      }
-      if(!any(intensity > 0)){
-            stop("The selected ion image contains no positive intensities.")
-      }
-      coordinates <- if(orientation == "xy") indices else indices[, 2:1, drop = FALSE]
-      coordinates <- data.frame(x = coordinates[, 1], y = coordinates[, 2])
-      if(is.null(win)){
-            win <- createSpatialWindow(coordinates, clean = FALSE, plot = FALSE, pixelSize = 1)
-      } else {
-            if(!inherits(win, "owin")){
-                  stop("win must be a spatstat owin object.")
-            }
-            win <- spatstat.geom::as.polygonal(win)
-            if(!all(spatstat.geom::inside.owin(coordinates$x, coordinates$y, win))){
-                  stop("win must contain all non-missing pixel centres.")
-            }
-      }
-      keep <- if(zero.rm) intensity > 0 else rep(TRUE, length(intensity))
-      analytePointPattern(x = coordinates$x[keep], y = coordinates$y[keep],
-                           intensity = intensity[keep], win = win, mzVals = mzVal)
+            slice <- 1L
+        }
+        if (!is.numeric(slice) || length(slice) != 1L || !is.finite(slice) ||
+            slice < 1 || slice > dimensions[3] || slice != floor(slice)) {
+            stop("slice must be a single integer index within the third dimension.")
+        }
+        layer <- slice
+        # Preserve both spatial dimensions even for a single row or column.
+        x <- matrix(x[, , slice, drop = FALSE], nrow = dimensions[1], ncol = dimensions[2])
+    } else if (!is.null(slice)) {
+        stop("slice is only applicable to three-dimensional arrays.")
+    }
+    if (is.null(mzVal)) {
+        mzVal <- if (length(centres) >= layer) {
+            centres[layer]
+        } else {
+            "image"
+        }
+    }
+    if (!(is.numeric(mzVal) || is.character(mzVal)) || length(mzVal) != 1L ||
+        is.na(mzVal) || (is.numeric(mzVal) && (!is.finite(mzVal) || mzVal <= 0)) ||
+        (is.character(mzVal) && !nzchar(mzVal))) {
+        stop("mzVal must be a single positive finite m/z or a non-empty label.")
+    }
+    indices <- which(!is.na(x), arr.ind = TRUE)
+    if (nrow(indices) == 0L) {
+        stop("The selected ion image contains no non-missing pixels.")
+    }
+    intensity <- x[indices]
+    if (any(!is.finite(intensity)) || any(intensity < 0)) {
+        stop("Non-missing intensities must be finite and non-negative.")
+    }
+    if (!any(intensity > 0)) {
+        stop("The selected ion image contains no positive intensities.")
+    }
+    # Map matrix indices to acquisition coordinates without reversing the image.
+    coordinates <- if (orientation == "xy") {
+        indices
+    } else {
+        indices[, 2:1, drop = FALSE]
+    }
+    coordinates <- data.frame(x = coordinates[, 1], y = coordinates[, 2])
+    if (is.null(win)) {
+        win <- createSpatialWindow(coordinates, clean = FALSE, plot = FALSE, pixelSize = 1)
+    } else {
+        if (!inherits(win, "owin")) {
+            stop("win must be a spatstat owin object.")
+        }
+        win <- spatstat.geom::as.polygonal(win)
+        if (!all(spatstat.geom::inside.owin(coordinates$x, coordinates$y, win))) {
+            stop("win must contain all non-missing pixel centres.")
+        }
+    }
+    # Zero signal still defines the tissue domain before points are filtered.
+    keep <- if (zero.rm) {
+        intensity > 0
+    } else {
+        rep(TRUE, length(intensity))
+    }
+    analytePointPattern(
+        x = coordinates$x[keep], y = coordinates$y[keep],
+        intensity = intensity[keep], win = win, mzVals = mzVal
+    )
 }

@@ -15,7 +15,7 @@ gaussWeight(
 )
 }
 \arguments{
-\item{x}{mass shift; the distance (in Da) from the theoretical mass that is being searched to the measured masses in a spectrum.}
+\item{x}{Numeric measured masses in Da at which to evaluate the Gaussian.}
 
 \item{m}{a numeric, the theoretical mass.}
 
@@ -34,6 +34,6 @@ Returns a numeric vector of the same length as x, representing the corresponding
 }
 \description{
 This function is used to estimate the appropriate Gaussian weighting to scale the
-intensities to be used with the lipid search method. The Gausian is constructed
+intensities to be used with the lipid search method. The Gaussian is constructed
 based on fwhm(m).
 }

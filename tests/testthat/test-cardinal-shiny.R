@@ -3,17 +3,23 @@
 invisible(suppressWarnings(suppressPackageStartupMessages(require("shiny", quietly = TRUE, character.only = TRUE))))
 
 shiny_input <- function(upload = NULL, ...) {
-    utils::modifyList(list(imzmlFile = upload, run = "", useRoi = FALSE, pixelSpacing = "1",
+    utils::modifyList(list(
+        imzmlFile = upload, run = "", useRoi = FALSE, pixelSpacing = "1",
         checkBinary = FALSE, normalization = "none", normalizationScale = "cardinal",
         fwhmSource = "default", fwhmModality = "TOF-reflector", customMassRes = TRUE,
         fwhmMassRes = 1000, fwhmMass = 100, profileHeader = FALSE, peakMethod = "diff", profileSnr = 5,
         mz = 100.0005, mzStr = "100, 99.9, 100", wMethod = "Gaussian", confirmedOnly = FALSE,
         standardize = FALSE, seed = 1, bandwidthMode = "fixed", bandwidth = 1,
-        lipidView = "class", lipidClass = "PC(x:x)", lipidIon = "[M-H]-", lipidSat = "mono", adducts = "[M-H]-"), list(...))
+        lipidView = "class", lipidClass = "PC(x:x)", lipidIon = "[M-H]-", lipidSat = "mono", adducts = "[M-H]-"
+    ), list(...))
 }
 
-shiny_upload <- function(path) data.frame(name = basename(c(path, sub("[.]imzML$", ".ibd", path))),
-    datapath = c(path, sub("[.]imzML$", ".ibd", path)))
+shiny_upload <- function(path) {
+    data.frame(
+        name = basename(c(path, sub("[.]imzML$", ".ibd", path))),
+        datapath = c(path, sub("[.]imzML$", ".ibd", path))
+    )
+}
 
 shiny_state <- function() {
     state <- new.env(parent = emptyenv())
@@ -24,8 +30,10 @@ shiny_state <- function() {
 }
 
 shiny_fields <- function(pattern) {
-    list(x = pattern$x, y = pattern$y, marks = pattern$marks$intensity,
-        metadata = pattern$metaData[, setdiff(names(pattern$metaData), "idx"), drop = FALSE], window = pattern$window)
+    list(
+        x = pattern$x, y = pattern$y, marks = pattern$marks$intensity,
+        metadata = pattern$metaData[, setdiff(names(pattern$metaData), "idx"), drop = FALSE], window = pattern$window
+    )
 }
 
 test_that("Shiny uploads, auxiliary files and cleanup are owned and bounded", {
@@ -66,15 +74,17 @@ test_that("Shiny input parsing and mass bounds do not construct a global intensi
     for (bad in c("", "100,,101", "100;", "abc", "NaN", "Inf", "-1", "0")) expect_error(.shinyNumbers(bad))
     annotations <- tempfile(fileext = ".csv")
     writeLines(c("mz,fdr", "100,0.05", "101,0.1"), annotations)
-    expect_equal(.shinyAnnotations(annotations), c(100, 101))
+    expect_equal(.readVerifiedMasses(annotations), c(100, 101))
     writeLines(c("# METASPACE metadata", "# Export metadata", "mz,fdr", "100,0.05"), annotations)
-    expect_equal(.shinyAnnotations(annotations), 100)
+    expect_equal(.readVerifiedMasses(annotations), 100)
     writeLines(c("mz", "-1"), annotations)
-    expect_error(.shinyAnnotations(annotations), "positive")
+    expect_error(.readVerifiedMasses(annotations), "positive")
     writeLines(c("mass", "100"), annotations)
-    expect_error(.shinyAnnotations(annotations), "column named mz")
-    testthat::local_mocked_bindings(.msiSpectrumVectors = function(...) stop("Read intensities"),
-        createSparseMat = function(...) stop("Legacy matrix"), .package = "moleculaR")
+    expect_error(.readVerifiedMasses(annotations), "column named mz")
+    testthat::local_mocked_bindings(
+        .msiSpectrumVectors = function(...) stop("Read intensities"),
+        createSparseMat = function(...) stop("Legacy matrix"), .package = "moleculaR"
+    )
     expect_equal(.shinyMassLimits(make_msi_arrays()), c(99.9, 101))
     expect_equal(.shinyMassLimits(make_msi_experiment()), c(99.9, 101))
     expect_error(.shinyMassLimits(make_msi_arrays(rep(list(numeric()), 3), rep(list(numeric()), 3))), "no valid")
@@ -86,8 +96,10 @@ test_that("Shiny initialization keeps file-backed data and rereads the original 
     path <- write_msi_pair(fixture_cardinal(), tempfile(fileext = ".imzML"))
     input <- shiny_input(shiny_upload(path))
     original <- tools::md5sum(shiny_upload(path)$datapath)
-    testthat::local_mocked_bindings(readCentrData = function(...) stop("Legacy import"),
-        createSparseMat = function(...) stop("Legacy matrix"), .package = "moleculaR")
+    testthat::local_mocked_bindings(
+        readCentrData = function(...) stop("Legacy import"),
+        createSparseMat = function(...) stop("Legacy matrix"), .package = "moleculaR"
+    )
     expect_true(.shinyInitialize(state, input, "upload", NULL))
     expect_true(state$ready)
     expect_s4_class(state$msData, "MSImagingArrays")
@@ -168,7 +180,11 @@ test_that("Shiny rejects unsupported MSI and validates run, ROI and profile mode
     expect_identical(measured$model$estimation$peakSampling, .Machine$integer.max)
     for (modality in c("FTICR", "TIMS-TOF", "TOF-reflector")) {
         model <- .shinyModel(.shinyDataSettings(shiny_input(fwhmModality = modality, customMassRes = FALSE)), NULL)
-        expect_equal(getFwhm(model$model, 249), 249 / switch(modality, FTICR = 123000, `TIMS-TOF` = 40000, `TOF-reflector` = 10000))
+        expect_equal(getFwhm(model$model, 249), 249 / switch(modality,
+            FTICR = 123000,
+            `TIMS-TOF` = 40000,
+            `TOF-reflector` = 10000
+        ))
     }
 })
 
@@ -210,7 +226,9 @@ test_that("Shiny maps match direct native APIs and downloads remain portable", {
             table <- utils::read.csv(file)
             expect_equal(table$intensity, result$pointPattern$marks$intensity)
             expect_equal(table$mzVals, rep(input$mz, nrow(table)))
-        } else expect_identical(readBin(file, "raw", 8), as.raw(c(137, 80, 78, 71, 13, 10, 26, 10)))
+        } else {
+            expect_identical(readBin(file, "raw", 8), as.raw(c(137, 80, 78, 71, 13, 10, 26, 10)))
+        }
     }
     plotFile <- tempfile(fileext = ".pdf")
     grDevices::pdf(plotFile, width = 12, height = 12)
@@ -231,11 +249,13 @@ test_that("Shiny maps match direct native APIs and downloads remain portable", {
 })
 
 test_that("Shiny lipid groups preserve annotations and explicit standardization errors", {
-    database <- data.frame("Lipid ID" = c("a", "b", "c", "d"), "Formula (pH7.3)" = "C10H20",
+    database <- data.frame(
+        "Lipid ID" = c("a", "b", "c", "d"), "Formula (pH7.3)" = "C10H20",
         "Abbreviation*" = c("PC(30:0)", "PC(32:1)", "PE(34:2)", "PE(36:3)"), numDoubleBond = 0:3,
         lipidGroup = c("PC(x:x)", "PC(x:x)", "PE(x:x)", "PE(x:x)"), chainLength = 30:33,
         "Exact m/z of [M-H]-" = 100, "Exact m/z of [M+H]+" = 100.1,
-        "Exact m/z of [M+Na]+" = 99.9, "Exact m/z of [M+K]+" = 100, check.names = FALSE)
+        "Exact m/z of [M+Na]+" = 99.9, "Exact m/z of [M+K]+" = 100, check.names = FALSE
+    )
     state <- shiny_state()
     on.exit(.shinyRemove(state$root, state$root, TRUE))
     path <- write_msi_pair(fixture_cardinal(), tempfile(fileext = ".imzML"))
@@ -245,9 +265,17 @@ test_that("Shiny lipid groups preserve annotations and explicit standardization 
     for (mode in c("class", "ion", "saturation")) {
         input$lipidView <- mode
         result <- suppressWarnings(.shinyAnalyze(state, input, "lipid"))
-        expect_equal(nrow(result$pointPattern$metaData), switch(mode, class = 2L, ion = 4L, saturation = 1L))
+        expect_equal(nrow(result$pointPattern$metaData), switch(mode,
+            class = 2L,
+            ion = 4L,
+            saturation = 1L
+        ))
         expect_true(all(result$pointPattern$metaData$adduct == "M-H"))
-        expect_equal(result$pointPattern$metaData$lipidID, switch(mode, class = c("a", "b"), ion = c("a", "b", "c", "d"), saturation = "b"))
+        expect_equal(result$pointPattern$metaData$lipidID, switch(mode,
+            class = c("a", "b"),
+            ion = c("a", "b", "c", "d"),
+            saturation = "b"
+        ))
     }
     for (group in c("sat", "mono", "di", "poly")) expect_equal(nrow(.shinyLipidSelection(database, "saturation", NULL, NULL, group, "M-H")$database), 1)
     input$lipidView <- "class"

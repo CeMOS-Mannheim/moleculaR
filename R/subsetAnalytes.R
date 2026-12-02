@@ -11,24 +11,22 @@
 #' @export
 #'
 
-subsetAnalytes <- function(obj, expr){
+subsetAnalytes <- function(obj, expr) {
+    e <- substitute(expr)
+    mtd <- obj$metaData
 
-      e <- substitute(expr)
-      mtd <- obj$metaData
+    # keep these idx's in the metaData table
+    idxToKeep <- mtd$idx[which(eval(e, mtd, parent.frame()))]
 
-      # keep these idx's in the metaData table
-      idxToKeep <- mtd$idx[which(eval(e, mtd, parent.frame()))]
+    # subset metaData table
+    mtd <- mtd[which(mtd$idx %in% idxToKeep), ]
 
-      # subset metaData table
-      mtd <- mtd[which(mtd$idx %in% idxToKeep), ]
+    # call spatstat's subsetting function
+    obj <- spatstat.geom::subset.ppp(obj, idx %in% idxToKeep)
 
-      # call spatstat's subsetting function
-      obj <- spatstat.geom::subset.ppp(obj, idx %in% idxToKeep)
+    # attach metadata
+    obj$metaData <- mtd
+    class(obj) <- c(class(obj), "analytePointPattern")
 
-      # attach metadata
-      obj$metaData <- mtd
-      class(obj) <- c(class(obj), "analytePointPattern")
-
-      return(obj)
-
+    return(obj)
 }

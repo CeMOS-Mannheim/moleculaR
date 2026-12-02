@@ -1,4 +1,4 @@
-#' Filtersout duplicated analytes
+#' Filter out duplicated analytes
 #'
 #' Filters out duplicated analytes based on their m/z value. Normally used for the case
 #' of CPPMs i.e. `spp` objects carrying more than one analyte.
@@ -11,20 +11,17 @@
 #' @export
 #'
 
-filterDuplicates <- function(spp){
+filterDuplicates <- function(spp) {
+    torm <- duplicated(spp$metaData$mzVals)
+    tokp <- !torm
 
-         torm <- duplicated(spp$metaData$mzVals)
-         tokp <- !torm
+    if (length(which(torm)) == 0) {
+        return(spp)
+    }
 
+    kpidx <- spp$metaData$idx[which(tokp)]
 
-         if(length(which(torm)) == 0){
-                  return(spp)
-         }
+    spp <- subsetAnalytes(spp, idx %in% kpidx)
 
-         kpidx <- spp$metaData$idx[which(tokp)]
-
-         spp <- subsetAnalytes(spp, idx %in% kpidx)
-
-         return(spp)
-
+    return(spp)
 }

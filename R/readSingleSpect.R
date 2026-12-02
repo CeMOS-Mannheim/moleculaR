@@ -1,7 +1,7 @@
 #' Read a single spectrum
 #'
-#' This reads a single spectrum from a tsv file containing two columnd for m/z and intensity,
-#' respectively. Note that the first row is counted as the header.
+#' Read a single spectrum from a TSV with m/z and intensity columns.
+#' By default, the first row is treated as a header.
 #'
 #' @param path Character string, path to the two-column TSV file.
 #' @param header Logical; whether the first row is a header (default TRUE,
@@ -17,11 +17,19 @@
 #'
 
 readSingleSpect <- function(path, header = TRUE) {
-      if (!is.character(path) || length(path) != 1L || is.na(path) ||
-          !file.exists(path) || isTRUE(file.info(path)$isdir)) stop("path must name an existing spectrum TSV file.")
-      if (!is.logical(header) || length(header) != 1L || is.na(header)) stop("header must be TRUE or FALSE.")
-      df <- utils::read.delim(path, header = header, row.names = NULL,
-                            stringsAsFactors = FALSE, check.names = FALSE)
-      if (ncol(df) != 2L) stop("The spectrum TSV must contain exactly two columns.")
-      .numericSpectrum(df[[1]], df[[2]])
+    if (!is.character(path) || length(path) != 1L || is.na(path) ||
+        !file.exists(path) || isTRUE(file.info(path)$isdir)) {
+        stop("path must name an existing spectrum TSV file.")
+    }
+    if (!is.logical(header) || length(header) != 1L || is.na(header)) {
+        stop("header must be TRUE or FALSE.")
+    }
+    df <- utils::read.delim(path,
+        header = header, row.names = NULL,
+        stringsAsFactors = FALSE, check.names = FALSE
+    )
+    if (ncol(df) != 2L) {
+        stop("The spectrum TSV must contain exactly two columns.")
+    }
+    .numericSpectrum(df[[1]], df[[2]])
 }

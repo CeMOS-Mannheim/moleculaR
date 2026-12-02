@@ -449,3 +449,27 @@ replace the caller's validated library paths; restore both caller environment
 variables afterward. The installed test harness exposes its actual temporary
 check library to caller-started workers. Keep backend lifecycle tests and run
 fresh installed-package Snow extraction/normalization before final checks.
+
+## 2026-12-02 — D030: readable source ownership after native migration
+
+The user requests applying function-oriented organization and readable,
+well-commented style throughout the code base. Put each independent public
+entry point in its own named source file, with its directly related private
+helpers and short S3 methods. Retain only genuinely shared access, validation,
+storage, processing and parallel helpers in common modules. Keep documented
+public compatibility aliases and every existing export/signature.
+
+Inline the obsolete private dispatch layers for normalization, filtering,
+single-analyte extraction and measured FWHM into their public owners. Keep
+the batch engine/shared batch coordinator because multiple public operations
+use them. Split the mixed constructor, plotting, utility, simulation and Shiny
+containers by responsibility. Preserve numerical operation order, random draws,
+file backing, cache behavior, error policies and all frozen reference artifacts.
+
+Use a parsed-expression audit against f62b87a, explicitly accounting for the
+documented wrapper inlining and private helper renames. Apply consistent R
+formatting, expand compressed control flow, remove obsolete commented code,
+and explain scientific/storage/state transitions without narrating every line.
+Regenerate Collate/help/NAMESPACE and run the complete scientific regression
+suite and native-only built-package/vignette checks. This is a source clarity
+refactor, not a new scientific method or Phase 7 scalability claim.

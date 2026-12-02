@@ -41,11 +41,12 @@
 #' @export
 #'
 
-
 batchAnalyteSearch <- function(spData, fwhmObj, spwin = NA, m,
                                numCores = 1L, wMethod = "Gaussian", verifiedMasses = NA,
                                confirmedOnly = FALSE, verbose = TRUE,
                                chunkSize = NULL, BPPARAM = NULL, cache = NULL) {
-    .searchCardinalAnalytes(spData, fwhmObj, spwin, m, numCores, wMethod,
-        verifiedMasses, confirmedOnly, verbose, chunkSize, BPPARAM, cache)
+    .searchCardinalAnalytes(
+        spData, fwhmObj, spwin, m, numCores, wMethod,
+        verifiedMasses, confirmedOnly, verbose, chunkSize, BPPARAM, cache
+    )
 }

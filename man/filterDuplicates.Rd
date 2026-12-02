@@ -2,7 +2,7 @@
 % Please edit documentation in R/filterDuplicates.R
 \name{filterDuplicates}
 \alias{filterDuplicates}
-\title{Filtersout duplicated analytes}
+\title{Filter out duplicated analytes}
 \usage{
 filterDuplicates(spp)
 }

@@ -36,47 +36,85 @@ superimposeNoise <- function(x = NULL, spData = NULL, method, mz, fwhm, noiseFac
                              searchFactor = 3, sigmainterference = 2, mzTrim = 0,
                              numSpikedPeaks = 10, returnMat = FALSE, verbose = FALSE,
                              seed = NULL, outfile = NULL) {
-    if (is.null(x) == is.null(spData)) stop("Supply exactly one of x or spData.")
-    if (is.null(x)) x <- spData
+    if (is.null(x) == is.null(spData)) {
+        stop("Supply exactly one of x or spData.")
+    }
+    if (is.null(x)) {
+        x <- spData
+    }
     .msiValidate(x, extraction = TRUE)
     method <- match.arg(method, c("Gaussian", "Poisson", "intensityArtifacts", "interference"))
     .msiBatchQueries(mz, fwhm, "sum")
-    if (!length(mz) || anyDuplicated(mz)) stop("mz must contain unique target masses.")
+    if (!length(mz) || anyDuplicated(mz)) {
+        stop("mz must contain unique target masses.")
+    }
     for (name in c("noiseFactor", "searchFactor", "sigmainterference", "mzTrim")) {
         value <- get(name)
         if (!is.numeric(value) || length(value) != 1L || !is.finite(value) || value < 0 ||
-            (name == "searchFactor" && value == 0)) stop(name, " is invalid.")
+            (name == "searchFactor" && value == 0)) {
+            stop(name, " is invalid.")
+        }
     }
-    if (method == "interference" && sigmainterference > searchFactor) stop("sigmainterference must not exceed searchFactor.")
-    if (length(mz) > 1L && mzTrim > 0) stop("mzTrim requires one target.")
+    if (method == "interference" && sigmainterference > searchFactor) {
+        stop("sigmainterference must not exceed searchFactor.")
+    }
+    if (length(mz) > 1L && mzTrim > 0) {
+        stop("mzTrim requires one target.")
+    }
     for (name in c("returnMat", "verbose")) {
-        if (!is.logical(get(name)) || length(get(name)) != 1L || is.na(get(name))) stop(name, " must be TRUE or FALSE.")
+        if (!is.logical(get(name)) || length(get(name)) != 1L || is.na(get(name))) {
+            stop(name, " must be TRUE or FALSE.")
+        }
     }
     n <- .msiNumberOfPixels(x)
     if (!is.numeric(numSpikedPeaks) || length(numSpikedPeaks) != 1L || !is.finite(numSpikedPeaks) ||
         numSpikedPeaks != floor(numSpikedPeaks) || numSpikedPeaks < 0 ||
-        (method == "intensityArtifacts" && numSpikedPeaks > n)) stop("numSpikedPeaks must select valid distinct pixels.")
+        (method == "intensityArtifacts" && numSpikedPeaks > n)) {
+        stop("numSpikedPeaks must select valid distinct pixels.")
+    }
     if (!is.null(seed)) {
         if (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed) || seed < 0 ||
-            seed != floor(seed) || seed > .Machine$integer.max) stop("seed must be a non-negative integer.")
+            seed != floor(seed) || seed > .Machine$integer.max) {
+            stop("seed must be a non-negative integer.")
+        }
     }
-    masses <- if (method == "interference") mz + fwhm / (2 * sqrt(2 * log(2))) * sigmainterference else mz
+    masses <- if (method == "interference") {
+        mz + fwhm / (2 * sqrt(2 * log(2))) * sigmainterference
+    } else {
+        mz
+    }
     .msiValidateMasses(masses)
     if (returnMat && (!methods::is(x, "MSImagingExperiment") || mzTrim > 0 ||
-        any(!masses %in% Cardinal::mz(x)))) stop("returnMat requires aligned input without inserted masses or trimming.")
+        any(!masses %in% Cardinal::mz(x)))) {
+        stop("returnMat requires aligned input without inserted masses or trimming.")
+    }
     values <- .msiExtractIons(x, mz, fwhm * searchFactor / 3, method = "sum", verbose = verbose)
-    if (any(Matrix::colSums(values) == 0)) stop("No positive reference signal for one or more target masses.")
-    if (!is.null(seed)) set.seed(seed)
-    spikes <- if (method == "intensityArtifacts") sample.int(n, numSpikedPeaks) else integer()
+    if (any(Matrix::colSums(values) == 0)) {
+        stop("No positive reference signal for one or more target masses.")
+    }
+    if (!is.null(seed)) {
+        set.seed(seed)
+    }
+    spikes <- if (method == "intensityArtifacts") {
+        sample.int(n, numSpikedPeaks)
+    } else {
+        integer()
+    }
     noise <- lapply(seq_along(mz), function(j) {
         signal <- as.numeric(values[, j])
-        if (method == "Poisson") return(stats::rpois(n, mean(signal) * noiseFactor))
+        if (method == "Poisson") {
+            return(stats::rpois(n, mean(signal) * noiseFactor))
+        }
         if (method == "intensityArtifacts") {
             result <- numeric(n)
             result[spikes] <- sample(seq(max(signal), 5 * max(signal), length.out = 101L), length(spikes), replace = TRUE)
             return(result)
         }
-        abs(stats::rnorm(n, mean(signal), if (n > 1L) stats::sd(signal) * noiseFactor else 0))
+        abs(stats::rnorm(n, mean(signal), if (n > 1L) {
+            stats::sd(signal) * noiseFactor
+        } else {
+            0
+        }))
     })
     if (returnMat) {
         result <- createSparseMat(x)
@@ -96,13 +134,19 @@ superimposeNoise <- function(x = NULL, spData = NULL, method, mz, fwhm, noiseFac
             if (is.na(index)) {
                 spectrum$mz <- c(spectrum$mz, masses[j])
                 spectrum$intensity <- c(spectrum$intensity, noise[[j]][pixel])
-            } else spectrum$intensity[index] <- spectrum$intensity[index] + noise[[j]][pixel]
+            } else {
+                spectrum$intensity[index] <- spectrum$intensity[index] + noise[[j]][pixel]
+            }
         }
         order <- order(spectrum$mz)
         list(mz = spectrum$mz[order], intensity = spectrum$intensity[order])
     }
-    .msiRewriteSpectra(x, transform, outfile, "moleculaR simulated noise",
-        list(method = method, mz = mz, fwhm = fwhm, noiseFactor = noiseFactor,
-             searchFactor = searchFactor, sigmainterference = sigmainterference,
-             mzTrim = mzTrim, numSpikedPeaks = numSpikedPeaks, seed = seed))
+    .msiRewriteSpectra(
+        x, transform, outfile, "moleculaR simulated noise",
+        list(
+            method = method, mz = mz, fwhm = fwhm, noiseFactor = noiseFactor,
+            searchFactor = searchFactor, sigmainterference = sigmainterference,
+            mzTrim = mzTrim, numSpikedPeaks = numSpikedPeaks, seed = seed
+        )
+    )
 }

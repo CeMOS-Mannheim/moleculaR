@@ -34,15 +34,64 @@
 #' @export
 #'
 
-
 batchLipidSearch <- function(spData, fwhmObj, spwin = NA, sldb,
-                              adduct = c("M-H", "M+H", "M+Na", "M+K"),
-                              numCores = 1L, wMethod = "Gaussian", verifiedMasses = NA,
-                              confirmedOnly = FALSE, verbose = TRUE,
-                              chunkSize = NULL, BPPARAM = NULL, cache = NULL) {
+                             adduct = c("M-H", "M+H", "M+Na", "M+K"),
+                             numCores = 1L, wMethod = "Gaussian", verifiedMasses = NA,
+                             confirmedOnly = FALSE, verbose = TRUE,
+                             chunkSize = NULL, BPPARAM = NULL, cache = NULL) {
     .msiValidate(spData, extraction = TRUE)
     queries <- .msiLipidQueries(sldb, adduct)
     .searchCardinalAnalytes(spData, fwhmObj, spwin, queries$mz, numCores,
         wMethod, verifiedMasses, confirmedOnly, verbose, chunkSize, BPPARAM,
-        cache, metadata = queries$metadata)
+        cache,
+        metadata = queries$metadata
+    )
+}
+
+# Database processing is independent of spectral access. Preserve row order and
+# the historical adduct order, including distinct annotations at repeated masses.
+# Expand selected SwissLipids adduct columns and retain each query's source metadata.
+.msiLipidQueries <- function(sldb, adduct) {
+    columns <- c(
+        "M-H" = "Exact m/z of [M-H]-", "M+H" = "Exact m/z of [M+H]+",
+        "M+Na" = "Exact m/z of [M+Na]+", "M+K" = "Exact m/z of [M+K]+"
+    )
+    if (!is.character(adduct) || anyNA(adduct)) {
+        stop("adduct must be a character vector.")
+    }
+    adduct[adduct == "M+k"] <- "M+K"
+    if (any(!adduct %in% names(columns))) {
+        stop("Unsupported adduct.")
+    }
+    adduct <- names(columns)[names(columns) %in% adduct]
+    required <- c(
+        "Lipid ID", "Formula (pH7.3)", "Abbreviation*", "numDoubleBond",
+        "lipidGroup", "chainLength", unname(columns[adduct])
+    )
+    if (!is.data.frame(sldb) || !all(required %in% names(sldb))) {
+        stop("sldb must contain lipid metadata and the requested adduct mass columns; use loadSwissDB().")
+    }
+    if (!all(vapply(sldb[unname(columns[adduct])], is.numeric, logical(1)))) {
+        stop("Requested lipid mass columns must be numeric.")
+    }
+    rows <- rep(seq_len(nrow(sldb)), each = length(adduct))
+    adducts <- rep(adduct, times = nrow(sldb))
+    masses <- vapply(seq_along(rows), function(i) {
+        sldb[[columns[adducts[i]]]][rows[i]]
+    }, numeric(1))
+    metadata <- lapply(seq_along(rows), function(i) {
+        row <- rows[i]
+        list(
+            mode = if (adducts[i] == "M-H") {
+                "negative"
+            } else {
+                "positive"
+            },
+            adduct = adducts[i], lipidID = sldb[["Lipid ID"]][row],
+            sumformula = sldb[["Formula (pH7.3)"]][row], abbrev = sldb[["Abbreviation*"]][row],
+            numDoubleBonds = sldb$numDoubleBond[row], lipidClass = sldb$lipidGroup[row],
+            chainLength = sldb$chainLength[row]
+        )
+    })
+    list(mz = masses, metadata = metadata)
 }
