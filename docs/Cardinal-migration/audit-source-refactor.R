@@ -1,7 +1,10 @@
 # Run from the repository root with Rscript --vanilla. This development audit
-# compares parsed source against the validated Phase 6 commit, without loading
-# either implementation or evaluating scientific calculations.
+# compares the committed readability refactor against the validated Phase 6
+# commit. Pin both ends so later features do not weaken that historical proof.
+# Neither implementation is loaded and no scientific calculation is evaluated.
 baselineCommit <- "f62b87a"
+refactorCommit <- "cb85315"
+cat("Historical readability audit:", baselineCommit, "->", refactorCommit, "\n")
 
 isFunctionDefinition <- function(expression) {
     is.call(expression) && is.symbol(expression[[1]]) &&
@@ -36,8 +39,10 @@ stopifnot(length(baselineFiles) > 0)
 baseline <- readDefinitions(baselineFiles, function(file) {
     system2("git", c("show", paste0(baselineCommit, ":", file)), stdout = TRUE)
 })
-current <- readDefinitions(list.files("R", "[.]R$", full.names = TRUE), function(file) {
-    readLines(file, warn = FALSE, encoding = "UTF-8")
+refactorFiles <- system2("git", c("ls-tree", "--name-only", refactorCommit, "R/"), stdout = TRUE)
+refactorFiles <- refactorFiles[grepl("[.]R$", refactorFiles)]
+current <- readDefinitions(refactorFiles, function(file) {
+    system2("git", c("show", paste0(refactorCommit, ":", file)), stdout = TRUE)
 })
 expected <- baseline$definitions
 
@@ -134,7 +139,7 @@ if (!all(unchanged)) {
 
 # Check all exported signatures separately; this also protects accessible
 # utilities and the documented public compatibility aliases.
-namespace <- parse("NAMESPACE", keep.source = FALSE)
+namespace <- parse(text = system2("git", c("show", paste0(refactorCommit, ":NAMESPACE")), stdout = TRUE))
 exportNames <- function(namespace) {
     vapply(Filter(function(expression) {
         is.call(expression) && identical(expression[[1]], as.name("export"))
@@ -159,7 +164,8 @@ supportFiles <- supportFiles[grepl("[.]R$", supportFiles)]
 for (file in supportFiles) {
     before <- parse(text = system2("git", c("show", paste0(baselineCommit, ":", file)), stdout = TRUE),
         keep.source = FALSE, encoding = "UTF-8")
-    after <- parse(file, keep.source = FALSE, encoding = "UTF-8")
+    after <- parse(text = system2("git", c("show", paste0(refactorCommit, ":", file)), stdout = TRUE),
+        keep.source = FALSE, encoding = "UTF-8")
     stopifnot(identical(lapply(before, canonical), lapply(after, canonical)))
 }
 protectedChanges <- system2("git", c("diff", "--name-only", baselineCommit, "--",

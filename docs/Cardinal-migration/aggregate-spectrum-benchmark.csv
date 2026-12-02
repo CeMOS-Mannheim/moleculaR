@@ -1,0 +1,4 @@
+"method","features","sourcePixels","selectedPixels","featureRowsPerBlock","denseBlockPayloadBytes","elapsedSeconds","maxRecordedAllocationBytes","maxAbsoluteDifference","sourceUnchanged"
+"mean",512,4096,1024,64,524288,0.459999999999999,524336,0,TRUE
+"sum",512,4096,1024,64,524288,0.42,524336,0,TRUE
+"max",512,4096,1024,64,524288,0.34,524336,0,TRUE

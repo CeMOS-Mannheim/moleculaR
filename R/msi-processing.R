@@ -11,7 +11,8 @@
 
 # Reference medians and frequencies need feature rows across pixels. Bound their
 # dense workspace by Cardinal's byte setting, or a 16 MiB target, not all rows.
-.msiFeatureBlocks <- function(x, featureChunkSize = NULL) {
+# A selected pixel count can size ROI blocks without subsetting the full matrix.
+.msiFeatureBlocks <- function(x, featureChunkSize = NULL, nPixels = .msiNumberOfPixels(x)) {
     n <- length(Cardinal::mz(x))
     if (is.null(featureChunkSize)) {
         budget <- Cardinal::getCardinalChunksize()
@@ -20,7 +21,7 @@
             budget <- 16 * 1024^2
         }
         budget <- as.numeric(budget)
-        featureChunkSize <- max(1, floor(budget / (8 * .msiNumberOfPixels(x))))
+        featureChunkSize <- max(1, floor(budget / (8 * nPixels)))
     }
     if (!is.numeric(featureChunkSize) || length(featureChunkSize) != 1L ||
         !is.finite(featureChunkSize) || featureChunkSize < 1 ||

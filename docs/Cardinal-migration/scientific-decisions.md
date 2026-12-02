@@ -473,3 +473,48 @@ and explain scientific/storage/state transitions without narrating every line.
 Regenerate Collate/help/NAMESPACE and run the complete scientific regression
 suite and native-only built-package/vignette checks. This is a source clarity
 refactor, not a new scientific method or Phase 7 scalability claim.
+
+## 2026-12-02 -- D031: shared-axis ROI spectrum aggregation
+
+Add the requested public aggregateSpectrum utility, restricted to native
+MSImagingExperiment input. This agrees with the existing explicit shared-axis
+requirements of filterPeaks/createSparseMat. Reject MSImagingArrays with a
+request to bin/align through Cardinal into an MSImagingExperiment first. Never
+infer correspondence, bin, interpolate, normalize or peak-pick implicitly.
+
+Select acquired pixel centres using an optional spatstat owin, exact x/y pairs
+and an expression evaluated in Cardinal pixelData, intersecting all supplied
+restrictions. Coordinate pairs must be finite, unique and acquired; retain
+acquisition order and count each pixel once. Missing/invalid logical selection
+and empty selections are errors. Require one selected run; retain the shared
+two-dimensional validation used by existing utilities. Queued processing must
+be completed explicitly. Both centroided and profile experiments are valid.
+
+Return numeric mz/intensity vectors with selection/method/pixel-count/run and
+centroid-status metadata. Keep shared feature order, including duplicate masses.
+Mean divides by all selected acquired pixels, including zero signal. Sum and
+max operate on those same features/pixels. Reject non-finite/negative selected
+signal before summarization and reject non-finite output. Unselected signal
+does not enter the calculation. Empty feature axes are errors.
+
+Read bounded feature blocks through Cardinal and use Cardinal/matter row
+statistics serially on each validated block, without converting the complete
+dataset. Expose featureChunkSize using the established byte-budget helper.
+Memory includes one feature block, the output mass/intensity vectors and small
+pixel-selection metadata; one feature across all selected pixels is the lower
+bound. Preserve input data, metadata, backing files and random state.
+
+Let the shared feature-block helper accept the selected pixel count, retaining
+its original default for existing callers. Read feature/pixel blocks directly
+from x; avoid a whole selected-matrix copy for resident input as well as file-
+backed input. Pin the earlier readability audit to its completed cb85315 snapshot
+so intentional later features do not broaden its historical equivalence rules.
+
+Keep focusPlot's existing single-pixel behavior and positional arguments. Add
+named-only ROI/coordinate/pixelData selection and aggregation options after ...;
+delegate explicit aggregation to the public utility. Reject simultaneous pixel
+and aggregation requests. Use returned centroid metadata for default stick/line
+plotting, carry summary metadata in the plotted result, and preserve explicit
+type overrides. A standalone aggregate remains usable outside probability maps.
+Existing public formal arguments/defaults and frozen references are preserved;
+record the intentional new export/formals separately from the Phase 6 contract.

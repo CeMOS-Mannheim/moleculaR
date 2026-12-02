@@ -1,7 +1,8 @@
 #' Plot a spectrum around target masses
 #'
 #' Display one Cardinal spectrum and its FWHM-based Gaussian search windows.
-#' Numeric mz/intensity lists, including [readSingleSpect()] output, also work.
+#' Numeric mz/intensity lists, including [readSingleSpect()] and
+#' [aggregateSpectrum()] output, also work. Optionally aggregate an ROI directly.
 #' @param x A Cardinal MSI object or numeric mz/intensity list/data frame.
 #' @param m Positive target mass vector.
 #' @param fwhm Positive widths paired with m, usually from [getFwhm()].
@@ -10,16 +11,66 @@
 #' @param col Optional colors paired with the target masses.
 #' @param pixel Spectrum index in acquisition order. Defaults to the first.
 #' @param type Optional base graphics type; default h for centroided Cardinal
-#'   spectra and l for profiles or numeric input.
+#'   spectra (including aggregates with centroid metadata) and l otherwise.
+#' @param roi,coordinates,subset Optional [aggregateSpectrum()] pixel restrictions.
+#'   Supplying a restriction requests aggregation of an MSImagingExperiment.
+#'   These arguments are named-only and cannot be combined with pixel.
+#' @param method Optional aggregation method: mean, sum or max. Explicitly
+#'   supplying method requests aggregation even without a pixel restriction.
+#' @param featureChunkSize Optional feature rows per aggregate block; see
+#'   [aggregateSpectrum()]. These options leave single-pixel plotting unchanged.
 #' @param ... Additional arguments to graphics::plot(), such as main or lwd.
+#'
+#' @details
+#' With no aggregation options, plot the spectrum selected by pixel, retaining
+#' support for both Cardinal MSI representations. For an MSImagingExperiment,
+#' supply roi, coordinates or subset to plot a mean spectrum over the matching
+#' pixels. Selection criteria are intersected. Use subset for Cardinal pixelData
+#' tags, such as `subset = region == "tumour"`, or coordinate bounds.
+#'
+#' Explicit `method = "mean"`, `"sum"` or `"max"` also requests aggregation,
+#' using all pixels when no restriction is supplied. Aggregation requires an
+#' MSImagingExperiment; bin/align MSImagingArrays with Cardinal first. Do not
+#' combine pixel with aggregation options. Empty selections, multiple selected
+#' runs and queued processing follow the errors documented in [aggregateSpectrum()].
+#'
+#' To reuse or inspect the summary, call [aggregateSpectrum()] first and pass
+#' its mz/intensity output to this function. Direct ROI plotting delegates to
+#' that same utility; it applies the same statistics, validation and zero-signal
+#' policy. Both workflows retain aggregation metadata in the returned plot data.
+#' An explicit type always overrides the default inferred from centroid status.
+#'
 #' @return Invisibly, the plotted numeric spectrum and sorted target/width/color
-#'   table. Only one spectrum is retrieved; the original object is not changed.
+#'   table. Aggregate metadata are included when present. Without aggregation,
+#'   only one spectrum is retrieved. The original object is not changed.
 #' @examples
 #' example <- readExampleData()
 #' focusPlot(example$msData, 788.5447, getFwhm(example$fwhmObj, 788.5447))
+#'
+#' # A shared-axis experiment with reusable Cardinal region tags.
+#' x <- Cardinal::MSImagingExperiment(
+#'     spectraData = list(intensity = matrix(c(2, 4, 0, 6, 8, 0), nrow = 2)),
+#'     featureData = Cardinal::MassDataFrame(c(100, 101)),
+#'     pixelData = Cardinal::PositionDataFrame(data.frame(x = 1:3, y = 1)),
+#'     centroided = TRUE
+#' )
+#' Cardinal::pixelData(x)$region <- c("tumour", "tumour", "other")
+#' # Two-step workflow: retain the spectrum for other analyses.
+#' spectrum <- aggregateSpectrum(x, subset = region == "tumour", method = "mean")
+#' focusPlot(spectrum, m = 100, fwhm = 0.1)
+#' # The same mean spectrum can be plotted directly.
+#' focusPlot(x, m = 100, fwhm = 0.1, subset = region == "tumour")
+#' # Coordinate bounds and another aggregation method.
+#' focusPlot(x, m = 100, fwhm = 0.1, subset = x <= 2, method = "max")
+#'
+#' @seealso [aggregateSpectrum()] for selection, statistics and returned metadata;
+#'   [readSingleSpect()] for individual numeric profiles.
+#' @md
 #' @export
 focusPlot <- function(x, m, fwhm, sigmalim = 6, col = NULL, pixel = 1L,
-                      type = NULL, ...) {
+                      type = NULL, ..., roi = NULL, coordinates = NULL,
+                      subset = NULL, method = c("mean", "sum", "max"),
+                      featureChunkSize = NULL) {
     queries <- .msiBatchQueries(m, fwhm, "Gaussian")
     if (!length(m)) {
         stop("Supply at least one target mass.")
@@ -35,6 +86,21 @@ focusPlot <- function(x, m, fwhm, sigmalim = 6, col = NULL, pixel = 1L,
         stop("col must have one color per target.")
     }
     grDevices::col2rgb(col)
+
+    aggregate <- !is.null(roi) || !is.null(coordinates) || !missing(subset) ||
+        !missing(method) || !is.null(featureChunkSize)
+    if (aggregate) {
+        if (!missing(pixel)) {
+            stop("Choose either pixel or spectrum aggregation options, not both.")
+        }
+        # Preserve the unevaluated metadata expression and the caller's scope.
+        # The public utility owns both selection and the spectral calculation.
+        x <- do.call(aggregateSpectrum, list(
+            x = x, method = method, roi = roi, coordinates = coordinates,
+            subset = substitute(subset), featureChunkSize = featureChunkSize
+        ), envir = parent.frame())
+    }
+    metadata <- if (is.list(x) && is.list(x$metadata)) x$metadata else NULL
     if (.msiIsObject(x)) {
         .msiCheckProcessing(x)
         if (!is.numeric(pixel) || length(pixel) != 1L || !is.finite(pixel) ||
@@ -55,7 +121,7 @@ focusPlot <- function(x, m, fwhm, sigmalim = 6, col = NULL, pixel = 1L,
         }
         spectrum <- list(mz = x$mz, intensity = x$intensity)
         if (is.null(type)) {
-            type <- "l"
+            type <- if (isTRUE(metadata$centroided)) "h" else "l"
         }
     }
     .msiValidateMasses(spectrum$mz)
@@ -99,5 +165,9 @@ focusPlot <- function(x, m, fwhm, sigmalim = 6, col = NULL, pixel = 1L,
     }
     graphics::axis(4, at = pretty(c(0, ymax)), labels = signif(pretty(c(0, ymax)) / ymax, 3))
     graphics::mtext("Gaussian weight", side = 4, line = 3)
-    invisible(list(mz = mz, intensity = intensity, targets = targets))
+    result <- list(mz = mz, intensity = intensity, targets = targets)
+    if (!is.null(metadata)) {
+        result$metadata <- metadata
+    }
+    invisible(result)
 }

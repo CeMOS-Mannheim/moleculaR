@@ -4,14 +4,28 @@
 \alias{focusPlot}
 \title{Plot a spectrum around target masses}
 \usage{
-focusPlot(x, m, fwhm, sigmalim = 6, col = NULL, pixel = 1L, type = NULL, ...)
+focusPlot(
+  x,
+  m,
+  fwhm,
+  sigmalim = 6,
+  col = NULL,
+  pixel = 1L,
+  type = NULL,
+  ...,
+  roi = NULL,
+  coordinates = NULL,
+  subset = NULL,
+  method = c("mean", "sum", "max"),
+  featureChunkSize = NULL
+)
 }
 \arguments{
 \item{x}{A Cardinal MSI object or numeric mz/intensity list/data frame.}
 
 \item{m}{Positive target mass vector.}
 
-\item{fwhm}{Positive widths paired with m, usually from [getFwhm()].}
+\item{fwhm}{Positive widths paired with m, usually from \code{\link[=getFwhm]{getFwhm()}}.}
 
 \item{sigmalim}{Positive number of standard deviations defining the focus.
 Gaussian overlays span three standard deviations on either side.}
@@ -21,19 +35,71 @@ Gaussian overlays span three standard deviations on either side.}
 \item{pixel}{Spectrum index in acquisition order. Defaults to the first.}
 
 \item{type}{Optional base graphics type; default h for centroided Cardinal
-spectra and l for profiles or numeric input.}
+spectra (including aggregates with centroid metadata) and l otherwise.}
 
 \item{...}{Additional arguments to graphics::plot(), such as main or lwd.}
+
+\item{roi, coordinates, subset}{Optional \code{\link[=aggregateSpectrum]{aggregateSpectrum()}} pixel restrictions.
+Supplying a restriction requests aggregation of an MSImagingExperiment.
+These arguments are named-only and cannot be combined with pixel.}
+
+\item{method}{Optional aggregation method: mean, sum or max. Explicitly
+supplying method requests aggregation even without a pixel restriction.}
+
+\item{featureChunkSize}{Optional feature rows per aggregate block; see
+\code{\link[=aggregateSpectrum]{aggregateSpectrum()}}. These options leave single-pixel plotting unchanged.}
 }
 \value{
 Invisibly, the plotted numeric spectrum and sorted target/width/color
-  table. Only one spectrum is retrieved; the original object is not changed.
+table. Aggregate metadata are included when present. Without aggregation,
+only one spectrum is retrieved. The original object is not changed.
 }
 \description{
 Display one Cardinal spectrum and its FWHM-based Gaussian search windows.
-Numeric mz/intensity lists, including [readSingleSpect()] output, also work.
+Numeric mz/intensity lists, including \code{\link[=readSingleSpect]{readSingleSpect()}} and
+\code{\link[=aggregateSpectrum]{aggregateSpectrum()}} output, also work. Optionally aggregate an ROI directly.
+}
+\details{
+With no aggregation options, plot the spectrum selected by pixel, retaining
+support for both Cardinal MSI representations. For an MSImagingExperiment,
+supply roi, coordinates or subset to plot a mean spectrum over the matching
+pixels. Selection criteria are intersected. Use subset for Cardinal pixelData
+tags, such as \code{subset = region == "tumour"}, or coordinate bounds.
+
+Explicit \code{method = "mean"}, \code{"sum"} or \code{"max"} also requests aggregation,
+using all pixels when no restriction is supplied. Aggregation requires an
+MSImagingExperiment; bin/align MSImagingArrays with Cardinal first. Do not
+combine pixel with aggregation options. Empty selections, multiple selected
+runs and queued processing follow the errors documented in \code{\link[=aggregateSpectrum]{aggregateSpectrum()}}.
+
+To reuse or inspect the summary, call \code{\link[=aggregateSpectrum]{aggregateSpectrum()}} first and pass
+its mz/intensity output to this function. Direct ROI plotting delegates to
+that same utility; it applies the same statistics, validation and zero-signal
+policy. Both workflows retain aggregation metadata in the returned plot data.
+An explicit type always overrides the default inferred from centroid status.
 }
 \examples{
 example <- readExampleData()
 focusPlot(example$msData, 788.5447, getFwhm(example$fwhmObj, 788.5447))
+
+# A shared-axis experiment with reusable Cardinal region tags.
+x <- Cardinal::MSImagingExperiment(
+    spectraData = list(intensity = matrix(c(2, 4, 0, 6, 8, 0), nrow = 2)),
+    featureData = Cardinal::MassDataFrame(c(100, 101)),
+    pixelData = Cardinal::PositionDataFrame(data.frame(x = 1:3, y = 1)),
+    centroided = TRUE
+)
+Cardinal::pixelData(x)$region <- c("tumour", "tumour", "other")
+# Two-step workflow: retain the spectrum for other analyses.
+spectrum <- aggregateSpectrum(x, subset = region == "tumour", method = "mean")
+focusPlot(spectrum, m = 100, fwhm = 0.1)
+# The same mean spectrum can be plotted directly.
+focusPlot(x, m = 100, fwhm = 0.1, subset = region == "tumour")
+# Coordinate bounds and another aggregation method.
+focusPlot(x, m = 100, fwhm = 0.1, subset = x <= 2, method = "max")
+
+}
+\seealso{
+\code{\link[=aggregateSpectrum]{aggregateSpectrum()}} for selection, statistics and returned metadata;
+\code{\link[=readSingleSpect]{readSingleSpect()}} for individual numeric profiles.
 }

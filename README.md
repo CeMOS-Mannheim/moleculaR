@@ -68,6 +68,7 @@ These functions are supported independently of probability mapping:
 | Measured and approximate widths | `estimateFwhm`, `useDefaultFwhm`, `getFwhm`, `fwhm` |
 | Spectral processing | `normalizeIntensity`, `filterPeaks`, `shrinkData`, `superimposeNoise` |
 | Spectral visualization and weighting | `focusPlot`, `gaussWeight` |
+| ROI mean, sum and maximum spectra | `aggregateSpectrum` |
 | Explicit aligned matrix interchange | `createSparseMat`, `sparseIntensityMatrix` |
 | Spatial simulation | `simulatespp`, `createHotspotWin` |
 | Images, windows and spatial expressions | `createSpatialWindow`, `ionImage2spp`, `spp2im`, `im2spp`, `evalSpatialExpr` |
@@ -91,6 +92,23 @@ those files when saving derived objects, or export with Cardinal's writer.
 Aligned peak-frequency filtering and sparse export require explicit prior
 alignment. Sparse export materializes the requested output and is an optional
 interchange step.
+
+For a shared-axis `MSImagingExperiment` with a `region` column in Cardinal's
+pixel metadata, compute a reusable ROI spectrum or plot it directly:
+
+```r
+spectrum <- aggregateSpectrum(aligned, subset = region == "tumour", method = "mean")
+focusPlot(spectrum, mass, getFwhm(model, mass))
+# The same selection and calculation through focusPlot:
+focusPlot(aligned, mass, getFwhm(model, mass), subset = region == "tumour")
+```
+
+Both functions document this workflow and link to each other. `aggregateSpectrum`
+also accepts an `owin` through `roi` and an x/y table through `coordinates`;
+supplied restrictions are intersected. Means include zero signal across every
+selected acquired pixel. Aggregation requires an `MSImagingExperiment` and
+requests explicit Cardinal binning/alignment when given `MSImagingArrays`.
+Single-pixel `focusPlot` continues to accept either Cardinal representation.
 
 Measured FWHM requires a **separate profile spectrum** or supplied widths.
 The bundled crop and supplied reduced centroided MSI are unsuitable for peak

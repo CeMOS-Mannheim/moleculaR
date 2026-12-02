@@ -40,7 +40,8 @@ Suggests:
     testthat (>= 3.2.0)
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-Collate: 'analytePointPattern.R'
+Collate: 'aggregateSpectrum.R'
+ 'analytePointPattern.R'
  'annotation-helpers.R'
  'batchAnalyteSearch.R'
  'batchLipidSearch.R'

@@ -131,6 +131,50 @@ createSparseMat is an explicit whole-output export, with pixel rows and feature
 columns. It remains public for other workflows and is unnecessary for maps.
 recreateExData exports a portable native pair plus numeric model/metadata files.
 
+### ROI spectra and focused plots
+
+`aggregateSpectrum()` produces a mean, sum or maximum spectrum for use in
+`focusPlot()` or another workflow. It requires a shared-axis
+`MSImagingExperiment`. For `MSImagingArrays`, explicitly bin/align with Cardinal
+first, choosing settings suitable for the acquisition. Aggregation does not
+perform binning, normalization or peak picking.
+
+The small shared-axis example below demonstrates Cardinal pixel metadata tags
+without introducing a binning choice for the bundled centroided crop:
+
+```{r roi-spectrum}
+roiData <- Cardinal::MSImagingExperiment(
+    spectraData = list(intensity = matrix(c(2, 4, 0, 6, 8, 0), nrow = 2)),
+    featureData = Cardinal::MassDataFrame(c(100, 101)),
+    pixelData = Cardinal::PositionDataFrame(data.frame(x = 1:3, y = 1)),
+    centroided = TRUE
+)
+Cardinal::pixelData(roiData)$region <- c("tumour", "tumour", "other")
+roiWindow <- spatstat.geom::owin(c(0.5, 2.5), c(0.5, 1.5))
+spectrum <- aggregateSpectrum(roiData, roi = roiWindow,
+    subset = region == "tumour", method = "mean")
+spectrum$metadata[c("method", "nPixels")]
+focusPlot(spectrum, m = 100, fwhm = 0.1)
+# The same mean spectrum, computed and plotted in one call:
+focusPlot(roiData, m = 100, fwhm = 0.1, roi = roiWindow,
+    subset = region == "tumour")
+```
+
+An `owin` selects acquired pixel centres, including the geometry's holes and
+disconnected regions. `coordinates = data.frame(x = ..., y = ...)` selects exact
+acquired pairs; `subset = x <= 2 & y == 1` can express coordinate bounds.
+All criteria are intersected, and selected pixels remain in acquisition order.
+The mean includes zeros and divides by the full selected pixel count. Empty
+selections, multiple selected runs and pending processing raise errors.
+
+`focusPlot()` delegates ROI aggregation to `aggregateSpectrum()` and uses its
+centroid status for a stick/line display. Explicitly supplying `method = "sum"`
+or `method = "max"` selects that statistic; `method = "mean"` without restrictions
+summarizes all pixels. Do not combine aggregation options with `pixel`.
+The returned aggregate is an ordinary numeric mz/intensity list with selection
+metadata; it needs no backing file. Both help pages link to each other and
+provide examples of the standalone and direct plotting workflows.
+
 ## Spatial simulation and images
 
 ```{r simulation}

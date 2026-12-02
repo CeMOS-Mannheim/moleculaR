@@ -651,3 +651,74 @@ Confirmed and suspected legacy defects are tracked separately in
 - This completes the requested source organization/readability work. Phase 7
   benchmarking/platform acceptance remains outside this refactor; no new scale
   or cross-platform execution claim is made.
+
+## 2026-12-02 -- Step 26: ROI spectrum aggregation design
+
+- Confirmed Cardinal-dev at cb85315, with only the separate user Maintainer
+  edit in DESCRIPTION. Preserve that edit outside this implementation commit.
+- Reviewed focusPlot, access/validation/chunk helpers, installed Cardinal 3.14.0
+  and matter 2.14.0 row statistics and the existing utility/API regressions.
+- Recorded D031 before implementation. Add public shared-axis mean/sum/max
+  spectra with intersected spatial/coordinate/pixelData selections, bounded
+  feature reads, explicit array rejection and focusPlot delegation. This does
+  not violate the native-array default used by import/extraction; shared-axis
+  utilities already have narrower input requirements.
+- Implementation and execution/numerical/package validation follow below.
+
+## 2026-12-02 -- Step 27: public aggregation and reciprocal documentation
+
+- Added aggregateSpectrum.R and its private selection helper. The public utility
+  requires MSImagingExperiment, rejects arrays with Cardinal bin/align guidance,
+  intersects owin/coordinate/pixelData selections, and retains acquisition order,
+  zero pixels, feature order and duplicate masses. Summaries carry portable
+  method/count/pixel/run/centroid/selection metadata.
+- Uses serial Cardinal/matter row statistics on validated feature blocks. The
+  shared block helper now accepts a selected pixel count while preserving its
+  old default. Direct feature/pixel reads avoid a whole selected-matrix copy.
+- focusPlot preserves its original arguments/defaults/positional interface and
+  adds named-only selection/summary options after ... . It delegates aggregation,
+  preserves caller-scope metadata expressions, honors centroid/type settings and
+  returns summary metadata. Ordinary single-pixel arrays/profiles still work.
+- Both roxygen/help pages have reciprocal hyperlinks, selection/error/statistic
+  details and runnable examples. Updated package help, README and the evaluated
+  walkthrough with the standalone and direct plotting workflows. Regenerated
+  NAMESPACE/Collate/help; there are 48 documented public exports.
+- Added eight tests with 162 assertions covering dense independent references,
+  zeros, exact coordinates, holes/disconnected ROIs, intersected/caller-scope
+  expressions, profiles, invalid/empty selections, runs, queues, invalid selected
+  signal, overflow, file backing/source checksums, RNG and plotting delegation.
+  The frozen Phase 6 API contract stays intact; tests explicitly permit the new
+  export/named-only options while checking every original argument/default/order.
+- Full source suite: 1,149 assertions across 66 tests, with zero failures/errors/
+  test warnings/skips. Frozen scientific fixtures and example/calibration assets
+  remain unchanged. The earlier readability audit is pinned to cb85315, preserving
+  its 139-definition historical proof separately from this feature.
+- A reproducible 512-feature/4,096-pixel file-backed check selected 1,024 pixels.
+  All three summaries agree exactly with independent per-feature base-R values;
+  source checksum is unchanged. With 64 feature rows/block, payload is 524,288
+  bytes; maximum individual Rprofmem allocation is 524,336 bytes. Observed times
+  are 0.46/0.42/0.34 seconds for mean/sum/max in this Windows run. Allocation
+  records are not peak resident memory; this is not Phase 7 scale acceptance.
+- Built native-only package validation and installed checks follow below.
+
+## 2026-12-02 -- Step 28: installed ROI utility validation
+
+- The native-only source archive builds successfully, and R CMD check --no-manual
+  reports Status: OK: zero errors, check warnings and notes. All examples,
+  reciprocal Rd cross-references, argument documentation, standalone scripts,
+  evaluated walkthrough and independent vignette rebuilding pass.
+- The installed package passes all 1,149 assertions across the same 66 tests,
+  with no failures/test warnings/skips. MALDIquant and MALDIquantForeign are
+  unavailable in the check library. Existing mapping/calibration/parallel-worker
+  regressions pass alongside the new general-purpose utility checks.
+- Updated package-build/check.txt and test-results.csv, retained the exact
+  base-R/file-backed benchmark evidence and unchanged frozen scientific/API
+  fixtures. The external repository-index network notice remains separate from
+  the successful check status; manual PDF production remains disabled.
+- Installed the validated archive in both project-local migration/native-check
+  libraries. No user/global R library was modified. Preserved the separate user
+  Maintainer edit in DESCRIPTION; only the new source Collate entry is committed.
+- The requested implementation and reciprocal documentation are complete.
+  Shared-axis, completed-processing, single-selected-run and finite non-negative
+  intensity requirements are explicit in the help. No new Phase 7 scale or
+  cross-platform acceptance claim is made.

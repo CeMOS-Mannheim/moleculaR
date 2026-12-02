@@ -89,8 +89,10 @@ Run from the repository root:
 # Rscript --vanilla docs/Cardinal-migration/validate-phase6.R
 ```
 
-The source audit compares all 139 remaining runtime function definitions and
-module-level expressions to the baseline. Its explicitly declared exceptions
+The historical source audit compares all 139 runtime function definitions and
+module-level expressions at the readability commit `cb85315` to the baseline
+`f62b87a`. Both ends are pinned so subsequent features do not broaden the
+exceptions or invalidate the historical evidence. Its explicitly declared exceptions
 are the four inlined wrappers and two private helper renames above. It ignores
 only formatting syntax: assignment spelling and redundant single-statement
 braces/parentheses. Calls, constants, arguments and statement order must match.
@@ -107,3 +109,13 @@ log and `test-results.csv`/`package-check.txt`.
 
 This work makes no new performance or cross-platform claim. The Phase 7 scale
 and platform work remains separate.
+
+## Subsequent public utilities
+
+`R/aggregateSpectrum.R` owns the shared-axis ROI spectrum utility and its private
+pixel-selection helper. `focusPlot` delegates its named-only aggregation options
+to that public function; both help pages describe and link to the other workflow.
+The feature-block helper accepts a selected pixel count to avoid a whole-matrix
+subset before bounded reads. Original callers retain the same default budget.
+The Phase 6 API fixture remains frozen; its compatibility test separately records
+the new export and named-only plotting options while preserving original args.
