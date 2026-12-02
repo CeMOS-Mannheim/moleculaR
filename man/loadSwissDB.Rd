@@ -2,20 +2,94 @@
 % Please edit documentation in R/loadSwissDB.R
 \name{loadSwissDB}
 \alias{loadSwissDB}
-\title{Load The Swisslipids database}
+\title{Load the bundled or a downloaded SwissLipids species database}
 \usage{
-loadSwissDB(path)
+loadSwissDB(path = NULL)
 }
 \arguments{
-\item{path:}{path to the SwissLipids database file.}
+\item{path}{Optional path to a raw or previously filtered SwissLipids TSV
+(also accepts gzip-compressed TSVs). NULL loads the bundled
+\code{swisslipids-speciesOnly-dec2026.tsv}. No download is performed.}
 }
 \value{
-a filtered data frame holding the entries of the swisslipids database at the "species" level. Entries with no
-`Abbreviation*` record are removed. Two additional columns are added `numDoubleBond` and `lipidClass` to hold
-the calculated number of double-bonds and the lipid class, respectively. This is done to make easier to
-filter for these attriutes.
+A data frame of Species rows with an abbreviation, all source columns,
+and \code{numDoubleBond}, \code{lipidGroup}, \code{chainLength}. The \code{swisslipids} attribute
+records the source basename, rows scanned, Species rows, blank abbreviations
+excluded, rows retained and invalid UTF-8 records discarded before parsing.
 }
 \description{
-This function reads the swisslipids database previously douwnloaded as a file. It keeps the entries at "Species" level and
-adds a columns for the number of double bonds.
+Load the filtered December 2026 download bundled with moleculaR, or prepare
+another SwissLipids TSV. Supply the returned table as \code{sldb} to
+\code{\link[=batchLipidSearch]{batchLipidSearch()}} for lipid searches and collective projection probability
+maps (CPPMs).
+}
+\details{
+\subsection{Why filter to Species?}{
+
+SwissLipids describes lipids at several structural resolutions. \strong{Species}
+represents summed chain composition: \code{PC(34:1)} describes a phosphatidylcholine
+with 34 carbons and one double bond across its fatty-acyl chains. Molecular
+subspecies identify individual chains, for example \verb{PC(16:0_18:1)}; structural
+subspecies add chain positions, such as \code{PC(16:0/18:1)}; isomeric subspecies
+add details such as double-bond positions and geometry.
+
+moleculaR's lipid search uses precursor m/z values and FWHM-based intervals.
+These alone do not establish the individual chains, positions or stereochemistry.
+Keeping Species rows reduces redundant structural candidates at the same
+precursor mass. The filter selects existing Species records; it does not merge
+descendants, deduplicate masses or establish a unique lipid identification.
+Isobaric species and ambiguity between classes can remain.
+}
+
+\subsection{Why require an abbreviation?}{
+
+The current metadata parser uses \verb{Abbreviation*} to derive \code{numDoubleBond},
+\code{lipidGroup} and \code{chainLength}. For \code{PC(34:1)} these are 1, \code{PC(x:x)} and 34.
+Missing, empty or whitespace-only abbreviations are excluded. This is a parser
+requirement; excluded entries may still be chemically valid and mass-searchable
+with different metadata handling.
+
+Multiple aliases, such as \code{BMP(34:1) | LBPA(34:1)}, are retained in the original
+column. The first alias supplies the canonical group (\code{BMP(x:x)}); all aliases
+must agree on chain composition. Unsupported or inconsistent shorthand raises
+an error with the affected Lipid IDs instead of silently assigning metadata.
+}
+
+\subsection{Import and bundled snapshots}{
+
+Raw files are scanned in bounded line chunks and only eligible Species rows
+are parsed into a table. Retained rows must be UTF-8. Invalid text in discarded
+records cannot truncate the import. Header whitespace is trimmed, including
+trailing spaces in adduct-column names. All source columns and their row order
+are retained. The three derived columns are recomputed, so saving and reloading
+a prepared table does not duplicate them. Empty numeric fields remain NA.
+
+December 2026 refers to the user-provided download date, not an independently
+verified provider release date. Source checksums and filter counts are packaged
+beside the table. The September 2020 TSV remains available as
+\code{swisslipids-speciesOnly-sep2020.tsv} for reference. The packaged historical
+example data retain their original cached grouping metadata.
+}
+}
+\examples{
+sldb <- loadSwissDB()
+nrow(sldb)
+head(sldb[, c("Lipid ID", "Abbreviation*", "lipidGroup")])
+attr(sldb, "swisslipids")
+# A separately downloaded raw TSV:
+# sldb <- loadSwissDB("data-external/lipids.tsv")
+# Preserved historical source; grouping uses the current parser:
+oldPath <- system.file("extdata", "swisslipids-speciesOnly-sep2020.tsv",
+    package = "moleculaR", mustWork = TRUE
+)
+oldSldb <- loadSwissDB(oldPath)
+
+}
+\references{
+Aimo et al. (2015). The SwissLipids knowledgebase for lipid biology.
+\emph{Bioinformatics} 31:2860-2866. \url{https://doi.org/10.1093/bioinformatics/btv285}.
+}
+\seealso{
+\code{\link[=batchLipidSearch]{batchLipidSearch()}}, \code{\link[=subsetAnalytes]{subsetAnalytes()}}, \code{\link[=transformIntensity]{transformIntensity()}},
+\code{\link[=probMap]{probMap()}}
 }
