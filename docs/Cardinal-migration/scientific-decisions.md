@@ -574,3 +574,51 @@ walkthrough outputs. Validate the new table, 2020 compatibility, raw import,
 default/custom loaders, Shiny/example defaults, native extraction/mapping,
 installed examples and the built walkthrough on Windows. Cross-platform and
 Phase 7 scale work remain deferred.
+
+## 2026-12-02 -- D033: full-acquisition Phase 7 validation on Windows
+
+The user authorizes Phase 7 with data-external/20261030_ZT-0057_neg_met.imzML
+and confirms a full centroided negative-ion timsTOF acquisition. The pair has
+316,783 pixels and 285,355,077 centroid peaks; XML/binary sizes are 748,961,160
+and 2,282,840,632 bytes. Preflight verified UUID/SHA-1, nonempty spectra, unique
+coordinates, file-backed import and bounded independent numeric checks.
+
+Benchmark unchanged scientific code in fresh R processes. Select observed mass
+targets reproducibly from dispersed spectra, without assigning chemical IDs.
+Use the explicit timsTOF constant-resolving-power model (nominal 40,000); this
+is a technical benchmark assumption, not measured acquisition calibration.
+Keep the inclusive three-sigma rule, Gaussian weights, spatial domain and map
+statistics unchanged. Compare repeated singles, batch, cache reuse, increasing
+pixel/target counts, explicit chunk sizes and Windows Snow workers. Validate
+numeric outputs against the same full-data reference and an independent bounded
+analytic calculation; preserve all frozen legacy fixtures and historical reports.
+
+Measure elapsed time, process peak memory, sampled parent-plus-worker memory,
+and available I/O counters. Separate import/extraction and worker startup costs.
+Use repeated principal comparisons and report uncontrolled filesystem cache and
+background load. Distinguish process logical I/O from system physical disk I/O;
+neither gives an uncontaminated cold-cache storage measurement. Avoid clearing
+the OS cache or changing machine configuration. Retain large artifacts locally.
+
+Exercise the actual large-upload Shiny initialization, extraction, seeded MPM/
+CPPM, display and download helpers, checking direct-API equivalence, file backing
+and source immutability. Measure normalization separately if resources permit.
+Headless module/helper checks do not establish browser responsiveness or HTTP
+upload limits. Inspect the preserved legacy representation on bounded subsets
+for a measured memory comparison; do not force an unsafe global full-data mass
+axis or claim an unmeasured legacy speedup. Profile preprocessing and measured
+peak widths require different inputs. Cross-platform checks remain explicitly
+deferred. Report Windows evidence, settings and remaining limits honestly.
+
+## 2026-12-02 -- D034: image titles outside reversed-coordinate data regions
+
+Visual inspection of the full-acquisition Shiny PNG found its MPM title drawn
+over a lower tissue core. plotImg reverses the y axis for MSI, while plot.im
+places its title through a coordinate-dependent window overlay. Draw an explicit
+title in the normal graphics margin after the image instead. Keep public
+arguments, image coordinates/values, palette, masks and mapping statistics
+unchanged. Preserve title styles and suppress margin titles for added images,
+annotation-disabled plots and do.plot = FALSE. Correct plotting documentation
+to describe the existing display range (0,10], without changing that range.
+Verify real exported maps and existing plotting regressions. Extraction timings
+precede this display-only fix.

@@ -7,7 +7,7 @@
 #' @param colourPal the colourmap to be used, see `?viridis::viridis_pal`.
 #' @param uniformCol a character specifying a single colour. This will override `colourPal`.
 #' @param rescale logical, whether to scale the intensities of the output plot
-#' to (0,1] interval.
+#' to the existing (0,10] display interval.
 #' @param smooth logical, whether to apply image smoothing via an isotropic
 #' Gaussian kernel.
 #' @param transpFactor Transparency fraction. Numerical value or vector of values between 0 and 1,
@@ -18,8 +18,11 @@
 #' `?spatstat.geom::plot.im` for details.
 #' @param ribsep a numeric controlling the space between the ribbon and the image.
 #' @param ... further arguments passed to `plot.im`.
+#'   Image titles are drawn in the top plot margin so they remain outside the
+#'   tissue when the MSI y axis is reversed. Title styling arguments are retained.
 #'
-#' @return nothing, plots only.
+#' @return Invisibly, the colour map returned by `spatstat.geom::plot.im`.
+#'   The image is drawn unless `do.plot = FALSE` is supplied through `...`.
 #'
 #' @export
 #'
@@ -32,14 +35,15 @@ plotImg <- function(obj, colourPal = "inferno", uniformCol = NULL,
         stop("provided obj must be of type 'im'.\n")
     }
 
-    # msi uses reversed y axis
+    # MSI uses a reversed y axis. Keep the title outside those data coordinates:
+    # plot.im's window title can overlap tissue on wide, disconnected images.
     imageArgs <- list(...)
-
-    if ("ylim" %in% names(imageArgs)) {
-        yrange <- rev(imageArgs[["ylim"]])
-    } else {
-        yrange <- rev(obj$yrange)
-    }
+    main <- if ("main" %in% names(imageArgs)) imageArgs$main else "obj"
+    yrange <- if ("ylim" %in% names(imageArgs)) rev(imageArgs$ylim) else rev(obj$yrange)
+    drawTitle <- !isTRUE(imageArgs$add) && !identical(imageArgs$do.plot, FALSE) &&
+        !identical(imageArgs$ann, FALSE) && !identical(imageArgs$show.all, FALSE)
+    titleStyle <- imageArgs[intersect(names(imageArgs), c("cex.main", "col.main", "font.main", "adj"))]
+    imageArgs[c("main", "ylim")] <- NULL
 
     if (is.null(uniformCol)) {
         if (smooth) {
@@ -54,31 +58,23 @@ plotImg <- function(obj, colourPal = "inferno", uniformCol = NULL,
         }
 
         if (is.null(irange)) {
-            irange <- range(obj$v, na.rm = T)
+            irange <- range(obj$v, na.rm = TRUE)
         }
 
-        spatstat.geom::plot.im(
-            x = obj,
-            col = spatstat.geom::colourmap(spatstat.geom::to.transparent((viridis::viridis_pal(option = colourPal)(100)), transpFactor),
-                range = irange
-            ),
-            ylim = yrange,
-            box = FALSE,
-            ribargs = ribargs,
-            ribsep = ribsep,
-            ...
+        col <- spatstat.geom::colourmap(
+            spatstat.geom::to.transparent(viridis::viridis_pal(option = colourPal)(100), transpFactor),
+            range = irange
         )
     } else {
         col <- spatstat.geom::to.transparent(uniformCol, transpFactor)
-
-        spatstat.geom::plot.im(
-            x = obj,
-            col = col,
-            ylim = yrange,
-            box = FALSE,
-            ribargs = ribargs,
-            ribsep = ribsep,
-            ...
-        )
     }
+
+    plotted <- do.call(spatstat.geom::plot.im, c(list(
+        x = obj, col = col, ylim = yrange, box = FALSE,
+        ribargs = ribargs, ribsep = ribsep, main = ""
+    ), imageArgs))
+    if (drawTitle && !is.null(main)) {
+        do.call(graphics::title, c(list(main = main), titleStyle))
+    }
+    invisible(plotted)
 }

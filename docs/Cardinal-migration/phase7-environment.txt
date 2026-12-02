@@ -1,0 +1,37 @@
+$R
+[1] "R version 4.6.1 (2026-06-24 ucrt)"
+
+$platform
+[1] "x86_64-w64-mingw32"
+
+$versions
+   moleculaR     Cardinal       matter BiocParallel           ps
+     "0.9.7"     "3.14.0"     "2.14.0"     "1.46.0"      "1.9.3"
+
+$logicalCpus
+[1] 12
+
+$memory
+$memory$total
+[1] 31854321664
+
+$memory$avail
+[1] 13973483520
+
+$memory$percent
+[1] 56.13316
+
+$memory$used
+[1] 17880838144
+
+$memory$free
+[1] 13973483520
+
+
+$disks
+  device mountpoint fstype  options
+1   C:\\       C:\\   NTFS rw,fixed
+2   D:\\       D:\\   NTFS rw,fixed
+
+$started
+[1] "2026-12-02 20:44:56"

@@ -1,0 +1,5 @@
+"configuration","runs","medianSeconds","minSeconds","maxSeconds","medianProcessPeakBytes","medianTreePeakBytes","medianExtractionTreePeakBytes"
+"single",3,252.03,242.02,252.34,1656049664,1567404032,1419059200
+"batch8192",3,55.28,52.73,57.34,1575124992,1571979264,961761280
+"default",3,43.71,42.83,46.61,1574768640,1544953856,927498240
+"snow4",3,32.36,30,49,1574817792,2386161664,2386161664

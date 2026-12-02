@@ -25,7 +25,7 @@ plotImg(
 \item{uniformCol}{a character specifying a single colour. This will override `colourPal`.}
 
 \item{rescale}{logical, whether to scale the intensities of the output plot
-to (0,1] interval.}
+to the existing (0,10] display interval.}
 
 \item{smooth}{logical, whether to apply image smoothing via an isotropic
 Gaussian kernel.}
@@ -41,10 +41,13 @@ if provided, `rescale` will be set to `FALSE`.}
 
 \item{ribsep}{a numeric controlling the space between the ribbon and the image.}
 
-\item{...}{further arguments passed to `plot.im`.}
+\item{...}{further arguments passed to `plot.im`.
+Image titles are drawn in the top plot margin so they remain outside the
+tissue when the MSI y axis is reversed. Title styling arguments are retained.}
 }
 \value{
-nothing, plots only.
+Invisibly, the colour map returned by `spatstat.geom::plot.im`.
+  The image is drawn unless `do.plot = FALSE` is supplied through `...`.
 }
 \description{
 A method to plot `im` objects of the `spatstat` package. This calls `plot.im` with

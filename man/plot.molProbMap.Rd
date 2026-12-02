@@ -43,7 +43,7 @@ of m/z MOI. Otherwise (default), the Gaussian-weighted ion image is used.}
 "kdeIntensitiesDistr". There are sensible defaults.}
 
 \item{rescale}{logical, whether to scale the intensities of the output plot
-to [0,1] interval.}
+to the existing (0,10] display interval.}
 
 \item{smooth}{logical, whether to apply image smoothing via an isotropic
 Gaussian kernel.}

@@ -15,7 +15,7 @@
 #' @param fArgs a named list of arguments to be passed to `base::plot` for plotting
 #' "kdeIntensitiesDistr". There are sensible defaults.
 #' @param rescale logical, whether to scale the intensities of the output plot
-#' to [0,1] interval.
+#' to the existing (0,10] display interval.
 #' @param smooth logical, whether to apply image smoothing via an isotropic
 #' Gaussian kernel.
 #' @param zero.rm logical, whether to remove zero-valued pixels from the intensity
@@ -181,7 +181,6 @@ plot.molProbMap <- function(x,
             }
         },
         "MPM" = {
-
             if (densityAsBase) {
                 imgMpm <- obj$rhoMoi
             } else {

@@ -123,9 +123,9 @@ requests explicit Cardinal binning/alignment when given `MSImagingArrays`.
 Single-pixel `focusPlot` continues to accept either Cardinal representation.
 
 Measured FWHM requires a **separate profile spectrum** or supplied widths.
-The bundled crop and supplied reduced centroided MSI are unsuitable for peak
-picking or measured-width estimation. The FTICR numerical calibration remains
-independent of those examples.
+Centroided datasets, including the bundled crop and full timsTOF acquisition,
+do not provide the profiles needed for these steps. The FTICR numerical
+calibration remains independent of those examples.
 
 ## Shiny and documentation
 
@@ -141,11 +141,19 @@ See the [app guide](inst/shiny/www/README.md),
 [migration decisions](docs/Cardinal-migration/scientific-decisions.md), and
 [Phase 6 report](docs/Cardinal-migration/phase-6.md).
 
+The [Phase 7 report](docs/Cardinal-migration/phase-7.md) covers a full Windows
+timsTOF acquisition with 316,783 pixels and 285 million centroid peaks. Default
+serial batch extraction is 5.77 times faster than repeated single searches in
+the measured eight-target comparison, with identical intensities. It also records
+chunk/worker settings, memory and I/O limits, complete Shiny MPM/CPPM checks and
+full-acquisition TIC normalization. Spatial mapping retains substantial costs.
+
 The original implementation and historical numerical fixtures remain in Git.
 Some native semantics intentionally differ: strict mass windows, array means,
 Cardinal normalization defaults, automatic peak selection, and exact-mass noise
 insertion. Migration reports describe their numerical scope and limitations.
-Large-scale and cross-platform acceptance remain Phase 7 work.
+Cross-platform validation remains deferred; browser/HTTP responsiveness and
+full-scale profile/shared-axis processing require separate measurements.
 
 Please cite [Abu Sammour et al., Nature Communications (2023)](https://doi.org/10.1038/s41467-023-37394-z).
 Report issues at the [repository](https://github.com/CeMOS-Mannheim/moleculaR/issues).

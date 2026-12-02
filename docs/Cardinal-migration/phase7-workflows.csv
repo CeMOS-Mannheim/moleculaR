@@ -1,0 +1,4 @@
+"workflow","pixels","initializeSeconds","singleSeconds","batchSeconds","normalizationSeconds","singlePoints","batchPoints","maxDifference","outputBytes","peakProcessWorkingSetBytes","massMin","massMax","warnings"
+"shiny",316783,43.92,264.32,285.03,NA,314529,945305,0,156099618,4159078400,50.0000381469727,1050.00500488281,"package 'shiny' was built under R version 4.6.2 | 248687 points were rejected as lying outside the specified window | 179903 points were rejected as lying outside the specified window | 730676 points were rejected as lying outside the specified window | 616413 points were rejected as lying outside the specified window"
+"normalization",316783,NA,NA,NA,245.88,NA,NA,0,2282840616,1571082240,NA,NA,""
+"legacy",25000,NA,NA,NA,NA,NA,NA,0,584233768,1573113856,NA,NA,""

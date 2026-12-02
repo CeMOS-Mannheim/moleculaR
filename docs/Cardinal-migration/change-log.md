@@ -797,3 +797,118 @@ Confirmed and suspected legacy defects are tracked separately in
 - Existing scientific input files and frozen fixtures remain unchanged. The
   user's already-staged DESCRIPTION edit is preserved outside this change.
   Cross-platform checks and the remaining Phase 7 scale work stay deferred.
+
+## 2026-12-02 -- Step 32: Phase 7 full-acquisition validation started
+
+- The user supplied a full centroided negative-ion timsTOF acquisition and
+  authorized Phase 7, with cross-platform checks still deferred.
+- Read-only preflight verified the 316,783-pixel/285,355,077-peak pair, SHA-1
+  and UUID, matching array lengths, no empty spectra or duplicate coordinates,
+  and file-backed MSImagingArrays import without reader warnings.
+- A 128-pixel/six-target check had zero single/batch difference and a maximum
+  independent analytic Gaussian difference of 3.64e-12. Its nominal timsTOF
+  resolving power is 40,000; no measured calibration or chemical IDs are inferred.
+- Recorded D033 before benchmark implementation. Preserve historical artifacts,
+  original inputs and the user's staged DESCRIPTION edit. Performance runs,
+  large Shiny checks and the resulting report follow below.
+
+## 2026-12-02 -- Step 33: completed full-data extraction measurements
+
+- Added the resumable fresh-process benchmark, shared measurement helpers,
+  deterministic 64-target panel, dataset/environment records, raw observations,
+  repeat summary and Phase 7 report. Large artifacts remain in renv/local/phase7.
+- All 19 measurements retain file backing, with zero runtime warnings and zero
+  difference from the eight-target reference. All tested targets also agree with
+  independent analytic Gaussian calculations on 128 dispersed pixels within
+  7.28e-12. The 64-target full reference comparison covers the eight shared targets.
+- Three-repeat medians: separate singles 252.03 s; 8,192-pixel serial batch
+  55.28 s; Cardinal-default serial batch 43.71 s; four Snow workers 32.36 s.
+  Default serial/four-worker median speedups are 5.77/7.79 over repeated singles.
+  Four-worker times vary from 30 to 49 s; report the range and memory cost.
+- Explicit 512/2,048-pixel chunks take 263.86/80.41 s. Dispersed 25,000/100,000-
+  pixel subsets take 4.38/19.99 s. Full 64-target extraction takes 135.63 s and
+  returns 18,735,127 positive pairs in 224,823,288 bytes. Cache-hit time is 0.37 s,
+  excluding the initial warmup. No input alignment or global MSI matrix is built.
+- Individual OS process peaks include import; sampled process-tree memory also
+  includes workers. Four-worker median tree RSS is 2.39 GB. Shared pages may be
+  counted repeatedly, and sampling can miss brief peaks. System physical-device
+  I/O counters include other applications and uncontrolled filesystem caches.
+- Excluded initial profiler/interrupted harness trials. Fixed a ready-stream
+  polling loop with an explicit sampling sleep. Editing the active runner caused
+  a final parsing error after its first sweep; a clean resumed invocation passed
+  all 19 cases. Subsequent active runners are left unchanged until exit.
+- Corrected single-search chunk metadata to the Cardinal default actually used
+  by that API (at most 15,840 pixels), preserving measured timings/results.
+  The explicit 8,192 limit belongs to the batch comparison, not separate singles.
+
+## 2026-12-02 -- Step 34: full Shiny checks and a display-only title correction
+
+- Full upload initialization passes strict binary validation in 43.92 s. Its
+  measured mass range is 50.000038 to 1050.005005. All 316,783 pixels remain
+  file-backed, with unit-grid spatial bounds and explicit nominal timsTOF widths.
+- Single MPM/three-target CPPM helpers take 264.32/285.03 s, producing 314,529/
+  945,305 points. Their densities, CSR and hotspot/coldspot images/masks agree
+  exactly with independent public API calls. Full RDS/CSV/PNG and all display
+  views pass; actual module render, stale settings, database loading and owned
+  upload cleanup also pass. The entire validation process peak is 4.16 GB.
+- Preserve the expected spatstat warnings when points fall outside significance
+  masks; record them in the workflow CSV. The shiny newer-build startup notice
+  is separate. The spatial stage remains much slower than extraction kernels;
+  no whole-workflow speedup or browser/HTTP responsiveness claim is made.
+- Visual inspection found the image title overlapping a lower tissue core.
+  Recorded D034, changed plotImg to place titles in the normal graphics margin,
+  retained title styles/overlay/nonplotting behavior and invisible palette return,
+  and clarified the existing (0,10] display range in the three plotting help files.
+  Mathematical maps, weights and masks are unchanged. The full saved map now
+  renders with its title outside the tissue; focused plotting smoke checks pass.
+- Full TIC normalization, bounded legacy footprint, fresh regression/archive
+  checks and final report completion follow below.
+
+## 2026-12-02 -- Step 35: completed Phase 7 workflows and package validation
+
+- Full TIC normalization passes in 245.88 s, retaining native arrays and writing
+  2,282,840,616 double-intensity backing bytes. All 128 dispersed spectra checked
+  agree exactly with direct division and sum to one within 1e-12. Whole-process
+  peak is 1.57 GB, including import. Original mass backing remains accessible.
+- A same-value 25,000-spectrum minimal MALDIquant 1.22.3 peak list occupies
+  584,233,768 R object bytes versus 7,329,608 for the native backed subset.
+  The report qualifies this approximately 79.7-fold representation difference:
+  native external payload, source files on disk and legacy alignment/global
+  matrix costs are excluded; it is not a measured resident-RAM or full-pipeline
+  legacy speedup. No full-data legacy matrix is constructed.
+- SHA-256 checksums before/after all full workflows agree for the XML and binary.
+  Added reproducible streaming checksum checks to the workflow runner, per-result
+  target/reference storage, package/input guards and MOLECULAR_PHASE7_DIR for a
+  fresh result set. Cached replays pass, preserving the exact target CSV precision.
+  Portable export byte counts cover the six requested files, excluding previews.
+- Documented measured settings, repeat ranges, timing/memory/I/O definitions,
+  warnings, scientific equivalence and limitations in phase-7.md. Linked the
+  report from README. Source algorithms, input data and frozen references are
+  preserved; only image title presentation and related plotting help changed.
+- Fresh source suite passes 1,230 assertions across 73 tests, with zero failures,
+  errors, test warnings or skips. The source archive builds and R CMD check
+  --no-manual reports Status OK in the isolated library without MALDIquant or
+  MALDIquantForeign, including installed tests, examples and vignette rebuilding.
+  Network-index/newer-build notices remain separate from check/test warnings.
+- Cross-platform, browser/HTTP responsiveness, full-scale profile/shared-axis
+  performance and broader biological ground truth remain outside the agreed
+  Windows scope. Spatial computation remains costly; no whole-app legacy speedup
+  or universal worker/chunk recommendation is claimed. Final local archive
+  installation, display refresh and protected-file checks follow below.
+
+## 2026-12-02 -- Step 36: installed and finalized the Windows validation
+
+- Installed the checked archive into both project-local libraries. A fresh
+  native-only smoke check verifies 48 public exports, the current 10,319-row
+  SwissLipids default, palette return/nonplotting behavior and unavailable legacy
+  namespaces. Re-rendered the full saved CPPM with its corrected title and
+  refreshed the active workspace HTML walkthrough successfully.
+- Cached benchmark/workflow replays pass with exact target-panel precision.
+  The workflow runner independently reproduces the SHA-256 values first checked
+  with PowerShell. All six portable-export sizes are counted explicitly; layout
+  previews and detailed-view PDFs remain separate ignored artifacts.
+- Final whitespace/protected-file checks pass. Original acquisition files,
+  packaged scientific inputs, frozen fixtures and archived walkthroughs are
+  unchanged. The user's previously staged DESCRIPTION edit remains excluded
+  from this stage. Windows validation is complete in the documented scope;
+  cross-platform work remains explicitly deferred.

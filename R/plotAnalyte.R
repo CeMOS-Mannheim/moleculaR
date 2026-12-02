@@ -9,7 +9,7 @@
 #' @param transpFactor Transparency fraction. Numerical value or vector of values between 0 and 1,
 #' giving the opaqueness of a colour. A fully opaque colour has `transpFactor=1`.
 #' @param rescale logical, whether to scale the intensities of the output plot
-#' to [0,1] interval.
+#' to the existing (0,10] display interval.
 #' @param pch     a positive integer, or a single character. See `?par`.
 #' @param size    the size of the symbol: a positive number or zero. see`?symbolmap`.
 #' @param main  character, title of the plot. If not given, the m/z value of `obj` is used.

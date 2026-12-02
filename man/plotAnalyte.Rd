@@ -29,7 +29,7 @@ plotAnalyte(
 giving the opaqueness of a colour. A fully opaque colour has `transpFactor=1`.}
 
 \item{rescale}{logical, whether to scale the intensities of the output plot
-to [0,1] interval.}
+to the existing (0,10] display interval.}
 
 \item{pch}{a positive integer, or a single character. See `?par`.}
 
