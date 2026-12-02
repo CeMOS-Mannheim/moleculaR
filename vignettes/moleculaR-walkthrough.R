@@ -7,7 +7,21 @@ library(moleculaR)
 example <- readExampleData()
 msData <- example$msData
 model <- example$fwhmObj
+sldb <- loadSwissDB()
 msData
+nrow(sldb)
+
+
+## ----swisslipids--------------------------------------------------------------
+head(sldb[, c("Lipid ID", "Abbreviation*", "lipidGroup",
+              "numDoubleBond", "chainLength")])
+attr(sldb, "swisslipids")
+
+
+## ----swisslipids-reference, eval=FALSE----------------------------------------
+# oldPath <- system.file("extdata", "swisslipids-speciesOnly-sep2020.tsv",
+#     package = "moleculaR", mustWork = TRUE)
+# oldSldb <- loadSwissDB(oldPath)
 
 
 ## ----own-data, eval=FALSE-----------------------------------------------------
@@ -39,14 +53,43 @@ plot(map, what = "MPM")
 ## ----collective---------------------------------------------------------------
 combined <- batchAnalyteSearch(msData, model, m = c(760.5851, mass),
                                verbose = FALSE)
+combined <- filterDuplicates(combined)
+combined <- transformIntensity(combined, method = "z-score")
 collective <- probMap(combined, bw = 2, seed = 1, verbose = FALSE)
-plot(collective, what = "MPM")
+plot(collective, what = "MPM", imageArgs = list(main = "Two-analyte CPPM"))
 
 
-## ----lipids, eval=FALSE-------------------------------------------------------
-# lipids <- batchLipidSearch(msData, model, sldb = example$sldb,
-#     adduct = c("M+H", "M+Na"), verifiedMasses = example$mtspc$mz,
-#     confirmedOnly = TRUE)
+## ----lipids-------------------------------------------------------------------
+gplClasses <- c("LPA(x:x)", "LPC(x:x)", "LPE(x:x)", "LPG(x:x)",
+    "LPI(x:x)", "LPS(x:x)", "PA(x:x)", "PC(x:x)", "PE(x:x)",
+    "PG(x:x)", "PI(x:x)", "PS(x:x)")
+gplDatabase <- sldb[sldb$lipidGroup %in% gplClasses, , drop = FALSE]
+lipidHits <- batchLipidSearch(msData, model, sldb = gplDatabase,
+    adduct = c("M+H", "M+Na", "M+K"), verifiedMasses = example$mtspc$mz,
+    confirmedOnly = TRUE, verbose = FALSE)
+head(lipidHits$metaData)
+table(lipidHits$metaData$lipidClass)
+
+
+## ----cppm-class---------------------------------------------------------------
+pcHits <- subsetAnalytes(lipidHits, lipidClass == "PC(x:x)")
+pcHits <- transformIntensity(filterDuplicates(pcHits), method = "z-score")
+pcCppm <- probMap(pcHits, bw = 2, seed = 1, verbose = FALSE)
+plot(pcCppm, what = "MPM", imageArgs = list(main = "Phosphatidylcholine CPPM"))
+
+
+## ----cppm-ion-----------------------------------------------------------------
+potassiumHits <- subsetAnalytes(lipidHits, adduct == "M+K")
+potassiumHits <- transformIntensity(filterDuplicates(potassiumHits), method = "z-score")
+potassiumCppm <- probMap(potassiumHits, bw = 2, seed = 1, verbose = FALSE)
+plot(potassiumCppm, what = "MPM", imageArgs = list(main = "Potassium-adduct CPPM"))
+
+
+## ----cppm-saturation----------------------------------------------------------
+unsaturatedHits <- subsetAnalytes(lipidHits, numDoubleBonds >= 2)
+unsaturatedHits <- transformIntensity(filterDuplicates(unsaturatedHits), method = "z-score")
+unsaturatedCppm <- probMap(unsaturatedHits, bw = 2, seed = 1, verbose = FALSE)
+plot(unsaturatedCppm, what = "MPM", imageArgs = list(main = "Polyunsaturated-lipid CPPM"))
 
 
 ## ----processing---------------------------------------------------------------
@@ -61,6 +104,24 @@ noisy <- superimposeNoise(msData, method = "Gaussian", mz = mass,
 # aligned <- Cardinal::process(aligned)
 # filtered <- filterPeaks(aligned, minFreq = 0.01)
 # interchange <- createSparseMat(filtered)
+
+
+## ----roi-spectrum-------------------------------------------------------------
+roiData <- Cardinal::MSImagingExperiment(
+    spectraData = list(intensity = matrix(c(2, 4, 0, 6, 8, 0), nrow = 2)),
+    featureData = Cardinal::MassDataFrame(c(100, 101)),
+    pixelData = Cardinal::PositionDataFrame(data.frame(x = 1:3, y = 1)),
+    centroided = TRUE
+)
+Cardinal::pixelData(roiData)$region <- c("tumour", "tumour", "other")
+roiWindow <- spatstat.geom::owin(c(0.5, 2.5), c(0.5, 1.5))
+spectrum <- aggregateSpectrum(roiData, roi = roiWindow,
+    subset = region == "tumour", method = "mean")
+spectrum$metadata[c("method", "nPixels")]
+focusPlot(spectrum, m = 100, fwhm = 0.1)
+# The same mean spectrum, computed and plotted in one call:
+focusPlot(roiData, m = 100, fwhm = 0.1, roi = roiWindow,
+    subset = region == "tumour")
 
 
 ## ----simulation---------------------------------------------------------------

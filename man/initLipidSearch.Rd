@@ -16,5 +16,9 @@ with the same structure and naming to store the search results and
 a character verctor summarizing all lipid classes in the first entry.
 }
 \description{
-This function initializes some lists for lipid search.
+Organize a table returned by \code{\link[=loadSwissDB]{loadSwissDB()}} into canonical lipid groups,
+alongside empty hit lists. Existing lipidGroup metadata are reused.
+}
+\seealso{
+\code{\link[=loadSwissDB]{loadSwissDB()}}, \code{\link[=batchLipidSearch]{batchLipidSearch()}}
 }

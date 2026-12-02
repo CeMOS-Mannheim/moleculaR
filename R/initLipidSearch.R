@@ -1,6 +1,7 @@
 #' Initialize lipids search
 #'
-#' This function initializes some lists for lipid search.
+#' Organize a table returned by [loadSwissDB()] into canonical lipid groups,
+#' alongside empty hit lists. Existing lipidGroup metadata are reused.
 #'
 #' @param swissdb 	The swiss lipids db as dataframe.
 #' @return
@@ -10,29 +11,26 @@
 #' a character verctor summarizing all lipid classes in the first entry.
 #'
 #' @export
+#' @seealso [loadSwissDB()], [batchLipidSearch()]
+#' @md
 #'
 initLipidSearch <- function(swissdb) {
-    allAbbrevs <- strsplit(x = swissdb$`Abbreviation*`, split = "\\(")
-    allAbbrevs <- sapply(allAbbrevs, FUN = function(i) {
-        paste0(c(i[1], "(", gsub("[[:digit:]]", "", i[[2]])), collapse = "")
-    })
-    allAbbrevs <- strsplit(allAbbrevs, ":")
-    allAbbrevs <- sapply(allAbbrevs, FUN = function(i) {
-        paste0(i[1], "x:x", i[2], collapse = "")
-    })
+    if (!is.data.frame(swissdb) || !"Abbreviation*" %in% names(swissdb)) {
+        stop("swissdb must be a SwissLipids data frame; use loadSwissDB().")
+    }
+    allAbbrevs <- if ("lipidGroup" %in% names(swissdb)) {
+        as.character(swissdb$lipidGroup)
+    } else {
+        ids <- if ("Lipid ID" %in% names(swissdb)) swissdb[["Lipid ID"]] else seq_len(nrow(swissdb))
+        .swissSpeciesMetadata(swissdb[["Abbreviation*"]], ids)$lipidGroup
+    }
 
     allGroups <- unique(allAbbrevs)
     swissList <- setNames(object = vector("list", length = length(allGroups)), nm = allGroups)
     lipidHits <- setNames(object = vector("list", length = length(allGroups)), nm = allGroups)
 
-    allAbbrevsUnpunct <- gsub("\\(|\\)", " ", allAbbrevs)
-
-    for (i in allGroups)
-    {
-        ix <- gsub("\\(|\\)", " ", i)
-        idx <- grep(pattern = paste0("^", ix, "$"), x = allAbbrevsUnpunct)
-
-        swissList[[i]] <- swissdb[idx, ]
+    for (i in allGroups) {
+        swissList[[i]] <- swissdb[which(allAbbrevs == i), , drop = FALSE]
     }
 
     return(lipidSearchList(

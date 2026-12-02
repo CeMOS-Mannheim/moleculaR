@@ -722,3 +722,78 @@ Confirmed and suspected legacy defects are tracked separately in
   Shared-axis, completed-processing, single-selected-run and finite non-negative
   intensity requirements are explicit in the help. No new Phase 7 scale or
   cross-platform acceptance claim is made.
+
+## 2026-12-02 -- Step 29: SwissLipids update inspection and scope
+
+- Confirmed Cardinal-dev at 79c5b03. The user's DESCRIPTION Maintainer change is
+  already staged; preserve it and exclude it from this implementation commit.
+- Inspected the loader, current/historical walkthroughs, example helpers, Shiny
+  defaults, cached reference tables and the 687,497,215-byte new raw TSV.
+- The first exploratory UTF-8 text read stopped early at invalid bytes. A full
+  binary-line scan verified 779,257 records, 10,347 Species, 28 blank Species
+  abbreviations, and 10,319 eligible rows. One discarded isomeric row has invalid
+  UTF-8; two adduct headers have trailing spaces. These need explicit handling.
+- Recorded D032 before implementation. Preserve the old snapshot/references,
+  stream raw filtering, normalize headers, parse aliases safely, bundle the
+  prepared December 2026 download and update current defaults/docs/CPPM examples.
+- Implementation, comparisons and complete package validation follow below.
+
+## 2026-12-02 -- Step 30: bundled SwissLipids and restored CPPM walkthrough
+
+- Called loadSwissDB on the full raw download and saved its complete prepared
+  output to inst/extdata/swisslipids-speciesOnly-dec2026.tsv: 10,319 rows,
+  32 columns and 3,250,349 bytes. Preserved the 2020 TSV/cached RDS references.
+  Added raw level counts, source/output checksums and a reproducible generator.
+- loadSwissDB now defaults to that bundled snapshot, retaining explicit raw or
+  filtered paths and adding gzip support. It scans binary line chunks, filters
+  before parsing, trims headers, reports import counts, validates retained UTF-8
+  and recomputes derived fields idempotently. No whole raw table is materialized.
+- Documented the hierarchy/precursor-mass rationale, abbreviation requirement,
+  candidate ambiguity, alias policy, download-date provenance and old snapshot
+  access in detailed function help. Corrected BMP/LBPA canonical groups in 380
+  rows while preserving full aliases and chain prefixes. initLipidSearch follows
+  those canonical groups. All other derived values remain unchanged.
+- The new/old Species IDs/order and all search-adduct masses agree exactly.
+  The new table adds MetaNetX; PMID contents change in 99 retained rows. The
+  comparison CSV quantifies every common column. The raw file has 1,292 rows
+  with unspecified Level; the selection correctly excludes them as non-Species.
+- Current readExampleData/recreateExData and both Shiny defaults use the loader.
+  Historical crop provenance and lipid RDSs remain unchanged; readExampleData
+  returns current databaseInfo separately. Default/custom upload tests pass.
+- Restored explicit sldb <- loadSwissDB() and runnable mass-list, lipid-class,
+  ion-adduct and saturation CPPMs. Explained per-analyte scaling, grouping fields
+  and exact-mass deduplication. Rendered the active HTML walkthrough and regenerated
+  its R script; archived .orig/old versions remain historical references.
+- Seven new loader tests supply 77 assertions. Full source suite passes 1,230
+  assertions across 73 tests with zero failures/errors/test warnings/skips.
+  The frozen API fixture remains unchanged; its test explicitly records the
+  requested optional path default while preserving other original arguments.
+- Independent old/current table extraction agrees for 167,097 points and 211
+  candidates in the tutorial groups. Class, adduct and saturation CPPMs have zero
+  density/CSR differences and identical hotspot/coldspot masks. The comparison
+  script records mapping warnings separately; no tolerance was loosened.
+- Raw import took 21.58 seconds in the recorded run; maximum individual Rprofmem
+  allocation was 3,111,888 bytes. This is not a peak resident-memory measurement
+  or a Phase 7 scale claim. Native-only installed-package validation follows.
+
+## 2026-12-02 -- Step 31: validated and installed the SwissLipids update
+
+- Built moleculaR_0.9.7.tar.gz and ran R CMD check --no-manual in the isolated
+  native-only library: Status OK, including all installed tests, examples,
+  vignette execution and vignette rebuilding. MALDIquant and MALDIquantForeign
+  remain unavailable. The repository-index access notice is retained in the
+  check report; it did not affect dependency resolution or the check status.
+- Installed that validated archive into the two project-local R libraries.
+  A fresh native-only installed-package smoke check verified the December 2026
+  default, all 10,319 rows/32 columns, the preserved 2020 checksum/path, current
+  example metadata, help availability and the existing 48 public exports.
+- The archive contains both dated filtered tables and excludes the raw download
+  and archived .orig vignette. Installed size is 41.9 MB, including 41.0 MB of
+  extdata. The active workspace HTML/R walkthrough was regenerated successfully.
+- The independent CPPM comparison records four observation-window warnings per
+  group (two each for historical/current mapping). Their messages agree between
+  sources; all three maps have exactly equal densities, CSR and hotspot/coldspot
+  masks. The zero-warning source-test result refers to the test suite itself.
+- Existing scientific input files and frozen fixtures remain unchanged. The
+  user's already-staged DESCRIPTION edit is preserved outside this change.
+  Cross-platform checks and the remaining Phase 7 scale work stay deferred.

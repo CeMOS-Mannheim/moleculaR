@@ -320,7 +320,8 @@ test_that("Shiny session actions invalidate correctly and close only owned files
         expect_true(state$ready)
         expect_equal(getFwhm(state$fwhmObj, 100), 0.05)
         session$setInputs(loadLipids = 1)
-        expect_equal(nrow(state$lipids), 10319)
+        expectedDatabase <- loadSwissDB()[, .shinyLipidColumns(), drop = FALSE]
+        expect_equal(state$lipids, expectedDatabase)
         database <- state$lipids[1:2, setdiff(names(state$lipids), c("numDoubleBond", "lipidGroup", "chainLength")), drop = FALSE]
         database$Level <- "Species"
         lipidPath <- tempfile(fileext = ".tsv")

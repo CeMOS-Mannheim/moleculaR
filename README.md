@@ -38,6 +38,7 @@ library(moleculaR)
 example <- readExampleData()
 msData <- example$msData  # native, file-backed MSImagingArrays
 model <- example$fwhmObj
+sldb <- loadSwissDB()    # current bundled, filtered SwissLipids snapshot
 mass <- 788.5447
 analyte <- searchAnalyte(mass, getFwhm(model, mass), msData)
 map <- probMap(analyte, bw = 2, seed = 1)
@@ -50,6 +51,17 @@ collective <- batchAnalyteSearch(msData, model,
     m = c(760.5851, 788.5447), verbose = FALSE)
 collectiveMap <- probMap(collective, bw = 2, seed = 1)
 ```
+
+`sldb <- loadSwissDB()` explicitly creates the lipid table in your workspace.
+It loads the filtered December 2026 download by default; pass a raw or filtered
+TSV path to use another source. The September 2020 snapshot remains bundled for
+reference. `?loadSwissDB` explains the Species/abbreviation filters, structural
+resolution, aliases and source provenance.
+
+Collective projection probability maps (CPPMs) use `probMap()` on multiple
+analytes. The evaluated walkthrough demonstrates explicit SwissLipids searches,
+class-specific CPPMs, ion-adduct milieus and saturation groups, including
+per-analyte scaling and the policy for repeated theoretical masses.
 
 Arrays retain individual mass axes; shared-axis MSImagingExperiment objects are
 also supported. No global sparse matrix or automatic alignment is required.

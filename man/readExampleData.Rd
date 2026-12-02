@@ -11,8 +11,9 @@ readExampleData(memory = FALSE)
 }
 \value{
 A list with msData (native Cardinal), fwhmObj (default FTICR), mtspc
-  (annotations), sldb (lipid metadata), and provenance. Packaged input files
-  remain the source of file-backed spectra; no working-directory files are made.
+(annotations), sldb (the current bundled \code{\link[=loadSwissDB]{loadSwissDB()}} table), historical
+crop provenance and current databaseInfo. Packaged input files
+remain the source of file-backed spectra; no working-directory files are made.
 }
 \description{
 A reduced centroided 32-by-32 glioblastoma crop for import, extraction,

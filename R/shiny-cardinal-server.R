@@ -164,14 +164,7 @@
                 task("Loading lipid database", function(progress) {
                     path <- .shinyAuxiliary(state, input$lipidFile, "lipids", "tsv")
                     state$lipids <- if (is.null(path)) {
-                        readRDS(file.path(
-                            examplePath,
-                            if (source == "example") {
-                                "lipids.rds"
-                            } else {
-                                "swisslipids-species.rds"
-                            }
-                        ))
+                        loadSwissDB()[, .shinyLipidColumns(), drop = FALSE]
                     } else {
                         loadSwissDB(path)[, .shinyLipidColumns(), drop = FALSE]
                     }

@@ -165,7 +165,7 @@
         state$sourcePath <- file.path(examplePath, "example.imzML")
         state$sourceName <- "Reduced glioblastoma example (32 x 32 coordinate crop)"
         if (is.null(input$lipidFile)) {
-            state$lipids <- readRDS(file.path(examplePath, "lipids.rds"))
+            state$lipids <- loadSwissDB()[, .shinyLipidColumns(), drop = FALSE]
         }
     }
     settings <- .shinyDataSettings(input)

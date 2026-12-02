@@ -6,6 +6,5 @@
 * checking for LF line-endings in source and make files and shell scripts
 * checking for empty or unneeded directories
 Removed empty directory 'moleculaR/data'
-Removed empty directory 'moleculaR/tests/testthat/_snaps'
 Removed empty directory 'moleculaR/vignettes/.quarto'
 * building 'moleculaR_0.9.7.tar.gz'

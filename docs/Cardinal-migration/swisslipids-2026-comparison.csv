@@ -1,0 +1,32 @@
+"column","changedRows","maxAbsoluteDifference"
+"Lipid ID",0,NA
+"Level",0,NA
+"Name",0,NA
+"Abbreviation*",0,NA
+"Synonyms*",0,NA
+"Lipid class*",0,NA
+"Parent",0,NA
+"Components*",0,NA
+"SMILES (pH7.3)",0,NA
+"InChI (pH7.3)",0,NA
+"InChI key (pH7.3)",0,NA
+"Formula (pH7.3)",0,NA
+"Charge (pH7.3)",0,0
+"Mass (pH7.3)",0,0
+"Exact Mass (neutral form)",0,0
+"Exact m/z of [M.]+",0,0
+"Exact m/z of [M+H]+",0,0
+"Exact m/z of [M+K]+",0,0
+"Exact m/z of [M+Na]+",0,0
+"Exact m/z of [M+Li]+",0,0
+"Exact m/z of [M+NH4]+",0,0
+"Exact m/z of [M-H]-",0,0
+"Exact m/z of [M+Cl]-",0,0
+"Exact m/z of [M+OAc]-",0,0
+"CHEBI",0,0
+"LIPID MAPS",0,NA
+"HMDB",0,NA
+"PMID",99,NA
+"numDoubleBond",0,0
+"lipidGroup",380,NA
+"chainLength",0,0

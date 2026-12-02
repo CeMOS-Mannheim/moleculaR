@@ -12,6 +12,10 @@ test_that("public functions remain exported with their Phase 6 signatures", {
     # argument/default and the original positional calling convention.
     expect_identical(as.pairlist(signatures$focusPlot[names(contract$focusPlot)]), contract$focusPlot)
     expect_identical(names(signatures$focusPlot)[seq_along(contract$focusPlot)], names(contract$focusPlot))
-    expect_identical(signatures[names(signatures) != "focusPlot"], contract[names(contract) != "focusPlot"])
+    # The SwissLipids loader now defaults to the dated bundled snapshot, while
+    # retaining the original path argument for explicit raw/historical input.
+    expect_identical(signatures$loadSwissDB, pairlist(path = NULL))
+    unchanged <- setdiff(names(signatures), c("focusPlot", "loadSwissDB"))
+    expect_identical(signatures[unchanged], contract[unchanged])
     expect_true(is.function(getExportedValue("moleculaR", "aggregateSpectrum")))
 })

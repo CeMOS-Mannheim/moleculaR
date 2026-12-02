@@ -1,0 +1,4 @@
+"group","points","analytes","maxDensityDifference","maxCsrDifference","identicalHotspot","identicalColdspot","warningCount","warningMessages"
+"class",49598,59,0,0,TRUE,TRUE,4,"21417 points were rejected as lying outside the specified window | 36543 points were rejected as lying outside the specified window"
+"ion",12100,19,0,0,TRUE,TRUE,4,"6329 points were rejected as lying outside the specified window | 9333 points were rejected as lying outside the specified window"
+"saturation",66168,94,0,0,TRUE,TRUE,4,"27262 points were rejected as lying outside the specified window | 50740 points were rejected as lying outside the specified window"

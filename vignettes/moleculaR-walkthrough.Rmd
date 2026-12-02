@@ -23,12 +23,41 @@ image and spatial utilities also work independently of probability mapping.
 example <- readExampleData()
 msData <- example$msData
 model <- example$fwhmObj
+sldb <- loadSwissDB()
 msData
+nrow(sldb)
 ```
 
 This example is a reduced centroided 32-by-32 glioblastoma crop. It is suitable
 for extraction and maps, but cannot supply measured widths. Keep paired files
 accessible for the lifetime of a file-backed Cardinal object.
+
+`sldb` is created explicitly by `sldb <- loadSwissDB()`. It contains the bundled
+December 2026 download filtered to Species with an abbreviation, plus the
+grouping fields used below. `library(moleculaR)` does not create an `sldb` object
+in the workspace. `example$sldb` supplies the same current database; the example
+spectra, annotations and historical crop provenance remain preserved references.
+
+```{r swisslipids}
+head(sldb[, c("Lipid ID", "Abbreviation*", "lipidGroup",
+              "numDoubleBond", "chainLength")])
+attr(sldb, "swisslipids")
+```
+
+For a different download, use `sldb <- loadSwissDB("path/to/lipids.tsv")`.
+The September 2020 snapshot is retained for comparison:
+
+```{r swisslipids-reference, eval=FALSE}
+oldPath <- system.file("extdata", "swisslipids-speciesOnly-sep2020.tsv",
+    package = "moleculaR", mustWork = TRUE)
+oldSldb <- loadSwissDB(oldPath)
+```
+
+Species describes summed lipid-chain composition, such as `PC(34:1)`. Searching
+precursor masses cannot establish detailed chain positions or stereochemistry.
+The loader removes empty abbreviations because it parses them into grouping
+fields; this does not establish chemical validity. See `?loadSwissDB` for the
+hierarchy, alias handling, filter counts and snapshot provenance.
 
 ```{r own-data, eval=FALSE}
 msData <- readMsi("dataset.imzML", memory = FALSE)
@@ -64,7 +93,7 @@ Automatic Cardinal picking can produce different fitted curves from historical
 pickers. The half-height calculation and instrument defaults are preserved.
 Reduced centroided MSI must never be treated as a measured profile.
 
-## Single-analyte and collective maps
+## Single-analyte molecular probability maps (MPMs)
 
 ```{r single}
 mass <- 788.5447
@@ -79,25 +108,102 @@ average measured interval observations; shared-axis means include selected
 zero-filled features. All acquired pixels define the tissue domain, including
 zero analyte signal; only positive detections become analyte points.
 
+## Collective projection probability maps (CPPMs)
+
+A CPPM asks about the collective spatial distribution of a chosen set of
+analytes, such as a lipid class, ion milieu or saturation group. Extraction
+produces a combined marked point pattern; `probMap()` then applies the same
+spatial probability-mapping method used for a single analyte. This combines
+analyte points before mapping rather than adding separately calculated MPMs.
+
+### A user-defined mass list
+
 ```{r collective}
 combined <- batchAnalyteSearch(msData, model, m = c(760.5851, mass),
                                verbose = FALSE)
+combined <- filterDuplicates(combined)
+combined <- transformIntensity(combined, method = "z-score")
 collective <- probMap(combined, bw = 2, seed = 1, verbose = FALSE)
-plot(collective, what = "MPM")
+plot(collective, what = "MPM", imageArgs = list(main = "Two-analyte CPPM"))
 ```
 
 Batch queries share spectral reads and can reuse a caller-owned last-request
 cache. Sparse extracted query values remain separate from the MSI backend.
 Use verifiedMasses and confirmedOnly for externally filtered annotations.
 
-```{r lipids, eval=FALSE}
-lipids <- batchLipidSearch(msData, model, sldb = example$sldb,
-    adduct = c("M+H", "M+Na"), verifiedMasses = example$mtspc$mz,
-    confirmedOnly = TRUE)
+`transformIntensity(..., method = "z-score")` standardizes each analyte and,
+with its default `forceRange = TRUE`, maps the result to a positive interval
+before pooling. This limits domination by differences in signal scale and
+ionization efficiency. Omit it when absolute intensity weighting is intended.
+Empty, singleton or constant-intensity analytes need attention before this
+transformation; the bundled examples below have nonconstant detected signals.
+
+`filterDuplicates()` keeps the first annotation for each exact theoretical m/z.
+Here it avoids counting the same mass feature repeatedly within each chosen
+group. It does not resolve isobaric chemistry. Group selection is performed
+before deduplication so a label from another group cannot suppress a candidate.
+
+Both MPMs and CPPMs are `molProbMap` objects. `what = "MPM"` selects the
+probability-map display for either; it does not change a collective input into
+a single-analyte analysis.
+
+### Search the SwissLipids table
+
+The full current database is already in `sldb`. For this tutorial, screen the
+glycerophospholipid classes below against positive adducts. The example's
+externally filtered METASPACE masses restrict the candidates through
+`confirmedOnly = TRUE`; that confirms a mass match, not a detailed structure.
+
+```{r lipids}
+gplClasses <- c("LPA(x:x)", "LPC(x:x)", "LPE(x:x)", "LPG(x:x)",
+    "LPI(x:x)", "LPS(x:x)", "PA(x:x)", "PC(x:x)", "PE(x:x)",
+    "PG(x:x)", "PI(x:x)", "PS(x:x)")
+gplDatabase <- sldb[sldb$lipidGroup %in% gplClasses, , drop = FALSE]
+lipidHits <- batchLipidSearch(msData, model, sldb = gplDatabase,
+    adduct = c("M+H", "M+Na", "M+K"), verifiedMasses = example$mtspc$mz,
+    confirmedOnly = TRUE, verbose = FALSE)
+head(lipidHits$metaData)
+table(lipidHits$metaData$lipidClass)
 ```
 
-Lipid identifiers, adducts and separate annotations at repeated masses are
-retained. The packaged species/annotation tables are preserved reference data.
+The result is an `analytePointPattern`. Its `metaData` rows describe detected
+mass/adduct candidates, including `lipidClass`, `adduct` and `numDoubleBonds`.
+The database column is named `numDoubleBond`; the search-result field used for
+subsetting is named `numDoubleBonds`.
+
+### Lipid-class CPPM
+
+```{r cppm-class}
+pcHits <- subsetAnalytes(lipidHits, lipidClass == "PC(x:x)")
+pcHits <- transformIntensity(filterDuplicates(pcHits), method = "z-score")
+pcCppm <- probMap(pcHits, bw = 2, seed = 1, verbose = FALSE)
+plot(pcCppm, what = "MPM", imageArgs = list(main = "Phosphatidylcholine CPPM"))
+```
+
+### Ion-milieu CPPM
+
+An ion milieu can group candidates by adduct across the selected lipid classes.
+For example, collect potassium adducts; use `"M+Na"` or `"M+H"` for other ions.
+
+```{r cppm-ion}
+potassiumHits <- subsetAnalytes(lipidHits, adduct == "M+K")
+potassiumHits <- transformIntensity(filterDuplicates(potassiumHits), method = "z-score")
+potassiumCppm <- probMap(potassiumHits, bw = 2, seed = 1, verbose = FALSE)
+plot(potassiumCppm, what = "MPM", imageArgs = list(main = "Potassium-adduct CPPM"))
+```
+
+### Saturation-group CPPM
+
+The following group includes candidates with at least two chain double bonds.
+Use `numDoubleBonds == 0` for saturated or `numDoubleBonds == 1` for
+monounsaturated candidates.
+
+```{r cppm-saturation}
+unsaturatedHits <- subsetAnalytes(lipidHits, numDoubleBonds >= 2)
+unsaturatedHits <- transformIntensity(filterDuplicates(unsaturatedHits), method = "z-score")
+unsaturatedCppm <- probMap(unsaturatedHits, bw = 2, seed = 1, verbose = FALSE)
+plot(unsaturatedCppm, what = "MPM", imageArgs = list(main = "Polyunsaturated-lipid CPPM"))
+```
 
 ## Spectral utilities outside mapping
 

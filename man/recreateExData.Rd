@@ -20,11 +20,12 @@ recreateExData(
 \item{pathToSingleSpctr}{Optional separate profile TSV for measured FWHM.
 NULL uses the preserved default FTICR model.}
 
-\item{pathToSldb}{Optional species TSV; NULL uses packaged lipid metadata.}
+\item{pathToSldb}{Optional raw/filtered SwissLipids TSV; NULL uses the newest
+bundled \code{\link[=loadSwissDB]{loadSwissDB()}} table.}
 
 \item{pathToMtspc}{Optional annotation CSV with mz (METASPACE exports accepted).}
 
-\item{shrink}{Logical; retain annotation mass windows using [shrinkData()].}
+\item{shrink}{Logical; retain annotation mass windows using \code{\link[=shrinkData]{shrinkData()}}.}
 
 \item{saveTo}{Existing output directory. Existing example files are refused.}
 
@@ -32,14 +33,14 @@ NULL uses the preserved default FTICR model.}
 }
 \value{
 Invisibly, a list with imzML and metadata paths. The imzML/ibd pair
-  and example-metadata.rds together form a portable dataset. The metadata file
-  contains the FWHM model, annotation masses, species table and provenance;
-  it contains no live Cardinal object or temporary input path.
+and example-metadata.rds together form a portable dataset. The metadata file
+contains the FWHM model, annotation masses, species table and provenance;
+it contains no live Cardinal object or temporary input path.
 }
 \description{
 Prepare a dataset for examples or other MSI workflows. No global alignment,
 frequency filter or normalization is performed implicitly.
 }
 \seealso{
-[readExampleData()], [readMsi()]
+\code{\link[=readExampleData]{readExampleData()}}, \code{\link[=readMsi]{readMsi()}}
 }

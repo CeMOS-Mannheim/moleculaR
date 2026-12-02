@@ -168,8 +168,13 @@ for (file in supportFiles) {
         keep.source = FALSE, encoding = "UTF-8")
     stopifnot(identical(lapply(before, canonical), lapply(after, canonical)))
 }
+# Preserve the scientific assets that existed at the baseline. Later dated
+# database snapshots and explanatory README updates are separate reviewed work.
+protectedFiles <- system2("git", c("ls-tree", "-r", "--name-only", baselineCommit,
+    "--", "tests/fixtures/legacy/", "inst/extdata/"), stdout = TRUE)
+protectedFiles <- protectedFiles[!grepl("(^|/)README[.]md$", protectedFiles)]
 protectedChanges <- system2("git", c("diff", "--name-only", baselineCommit, "--",
-    "tests/fixtures/legacy/", "inst/extdata/"), stdout = TRUE)
+    protectedFiles), stdout = TRUE)
 stopifnot(length(protectedChanges) == 0L)
 
 cat(

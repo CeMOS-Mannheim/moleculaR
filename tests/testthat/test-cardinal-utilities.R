@@ -15,6 +15,8 @@ test_that("public utilities remain discoverable without legacy spectral dependen
     expect_equal(.msiNumberOfPixels(example$msData), 1024)
     expect_s3_class(example$fwhmObj, "fwhm")
     expect_true(example$provenance$reduced)
+    expect_equal(example$sldb, loadSwissDB())
+    expect_identical(example$databaseInfo, attr(example$sldb, "swisslipids"))
     expect_equal(.msiExtractIon(
         readExampleData(TRUE)$msData, 788.5447,
         getFwhm(example$fwhmObj, 788.5447)
@@ -185,6 +187,7 @@ test_that("example regeneration exports a portable native pair and refuses exist
     expect_equal(.msiExtractIon(exported, 100, width), .msiExtractIon(x, 100, width))
     expect_s3_class(meta$fwhmObj, "fwhm")
     expect_true(meta$provenance$shrunk)
+    expect_equal(meta$sldb, loadSwissDB())
     expect_false(any(grepl(tempdir(), capture.output(str(meta)), fixed = TRUE)))
     expect_error(recreateExData(path, saveTo = directory), "already exists")
     expect_equal(.msiExtractIon(readCentrData(path), 100, .1), .msiExtractIon(x, 100, .1))

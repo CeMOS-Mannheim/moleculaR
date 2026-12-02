@@ -51,7 +51,7 @@
 "test-cardinal-shiny.R","Shiny lipid groups preserve annotations and explicit standardization errors",15,0,FALSE,FALSE,0,15
 "test-cardinal-shiny.R","Shiny session actions invalidate correctly and close only owned files",31,0,FALSE,FALSE,0,31
 "test-cardinal-shiny.R","both Shiny interfaces use namespaced native workflows and validate launch choices",17,0,FALSE,FALSE,0,17
-"test-cardinal-utilities.R","public utilities remain discoverable without legacy spectral dependencies",11,0,FALSE,FALSE,0,11
+"test-cardinal-utilities.R","public utilities remain discoverable without legacy spectral dependencies",13,0,FALSE,FALSE,0,13
 "test-cardinal-utilities.R","focused plots read one spectrum and preserve target-width-color pairing",20,0,FALSE,FALSE,0,20
 "test-cardinal-utilities.R","Gaussian SVG export uses a public standard device and restores the caller device",3,0,FALSE,FALSE,0,3
 "test-cardinal-utilities.R","sparse export retains feature orientation, duplicates, zeros and metadata",7,0,FALSE,FALSE,0,7
@@ -59,8 +59,15 @@
 "test-cardinal-utilities.R","all noise methods reproduce saved aligned legacy references and retain native metadata",86,0,FALSE,FALSE,0,86
 "test-cardinal-utilities.R","unaligned noise inserts theoretical peaks and derived files never overwrite inputs",7,0,FALSE,FALSE,0,7
 "test-cardinal-utilities.R","an interrupted derived writer removes only its newly owned files",3,0,FALSE,FALSE,0,3
-"test-cardinal-utilities.R","example regeneration exports a portable native pair and refuses existing files",8,0,FALSE,FALSE,0,8
-"test-public-api.R","public functions remain exported with their Phase 6 signatures",6,0,FALSE,FALSE,0,6
+"test-cardinal-utilities.R","example regeneration exports a portable native pair and refuses existing files",9,0,FALSE,FALSE,0,9
+"test-loadSwissDB.R","the bundled December snapshot is the explicit-path-compatible default",13,0,FALSE,FALSE,0,13
+"test-loadSwissDB.R","Species filtering, aliases, prefixes and adduct headers produce usable metadata",15,0,FALSE,FALSE,0,15
+"test-loadSwissDB.R","prepared and compressed tables reload without duplicating derived fields",5,0,FALSE,FALSE,0,5
+"test-loadSwissDB.R","discarded invalid text cannot truncate later Species records",4,0,FALSE,FALSE,0,4
+"test-loadSwissDB.R","malformed headers, unsupported shorthand and conflicting aliases fail explicitly",11,0,FALSE,FALSE,0,11
+"test-loadSwissDB.R","the old source and cached reference remain readable with quantified grouping differences",23,0,FALSE,FALSE,0,23
+"test-loadSwissDB.R","lipid organization and live example defaults use the current canonical table",6,0,FALSE,FALSE,0,6
+"test-public-api.R","public functions remain exported with their Phase 6 signatures",7,0,FALSE,FALSE,0,7
 "test-spatstat-namespaces.R","the package namespace contains no dynamic spatstat copies",9,0,FALSE,FALSE,0,9
 "test-spatstat-namespaces.R","spatial combination, image conversion, and expression evaluation work",11,0,FALSE,FALSE,0,11
 "test-spatstat-namespaces.R","all simulation shapes resolve their geometry explicitly",7,0,FALSE,FALSE,0,7

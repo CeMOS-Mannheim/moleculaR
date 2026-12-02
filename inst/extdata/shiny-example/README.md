@@ -8,9 +8,12 @@ float64 intensities. Keep the pair together. `annotations.csv` contains the
 original verified masses/FDR metadata. `lipids.rds` contains 546 species with
 positive-adduct theoretical masses matching those annotations within three
 default-FTICR sigmas. `swisslipids-species.rds` contains all 10,319 species from
-the original bundled database for Main's default database. Both are ordinary
-data frames with the same ten mass/identifier columns. These metadata are a
-preserved reference, not a newly downloaded database release.
+the original bundled database. Both are ordinary data frames with the same ten
+mass/identifier columns and remain unchanged as historical references. Current
+example helpers, regeneration and both Shiny sources obtain their default lipid
+table through `loadSwissDB()`, using the separate December 2026 download snapshot.
+The saved crop provenance describes the historical example; current database
+information is returned separately by `readExampleData()` as `databaseInfo`.
 
 `provenance.rds` records the original data checksum, crop bounds, source commit
 and processing assumptions. No normalization, picking or width estimation was

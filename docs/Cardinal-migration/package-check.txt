@@ -6,7 +6,7 @@
     GNU Fortran (GCC) 14.3.0
 * running under: Windows 11 x64 (build 26200)
 * using session charset: ASCII
-* current time: 2026-12-02 14:45:47 UTC
+* current time: 2026-12-02 18:37:24 UTC
 * using option '--no-manual'
 * checking for file 'moleculaR/DESCRIPTION' ... OK
 * checking extension type ... Package
@@ -21,9 +21,9 @@
 * checking for portable file names ... OK
 * checking whether package 'moleculaR' can be installed ... OK
 * checking installed package size ... INFO
-  installed size is 38.7Mb
+  installed size is 41.9Mb
   sub-directories of 1Mb or more:
-    extdata  37.9Mb
+    extdata  41.0Mb
 * checking package directory ... OK
 * checking 'build' directory ... OK
 * checking DESCRIPTION meta-information ... OK

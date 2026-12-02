@@ -518,3 +518,59 @@ plotting, carry summary metadata in the plotted result, and preserve explicit
 type overrides. A standalone aggregate remains usable outside probability maps.
 Existing public formal arguments/defaults and frozen references are preserved;
 record the intentional new export/formals separately from the Phase 6 contract.
+
+## 2026-12-02 -- D032: December 2026 SwissLipids snapshot and explicit CPPMs
+
+The user requests a new bundled default from data-external/lipids.tsv, retaining
+the September 2020 snapshot, explaining the filters in loadSwissDB and restoring
+explicit sldb/CPPM examples. Treat December 2026 as the user-provided download
+snapshot date; identify the source with its checksum rather than asserting an
+unverified provider release date. Keep the 2020 TSV, frozen example lipid RDSs,
+calibration, annotations, native spectra and scientific fixtures unchanged.
+
+Preserve the Species/nonempty-abbreviation policy. Species is the lipid sum-
+composition level appropriate for precursor-mass candidates; it does not prove
+class or detailed structural identity. The abbreviation filter supports metadata
+parsing and is not chemical validation. Retain all original columns and aliases.
+
+The raw download is 687,497,215 bytes, with trailing whitespace in two adduct
+headers, 779,257 nonempty records (including 1,292 with unspecified Level) and
+one invalid UTF-8 isomeric record. A text
+connection that decodes the complete file can truncate at that discarded record.
+Read bounded raw-line chunks, select by Level/Abbreviation before decoding or
+parsing retained records, trim header names, reject duplicate canonical headers
+and invalid retained UTF-8, and report filter counts. No guessed re-encoding or
+silent truncation. No complete 600+ MB table needs to be resident in R.
+
+The selection contains 10,347 Species records, with 28 empty abbreviations,
+retaining 10,319. Multiple abbreviation aliases occur; parse the first alias
+for grouping/carbon/double-bond fields, retaining the complete original value.
+Require a valid shared composition across aliases rather than silently dropping
+or mislabelling rows. Inspection shows the same 10,319 IDs, abbreviations and
+four search-adduct masses as the 2020 TSV. Its existing class parser produces
+`BMP(x:x) | LBPA` for 380 BMP/LBPA alias rows. Correct the canonical group to
+`BMP(x:x)` while retaining the complete abbreviation; explicitly report this
+derived-metadata correction. Preserve every other 2020 derived value and retain
+the old TSV/cached metadata unchanged for historical reproduction.
+
+Make path = NULL load the dated bundled filtered TSV. Explicit paths continue
+to accept raw or filtered TSVs. Recompute the three derived columns idempotently
+so saved prepared tables can be reloaded without duplicate columns. Record
+import counts/source basename as a documented data-frame attribute and save
+source/output checksums, level counts and old/new differences beside the new
+snapshot. The prepared result is the only new database table shipped.
+
+Use the loader for current defaults in readExampleData, recreateExData and both
+Shiny sources; preserve historical cached tables solely as reference artifacts.
+Keep initLipidSearch consistent with the loader's canonical lipidGroup values.
+Record the database metadata alongside example provenance. Database changes may
+change lipid candidates/CPPM membership; quantify these differences explicitly.
+Do not alter extraction rules, mapping statistics, normalization or tolerances.
+
+Restore runnable class/adduct/saturation CPPM examples, explicit sldb loading,
+optional per-analyte standardization and duplicate-mass policy in current docs.
+Keep archived .orig/old versions as historical references and regenerate active
+walkthrough outputs. Validate the new table, 2020 compatibility, raw import,
+default/custom loaders, Shiny/example defaults, native extraction/mapping,
+installed examples and the built walkthrough on Windows. Cross-platform and
+Phase 7 scale work remain deferred.

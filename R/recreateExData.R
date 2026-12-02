@@ -5,7 +5,8 @@
 #' @param pathToImzml Path to a known-centroided imzML/ibd pair.
 #' @param pathToSingleSpctr Optional separate profile TSV for measured FWHM.
 #'   NULL uses the preserved default FTICR model.
-#' @param pathToSldb Optional species TSV; NULL uses packaged lipid metadata.
+#' @param pathToSldb Optional raw/filtered SwissLipids TSV; NULL uses the newest
+#'   bundled [loadSwissDB()] table.
 #' @param pathToMtspc Optional annotation CSV with mz (METASPACE exports accepted).
 #' @param shrink Logical; retain annotation mass windows using [shrinkData()].
 #' @param saveTo Existing output directory. Existing example files are refused.
@@ -15,6 +16,7 @@
 #'   contains the FWHM model, annotation masses, species table and provenance;
 #'   it contains no live Cardinal object or temporary input path.
 #' @seealso [readExampleData()], [readMsi()]
+#' @md
 #' @export
 recreateExData <- function(pathToImzml, pathToSingleSpctr = NULL,
                            pathToSldb = NULL, pathToMtspc = NULL,
@@ -38,9 +40,8 @@ recreateExData <- function(pathToImzml, pathToSingleSpctr = NULL,
     } else {
         suppressMessages(estimateFwhm(readSingleSpect(pathToSingleSpctr, header = header), peakSampling = .Machine$integer.max))
     }
-    lipidPath <- system.file("extdata", "shiny-example", "swisslipids-species.rds", package = "moleculaR", mustWork = TRUE)
     lipids <- if (is.null(pathToSldb)) {
-        readRDS(lipidPath)
+        loadSwissDB()
     } else {
         loadSwissDB(pathToSldb)
     }
