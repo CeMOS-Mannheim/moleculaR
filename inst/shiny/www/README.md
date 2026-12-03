@@ -27,6 +27,13 @@ Normalization defaults to **None**. Optional Cardinal TIC, RMS, median or intern
 
 Enter an exact theoretical m/z for an MPM, or a comma/space-separated mass list for a CPPM. Masses are never snapped to an acquired feature. Choose Gaussian, sum, max or mean aggregation; optional annotation confirmation; bandwidth; and a random seed (default 1). Collective maps can standardize each analyte using the existing z-score/range transform. Constant or insufficient signals require disabling standardization or revising the query. Query changes clear results; changing the display only redraws the map.
 
+KDE bandwidth defaults to **Fixed**, with a value of **2.25** in coordinate units
+(pixels on a unit grid). This skips the bandwidth search. Select **Automatic**
+to estimate bandwidth from the current signal; this takes longer. Different
+bandwidths may change hotspot/coldspot classifications. The fixed value is an
+empirical starting point and corresponds to different physical smoothing scales
+at different acquisition pixel sizes.
+
 The Lipids tab supports class, (lyso)GPL ion and saturation groups. Load the bundled SwissLipids species metadata or an uploaded SwissLipids TSV; the example uses a smaller annotation-matched subset. Lipid identifiers/adducts remain separate at repeated masses. Annotation CSVs need an `mz` column and must already be filtered to your intended FDR; METASPACE exports with two metadata rows are supported.
 
 Download current results as a portable analysis RDS, an intensity/metadata CSV or a probability-map PNG. The RDS contains numeric spatial results, FWHM and provenance, without the live MSI object. Each tab owns its copied uploads, cache and derived files; session closure removes those private files. Computation is synchronous within each R worker, with staged progress. Configure `options(shiny.maxRequestSize = ...)` before launch to choose an upload limit; the app supplies a 48 GiB default only when that option is unset.

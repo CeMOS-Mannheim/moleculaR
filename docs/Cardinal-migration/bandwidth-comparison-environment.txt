@@ -1,0 +1,66 @@
+$R
+[1] "R version 4.6.1 (2026-06-24 ucrt)"
+
+$spatstat.explore
+[1] "3.8.3"
+
+$seed
+[1] 1
+
+$repeats
+[1] 3
+
+$automaticCandidates
+ [1] 0.5 1.5 2.5 3.5 4.5 5.5 6.5 7.5 8.5 9.5
+
+$phase7
+[1] TRUE
+
+$warnings
+ [1] "931 points were rejected as lying outside the specified window"  
+ [2] "816 points were rejected as lying outside the specified window"  
+ [3] "850 points were rejected as lying outside the specified window"  
+ [4] "798 points were rejected as lying outside the specified window"  
+ [5] "782 points were rejected as lying outside the specified window"  
+ [6] "790 points were rejected as lying outside the specified window"  
+ [7] "838 points were rejected as lying outside the specified window"  
+ [8] "797 points were rejected as lying outside the specified window"  
+ [9] "669 points were rejected as lying outside the specified window"  
+[10] "820 points were rejected as lying outside the specified window"  
+[11] "655 points were rejected as lying outside the specified window"  
+[12] "793 points were rejected as lying outside the specified window"  
+[13] "646 points were rejected as lying outside the specified window"  
+[14] "758 points were rejected as lying outside the specified window"  
+[15] "657 points were rejected as lying outside the specified window"  
+[16] "794 points were rejected as lying outside the specified window"  
+[17] "871 points were rejected as lying outside the specified window"  
+[18] "852 points were rejected as lying outside the specified window"  
+[19] "785 points were rejected as lying outside the specified window"  
+[20] "845 points were rejected as lying outside the specified window"  
+[21] "776 points were rejected as lying outside the specified window"  
+[22] "848 points were rejected as lying outside the specified window"  
+[23] "777 points were rejected as lying outside the specified window"  
+[24] "3870 points were rejected as lying outside the specified window" 
+[25] "4096 points were rejected as lying outside the specified window" 
+[26] "3850 points were rejected as lying outside the specified window" 
+[27] "3818 points were rejected as lying outside the specified window" 
+[28] "3762 points were rejected as lying outside the specified window" 
+[29] "225 points were rejected as lying outside the specified window"  
+[30] "313 points were rejected as lying outside the specified window"  
+[31] "6166 points were rejected as lying outside the specified window" 
+[32] "4470 points were rejected as lying outside the specified window" 
+[33] "6061 points were rejected as lying outside the specified window" 
+[34] "4321 points were rejected as lying outside the specified window" 
+[35] "5970 points were rejected as lying outside the specified window" 
+[36] "4179 points were rejected as lying outside the specified window" 
+[37] "6011 points were rejected as lying outside the specified window" 
+[38] "4227 points were rejected as lying outside the specified window" 
+[39] "14308 points were rejected as lying outside the specified window"
+[40] "13487 points were rejected as lying outside the specified window"
+[41] "14094 points were rejected as lying outside the specified window"
+[42] "13249 points were rejected as lying outside the specified window"
+[43] "13838 points were rejected as lying outside the specified window"
+[44] "13042 points were rejected as lying outside the specified window"
+[45] "14136 points were rejected as lying outside the specified window"
+[46] "13293 points were rejected as lying outside the specified window"
+

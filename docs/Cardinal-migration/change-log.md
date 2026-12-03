@@ -912,3 +912,42 @@ Confirmed and suspected legacy defects are tracked separately in
   unchanged. The user's previously staged DESCRIPTION edit remains excluded
   from this stage. Windows validation is complete in the documented scope;
   cross-platform work remains explicitly deferred.
+
+## 2026-12-03 -- Step 37: fixed default probability-map bandwidth
+
+- The user authorizes evaluating and adopting a fixed 2.25 default, with
+  automatic bandwidth selection available on request. Recorded D035 and the
+  bounded scientific comparison in bandwidth-default.md.
+- Compared fixed 2/2.25/2.5 and historical automatic selection across three
+  bundled analytes, two bounded Phase 7 timsTOF crops, and two small/sparse
+  simulations, with three repeats/seed 1 (84 map evaluations). Five real-data
+  patterns select 2.2 to 2.4; hotspot Dice against 2.25 is 0.957 to 0.996 and
+  coldspot Dice 0.977 to 0.998. Synthetic selections are 3.0 with hotspot Dice
+  near 0.84 to 0.85. Nearby fixed choices can also materially change masks.
+- The fixed/automatic real-data timing ratios are approximately 5 to 17 on
+  these small domains; do not extrapolate to full acquisitions or full workflows.
+  Preserve the 28-configuration CSV and environment/warning record. The optional
+  benchmark flag reads the existing portable Phase 7 export, not raw spectra.
+- Set probMap's bw default to 2.25, add explicit bw = "auto", preserve numeric
+  candidates and bwMethod-only automatic calls, and retain explicit scalar
+  precedence. Validate invalid bandwidths before CSR generation. Shiny starts
+  in Fixed/2.25 and continues exporting the bandwidth actually used.
+- Updated roxygen/generated probMap help, README, active walkthrough and app
+  guide with coordinate units, pixel-size implications, scientific behavior
+  changes and the former-default call. Corrected the help's description of
+  spAutoCor from cross-validation to Moran's I elbow selection.
+- Added default/automatic/Scott equivalence, custom-candidate forwarding,
+  invalid-input and Shiny provenance regressions. Retained the frozen API
+  fixture, with the intentional bw default exception tested separately.
+  Scientific comparisons exclude only constructor-assigned time-based IDs.
+- Full source suite: 1,269 assertions across 78 tests, zero failures, errors,
+  test warnings or skips; bandwidth-test-results.csv retains per-test counts.
+  Original spectra, scientific fixtures, historical Phase 7 results and the
+  user's independent README installation edit remain preserved.
+- The source archive builds with the updated walkthrough and passes R CMD check
+  --no-manual with Status OK, including all 1,269 installed assertions, manual
+  FWHM/image/Shiny checks, examples and vignette rebuilding. New bandwidth-
+  package-build/check reports retain the output separately from Phase 7. The
+  testthat newer-build startup notice is separate from test warnings. Whitespace
+  checks pass; cross-platform and full-acquisition bandwidth validation remain
+  outside this bounded comparison.

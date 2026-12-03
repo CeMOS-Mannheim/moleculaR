@@ -114,10 +114,10 @@
     if (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed) || seed < 0 || seed != floor(seed) || seed > .Machine$integer.max) {
         stop("Seed must be a non-negative integer.")
     }
-    bandwidth <- if (identical(input$bandwidthMode, "fixed")) {
-        input$bandwidth
-    } else {
+    bandwidth <- if (identical(input$bandwidthMode, "auto")) {
         seq(0.5, 10)
+    } else {
+        .shinyValue(input$bandwidth, 2.25)
     }
     if (!is.numeric(bandwidth) || !length(bandwidth) || any(!is.finite(bandwidth)) || any(bandwidth <= 0)) {
         stop("Supply a positive bandwidth.")

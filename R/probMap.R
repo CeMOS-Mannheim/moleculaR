@@ -4,14 +4,20 @@
 #'
 #' @param sppMoi The analyte spatial point pattern. For an existing ion image
 #' matrix or array, first convert it with \code{\link{ionImage2spp}}.
-#' @param bw        The Gaussian bandwidth used for Kernel density estimation. If a single numeric value is supplied
-#' then it will be used for the computation of KDE. If a vector is supplied (in increasing order), then these values
-#' will be passed to internal method `spAutoCor` for computing the bandwidth based on cross validation,
-#' see `?moleculaR::.bw.spAutoCorr`.
+#' @param bw Gaussian kernel standard deviation in the spatial coordinates' units.
+#'   Defaults to a fixed 2.25, an empirical starting point for unit-spaced pixel
+#'   coordinates. A positive numeric scalar uses that fixed bandwidth without
+#'   selection. Use \code{"auto"} to request selection with \code{bwMethod};
+#'   \code{spAutoCor} then uses the historical candidates \code{seq(0.5, 10)}.
+#'   A positive numeric vector in increasing order supplies custom candidates.
 #' @param edgeCorrection   a logical. Whether to apply edge correction through
 #' erosion by calling `spatstat.geom::erosion`. This could be beneficial for
 #' removing edge artifacts which might otherwise impact the result.
-#' @param bwMethod The method used for computing the Gaussian bandwidth, c("spAutoCor", "scott").
+#' @param bwMethod Automatic selection method: \code{"spAutoCor"} selects the
+#'   elbow of the Moran's I sensitivity curve; \code{"scott"} uses the isotropic
+#'   Scott rule. Explicitly supplying this argument while omitting \code{bw}
+#'   requests automatic selection. An explicitly supplied numeric scalar
+#'   \code{bw} takes precedence over this argument.
 #' @param diagPlots    whether to plot the Gaussian bw selection procedure, ignored when \code{bwMethod = "scott"}.
 #' @param reference   An sppMoi object that is designated as the "control" or "null" alternative of \code{sppMoi}. If supplied the
 #' csrMoi model will be generated from the intensities of this object.
@@ -28,7 +34,7 @@
 #' @return
 #' An S3 object of type molProbMap with the following entries \cr
 #' \itemize{
-#'   \item bw: calculated Gaussian bandwidth.
+#'   \item bw: fixed or selected Gaussian bandwidth actually used.
 #'   \item sppMoi: the input point pattern, with optional edge erosion applied.
 #'   \item csrMoi: calculated complete spatial randomness model for the input sppMoi.
 #'   \item rhoMoi: density image of the input point pattern sppMoi.
@@ -41,12 +47,29 @@
 #'   \item coldspotMask: the coldspot mask of type 'owin'.
 #' }
 #'
+#' @details
+#' Changing the bandwidth changes the density estimates and may change
+#' hotspot/coldspot classifications. The fixed default is a practical starting
+#' point, not a dataset-specific optimum. With unit-spaced pixel coordinates,
+#' 2.25 means 2.25 pixels; different physical pixel sizes imply different physical
+#' smoothing scales. Rescaled coordinates require a correspondingly rescaled
+#' bandwidth. To recover the previous default selection, use \code{bw = "auto"}
+#' or \code{bw = seq(0.5, 10)} with \code{bwMethod = "spAutoCor"}.
+#'
+#' @examples
+#' image <- matrix(1, 16, 16)
+#' image[5:10, 6:11] <- 20
+#' pattern <- ionImage2spp(image)
+#' map <- probMap(pattern, seed = 1, verbose = FALSE) # fixed bw = 2.25
+#' # Explicit automatic selection:
+#' # map <- probMap(pattern, bw = "auto", seed = 1)
+#' # map <- probMap(pattern, bwMethod = "scott", seed = 1)
 #'
 #' @export
 #'
 probMap <- function(sppMoi,
                     reference = NULL,
-                    bw = seq(0.5, 10),
+                    bw = 2.25,
                     edgeCorrection = FALSE,
                     bwMethod = "spAutoCor",
                     csrMoi = NULL,
@@ -58,6 +81,22 @@ probMap <- function(sppMoi,
                     ...) {
     if (!("analytePointPattern" %in% class(sppMoi))) {
         stop("sppMoi must be of 'analytePointPattern' and 'ppp' class. \n")
+    }
+
+    # Preserve calls that explicitly request a selector but omit bandwidth.
+    if (missing(bw) && !missing(bwMethod)) {
+        bw <- "auto"
+    }
+    if (identical(bw, "auto")) {
+        bw <- seq(0.5, 10)
+    }
+    if (!is.numeric(bw) || !length(bw) || any(!is.finite(bw)) ||
+        any(bw <= 0) || any(diff(bw) < 0)) {
+        stop("bw must be a positive finite numeric scalar, an increasing positive finite numeric vector, or \"auto\".")
+    }
+    if (length(bw) > 1 && !(is.character(bwMethod) && length(bwMethod) == 1L &&
+        !is.na(bwMethod) && bwMethod %in% c("spAutoCor", "scott"))) {
+        stop("bwMethod must be one of \"spAutoCor\" or \"scott\".")
     }
 
     if (sppMoi$n < 100) {
@@ -119,10 +158,6 @@ probMap <- function(sppMoi,
 
     # compute kernel density bandwidth
     if (length(bw) > 1) {
-        if (any(diff(bw) < 0)) {
-            stop("supplied bw must be either a single numeric of a vector of numerics of increasing order.\n")
-        }
-
         bw <- switch(bwMethod,
             spAutoCor = {
                 .bw.spAutoCorr(
@@ -135,9 +170,11 @@ probMap <- function(sppMoi,
             },
             scott = {
                 .bw.scott.iso2(sppMoi)
-            },
-            stop("wrong bwMethd specified, must be one of c('spAutoCor','scott')")
+            }
         )
+    }
+    if (!is.numeric(bw) || length(bw) != 1L || !is.finite(bw) || bw <= 0) {
+        stop("Bandwidth selection must return one positive finite numeric value.")
     }
 
     # statistical testing and pvalue correction
@@ -224,7 +261,7 @@ probMap <- function(sppMoi,
     ) # only for conformity with S3 class
 
     return(molProbMap(
-        bw = bw, # calculated Gaussian bandwidth
+        bw = bw, # fixed or selected Gaussian bandwidth
         sppMoi = sppMoi, # the input spp with intensiteis sqrt-transfomed if sqrtTransform = TRUE
         csrMoi = csrMoi, # the created CSR model of the input spp
         rhoMoi = rhoMoi, # density image of the input point pattern

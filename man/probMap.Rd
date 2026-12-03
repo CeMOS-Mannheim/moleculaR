@@ -7,7 +7,7 @@
 probMap(
   sppMoi,
   reference = NULL,
-  bw = seq(0.5, 10),
+  bw = 2.25,
   edgeCorrection = FALSE,
   bwMethod = "spAutoCor",
   csrMoi = NULL,
@@ -26,16 +26,22 @@ matrix or array, first convert it with \code{\link{ionImage2spp}}.}
 \item{reference}{An sppMoi object that is designated as the "control" or "null" alternative of \code{sppMoi}. If supplied the
 csrMoi model will be generated from the intensities of this object.}
 
-\item{bw}{The Gaussian bandwidth used for Kernel density estimation. If a single numeric value is supplied
-then it will be used for the computation of KDE. If a vector is supplied (in increasing order), then these values
-will be passed to internal method `spAutoCor` for computing the bandwidth based on cross validation,
-see `?moleculaR::.bw.spAutoCorr`.}
+\item{bw}{Gaussian kernel standard deviation in the spatial coordinates' units.
+Defaults to a fixed 2.25, an empirical starting point for unit-spaced pixel
+coordinates. A positive numeric scalar uses that fixed bandwidth without
+selection. Use \code{"auto"} to request selection with \code{bwMethod};
+\code{spAutoCor} then uses the historical candidates \code{seq(0.5, 10)}.
+A positive numeric vector in increasing order supplies custom candidates.}
 
 \item{edgeCorrection}{a logical. Whether to apply edge correction through
 erosion by calling `spatstat.geom::erosion`. This could be beneficial for
 removing edge artifacts which might otherwise impact the result.}
 
-\item{bwMethod}{The method used for computing the Gaussian bandwidth, c("spAutoCor", "scott").}
+\item{bwMethod}{Automatic selection method: \code{"spAutoCor"} selects the
+elbow of the Moran's I sensitivity curve; \code{"scott"} uses the isotropic
+Scott rule. Explicitly supplying this argument while omitting \code{bw}
+requests automatic selection. An explicitly supplied numeric scalar
+\code{bw} takes precedence over this argument.}
 
 \item{csrMoi}{Pre-computed wighted csrMoi model corresponding to the given sppMoi. This
 could be useful when generating hotspot-bw curves. For internal use only.}
@@ -57,7 +63,7 @@ same input `sppMoi`}
 \value{
 An S3 object of type molProbMap with the following entries \cr
 \itemize{
-  \item bw: calculated Gaussian bandwidth.
+  \item bw: fixed or selected Gaussian bandwidth actually used.
   \item sppMoi: the input point pattern, with optional edge erosion applied.
   \item csrMoi: calculated complete spatial randomness model for the input sppMoi.
   \item rhoMoi: density image of the input point pattern sppMoi.
@@ -72,4 +78,23 @@ An S3 object of type molProbMap with the following entries \cr
 }
 \description{
 This function creates molecular probability maps from a given spatial point pattern representation.
+}
+\details{
+Changing the bandwidth changes the density estimates and may change
+hotspot/coldspot classifications. The fixed default is a practical starting
+point, not a dataset-specific optimum. With unit-spaced pixel coordinates,
+2.25 means 2.25 pixels; different physical pixel sizes imply different physical
+smoothing scales. Rescaled coordinates require a correspondingly rescaled
+bandwidth. To recover the previous default selection, use \code{bw = "auto"}
+or \code{bw = seq(0.5, 10)} with \code{bwMethod = "spAutoCor"}.
+}
+\examples{
+image <- matrix(1, 16, 16)
+image[5:10, 6:11] <- 20
+pattern <- ionImage2spp(image)
+map <- probMap(pattern, seed = 1, verbose = FALSE) # fixed bw = 2.25
+# Explicit automatic selection:
+# map <- probMap(pattern, bw = "auto", seed = 1)
+# map <- probMap(pattern, bwMethod = "scott", seed = 1)
+
 }

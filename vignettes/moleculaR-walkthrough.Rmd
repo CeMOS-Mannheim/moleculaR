@@ -98,9 +98,19 @@ Reduced centroided MSI must never be treated as a measured profile.
 ```{r single}
 mass <- 788.5447
 analyte <- searchAnalyte(mass, getFwhm(model, mass), msData)
-map <- probMap(analyte, bw = 2, seed = 1, verbose = FALSE)
+map <- probMap(analyte, seed = 1, verbose = FALSE)
 plot(map, what = "MPM")
 ```
+
+`probMap()` now uses a fixed Gaussian bandwidth of 2.25 by default, skipping
+bandwidth selection. The bandwidth is a standard deviation in coordinate units:
+2.25 pixels on a unit grid, with a physical smoothing scale that depends on the
+acquisition's pixel size. It is an empirical starting point; changing it may
+change hotspot/coldspot classifications. Use `bw = "auto"` to recover the previous
+Moran's I elbow selection, `bwMethod = "scott"` to request Scott selection, or a
+positive numeric `bw` to set a fixed value. A numeric vector supplies automatic
+selection candidates. The following collective examples retain explicit `bw = 2`
+for their established workflow; set the same bandwidth across maps you compare.
 
 The search interval includes measured peaks within three Gaussian standard
 deviations. Gaussian, sum, max and mean aggregation are available. Array means

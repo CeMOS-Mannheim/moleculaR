@@ -15,7 +15,12 @@ test_that("public functions remain exported with their Phase 6 signatures", {
     # The SwissLipids loader now defaults to the dated bundled snapshot, while
     # retaining the original path argument for explicit raw/historical input.
     expect_identical(signatures$loadSwissDB, pairlist(path = NULL))
-    unchanged <- setdiff(names(signatures), c("focusPlot", "loadSwissDB"))
+    # The fixed-bandwidth default is an intentional scientific behavior change;
+    # retain every other formal and the frozen historical API fixture.
+    expectedProbMap <- contract$probMap
+    expectedProbMap$bw <- 2.25
+    expect_identical(signatures$probMap, expectedProbMap)
+    unchanged <- setdiff(names(signatures), c("focusPlot", "loadSwissDB", "probMap"))
     expect_identical(signatures[unchanged], contract[unchanged])
     expect_true(is.function(getExportedValue("moleculaR", "aggregateSpectrum")))
 })

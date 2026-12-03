@@ -61,11 +61,12 @@
             shiny::checkboxInput(ns("confirmedOnly"), "Only annotation-confirmed results", source == "example"),
             shiny::checkboxInput(ns("standardize"), "Standardize each analyte in collective maps", TRUE),
             shiny::numericInput(ns("seed"), "Random seed", 1, min = 0, step = 1),
-            shiny::selectInput(ns("bandwidthMode"), "KDE bandwidth", c("Automatic" = "auto", "Fixed" = "fixed")),
+            shiny::selectInput(ns("bandwidthMode"), "KDE bandwidth", c("Fixed" = "fixed", "Automatic" = "auto"), selected = "fixed"),
             shiny::conditionalPanel(
                 sprintf("input['%s'] == 'fixed'", ns("bandwidthMode")),
-                shiny::numericInput(ns("bandwidth"), "Bandwidth", 2, min = 0.001)
+                shiny::numericInput(ns("bandwidth"), "Bandwidth", 2.25, min = 0.001)
             ),
+            shiny::helpText("Bandwidth uses spatial coordinate units (pixels for a unit grid). Fixed 2.25 is a starting point; Automatic estimates it from the signal and takes longer."),
             shiny::tabsetPanel(
                 shiny::tabPanel(
                     "One analyte", shiny::numericInput(ns("mz"), "Theoretical m/z", 788.5447, min = 0.001),

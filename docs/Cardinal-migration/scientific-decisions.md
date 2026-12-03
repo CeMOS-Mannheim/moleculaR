@@ -622,3 +622,25 @@ annotation-disabled plots and do.plot = FALSE. Correct plotting documentation
 to describe the existing display range (0,10], without changing that range.
 Verify real exported maps and existing plotting regressions. Extraction timings
 precede this display-only fix.
+
+## 2026-12-03 -- D035: fixed default bandwidth with explicit automatic selection
+
+The user proposes a fixed 2.25 default after observing automatic bandwidths near
+2 to 2.5 across acquisitions, and authorizes a bounded comparison and adoption
+when supported. Five real-data patterns from the bundled example and two
+bounded Phase 7 timsTOF crops select 2.2 to 2.4. Relative to fixed 2.25, hotspot
+Dice is 0.957 to 0.996 and coldspot Dice 0.977 to 0.998. Synthetic small/sparse
+structures select 3.0 and have hotspot Dice near 0.84 to 0.85. Adopt 2.25 as an
+empirical starting point and retain explicit automatic selection; do not claim
+identical classifications or universal optimality. Nearby fixed choices can
+also change thresholded masks substantially. Record the full comparison and
+its limitations in bandwidth-default.md and the accompanying CSV/environment.
+
+Set probMap's bw default to 2.25 and Shiny's initial selection to Fixed/2.25.
+Use bw = "auto" for the historical candidate search. Preserve numeric-vector
+selection, explicit bwMethod calls with omitted bw, and the precedence of an
+explicit scalar over bwMethod. Validate bandwidth inputs before CSR generation.
+Keep numeric-bandwidth scientific algorithms and frozen fixtures unchanged.
+Document coordinate units, physical pixel-size implications, the scientific
+behavior change, and the call that recovers the former default. Existing
+Phase 7 timings used explicit bw = 2 and are not rerun or relabelled.

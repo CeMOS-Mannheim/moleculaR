@@ -248,6 +248,30 @@ test_that("Shiny maps match direct native APIs and downloads remain portable", {
     expect_error(.shinyAnalyze(state, input, "single"), "initialize")
 })
 
+test_that("Shiny uses fixed bandwidth by default and estimates only on request", {
+    state <- shiny_state()
+    on.exit(.shinyRemove(state$root, state$root, TRUE))
+    path <- write_msi_pair(fixture_cardinal(), tempfile(fileext = ".imzML"))
+    input <- shiny_input(shiny_upload(path))
+    input$bandwidthMode <- input$bandwidth <- NULL
+    .shinyInitialize(state, input, "upload", NULL)
+    calls <- 0L
+    local_mocked_bindings(.bw.spAutoCorr = function(sppMoi, bw, ...) {
+        calls <<- calls + 1L
+        expect_identical(bw, seq(0.5, 10))
+        2.4
+    })
+    fixed <- suppressWarnings(.shinyAnalyze(state, input, "single"))
+    expect_identical(fixed$map$bw, 2.25)
+    expect_identical(fixed$provenance$bandwidth, 2.25)
+    expect_identical(calls, 0L)
+    input$bandwidthMode <- "auto"
+    automatic <- suppressWarnings(.shinyAnalyze(state, input, "single"))
+    expect_identical(automatic$map$bw, 2.4)
+    expect_identical(automatic$provenance$bandwidth, 2.4)
+    expect_identical(calls, 1L)
+})
+
 test_that("Shiny lipid groups preserve annotations and explicit standardization errors", {
     database <- data.frame(
         "Lipid ID" = c("a", "b", "c", "d"), "Formula (pH7.3)" = "C10H20",
