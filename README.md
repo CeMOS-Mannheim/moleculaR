@@ -57,6 +57,31 @@ fwhmObj <- estimateFwhm(userMassRes = c(massRes = 150000, mass = 400))
 Measured widths are preferable when available: pass a profile spectrum or a
 supported list of spectra as `estimateFwhm(s = spectra)`. 
 
+### MPMs and CPPMs directly from MSI data
+
+With a native Cardinal dataset and an FWHM model, `MPM()` and `CPPM()` perform
+analyte extraction and probability mapping in one call:
+
+```r
+example <- readExampleData()
+mpm <- MPM(example$msData, example$fwhmObj, m = 788.5447, seed = 1)
+cppm <- CPPM(example$msData, example$fwhmObj,
+             m = c(760.5851, 788.5447), seed = 1)
+plot(mpm, what = "MPM")
+plot(cppm, what = "MPM")
+```
+
+`CPPM()` defaults to `deduplicate = TRUE` (keep the first detected annotation
+for each exact mass) and `standardize = TRUE` (analyte-wise z-scores followed
+by positive range scaling). Set either option to `FALSE` to retain repeated
+mass contributions or original extracted intensity scales. It also accepts a
+selected SwissLipids table through `sldb` instead of `m`, with an `adduct`
+selection. Both functions return `molProbMap` objects, retain the analyzed point
+pattern in `$sppMoi`, and forward mapping settings such as `bw` and `seed` to
+`probMap()`. Internal steps are announced with `cat()` signposts; use
+`verbose = FALSE` to suppress progress output. See `?MPM` and `?CPPM` for the
+complete workflow, options and examples.
+
 ### MPMs from existing ion images
 
 Use `ionImage2spp()` to convert a plain numeric intensity matrix from any

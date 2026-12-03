@@ -1023,3 +1023,47 @@ Confirmed and suspected legacy defects are tracked separately in
   references against the current sources. The edits pass whitespace checks
   relative to main; inherited main formatting is retained. Documentation only;
   no runtime code, package data or tests changed.
+
+## 2026-12-03 -- Step 41: public MPM and CPPM convenience workflows
+
+- The user authorizes the previously investigated convenience functions and
+  requests CPPM standardization and duplicate removal enabled by default, with
+  readable documentation and cat signposts. Recorded D038 before implementation.
+- Added exported MPM and CPPM, their shared console/flag helpers, help pages,
+  examples and collation entries. MPM calls getFwhm, searchAnalyte and probMap.
+  CPPM uses batchAnalyteSearch or an explicitly supplied batchLipidSearch table,
+  then optional duplicate removal and standardization, followed by probMap.
+  Both return the existing molProbMap object with the analyzed pattern in sppMoi.
+- CPPM defaults to standardize = TRUE and deduplicate = TRUE (the explicit name
+  for duplicate removal). It retains the first detected exact-mass annotation,
+  then applies the existing analyte-wise z-score/positive-range transform.
+  Disabling both options reproduces unmodified batch-to-map analysis. Constant
+  and singleton signals produce an actionable standardization error; empty or
+  annotation-filtered queries stop before attempting a map.
+- Mapping arguments pass through ... without replacing probMap's defaults or
+  its explicit bwMethod-only behavior. Extraction retains existing domain,
+  mass-window, worker/backend lifecycle and cache semantics. Cached sparse
+  intensities remain unstandardized and reusable. Shiny orchestration is not
+  changed. A database and numeric mass panel cannot be supplied together.
+- Added clear numbered cat signposts for all internal steps and completion
+  counts/bandwidth; verbose = FALSE suppresses progress but retains scientific
+  warnings. Expanded readable help with defaults, duplicate annotation policy,
+  intensity transformation, bandwidth/seed/reference handling, error conditions
+  and both mass-panel/lipid examples. Updated the package overview, README,
+  source organization and evaluated walkthrough to demonstrate the shorter flow.
+- New regressions cover exact explicit-workflow agreement for both native
+  representations, default and disabled transformations, lipid metadata,
+  fixed/automatic/Scott bandwidths, mapping controls, annotations, partially
+  detected panels, backed caches, option validation, empty/constant/singleton
+  signals and cat/quiet output. Incidental constructor IDs are excluded from
+  comparisons. All existing frozen scientific/API fixtures remain unchanged.
+- The full source suite passes 1,344 assertions across 89 tests, with zero
+  failures, errors, test warnings or skips; map-workflow-test-results.csv records
+  counts separately from earlier phases. The source archive builds successfully
+  with the evaluated walkthrough. R CMD check --no-manual reports Status OK,
+  including all 1,344 installed assertions, manual FWHM/image/Shiny checks,
+  new help examples and vignette rebuilding. The separate testthat newer-build
+  startup notice is not a test warning. Build/check output is retained in
+  map-workflow-package-build/check.txt. Whitespace/protected-file checks pass.
+  No full-acquisition timing or cross-platform acceptance claim is made for the
+  new convenience layer.

@@ -22,6 +22,7 @@ beside the constructor they serve. Two existing public names are exceptions:
 | Independent spatial, image, plotting and simulation utilities | Their named files, such as `ncc.R`, `spp2im.R`, `plotImg.R`, `simulatespp.R` and `createHotspotWin.R` |
 | Spatial constructors and small S3 methods | `analytePointPattern.R`, `fwhm.R`, `molProbMap.R`, `sparseIntensityMatrix.R`, `lipidSearchList.R` |
 | Probability mapping and its private statistical helpers | `R/probMap.R` |
+| Direct MSI-to-map convenience workflows | `R/MPM.R`, `R/CPPM.R`; shared progress/option helpers in `R/map-workflows.R` |
 | Public knee/elbow analysis and its private geometry | `R/kneePoint.R` |
 
 The former `.normalizeCardinal`, `.filterCardinalPeaks`,

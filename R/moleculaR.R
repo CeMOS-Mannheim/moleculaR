@@ -13,6 +13,11 @@
 #' License:  MIT \cr
 #' URL:  https://github.com/CeMOS-Mannheim/moleculaR/  \cr
 #'
+#' Use \code{\link{MPM}} or \code{\link{CPPM}} to extract analytes and compute
+#' probability maps directly from native MSI data and a supplied FWHM model.
+#' CPPM removes repeated exact masses and standardizes analyte intensities by
+#' default; its help explains these options and how to disable them.
+#'
 #' @section Public utilities:
 #' Cardinal import, normalization, filtering, FWHM estimation, spectral plots,
 #' mass-window selection, spectral noise and spatial simulation are available

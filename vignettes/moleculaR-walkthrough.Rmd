@@ -97,10 +97,19 @@ Reduced centroided MSI must never be treated as a measured profile.
 
 ```{r single}
 mass <- 788.5447
-analyte <- searchAnalyte(mass, getFwhm(model, mass), msData)
-map <- probMap(analyte, seed = 1, verbose = FALSE)
+map <- MPM(msData, model, m = mass, seed = 1, verbose = FALSE)
+analyte <- map$sppMoi # the point pattern extracted internally
 plot(map, what = "MPM")
 ```
+
+`MPM()` reads the target width from the supplied model, calls `searchAnalyte()`
+to extract the point pattern, and passes it to `probMap()`. It returns the same
+`molProbMap` result as those explicit calls. The FWHM model must already be
+estimated or selected; the convenience function does not estimate widths from
+centroided MSI. Leave `verbose = TRUE` (the default) to see `cat()` signposts for
+the internal steps. Use `verbose = FALSE` for quiet scripts, while retaining
+scientific warnings. Mapping options such as `bw`, `bwMethod`, `reference`,
+`pvalThreshold` and `seed` are passed through to `probMap()`.
 
 Current image and point plots use viridis. Hotspot/coldspot contours stay red
 and blue, with a wider white outline underneath for contrast against the image.
@@ -134,13 +143,22 @@ analyte points before mapping rather than adding separately calculated MPMs.
 ### A user-defined mass list
 
 ```{r collective}
-combined <- batchAnalyteSearch(msData, model, m = c(760.5851, mass),
-                               verbose = FALSE)
-combined <- filterDuplicates(combined)
-combined <- transformIntensity(combined, method = "z-score")
-collective <- probMap(combined, bw = 2, seed = 1, verbose = FALSE)
+collective <- CPPM(msData, model, m = c(760.5851, mass),
+                    bw = 2, seed = 1, verbose = FALSE)
+combined <- collective$sppMoi
 plot(collective, what = "MPM", imageArgs = list(main = "Two-analyte CPPM"))
 ```
+
+`CPPM()` uses the shared batch extractor. By default, `deduplicate = TRUE`
+keeps the first detected annotation for each exact mass, and `standardize = TRUE`
+applies `transformIntensity(..., method = "z-score")` with its positive range
+scaling to every retained analyte before mapping. These are explicit scientific
+choices: repeated masses no longer contribute repeatedly, and original signal
+scales no longer determine each analyte's relative contribution. To reproduce
+mapping of unmodified batch output, set `deduplicate = FALSE` and
+`standardize = FALSE`. A constant or singleton analyte raises a clear error when
+standardization is enabled; disable it or revise the group. If no analyte is
+detected, both convenience functions stop before attempting a probability map.
 
 Batch queries share spectral reads and can reuse a caller-owned last-request
 cache. Sparse extracted query values remain separate from the MSI backend.
@@ -187,6 +205,13 @@ The database column is named `numDoubleBond`; the search-result field used for
 subsetting is named `numDoubleBonds`.
 
 ### Lipid-class CPPM
+
+`CPPM()` can also take a selected SwissLipids table through `sldb`, instead of
+`m`, and call `batchLipidSearch()` internally. Supply the intended `adduct` and
+annotation settings explicitly. Lipid metadata stays attached to retained
+analytes; the default deduplication retains only the first annotation at a
+repeated exact mass. The examples below use the already extracted `lipidHits`
+to demonstrate more detailed grouping and point-pattern control.
 
 ```{r cppm-class}
 pcHits <- subsetAnalytes(lipidHits, lipidClass == "PC(x:x)")

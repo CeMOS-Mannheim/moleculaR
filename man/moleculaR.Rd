@@ -23,6 +23,11 @@ of ion milieus, lipid pathways or user-defined biomolecular ensembles within the
 Package:  moleculaR \cr
 License:  MIT \cr
 URL:  https://github.com/CeMOS-Mannheim/moleculaR/  \cr
+
+Use \code{\link{MPM}} or \code{\link{CPPM}} to extract analytes and compute
+probability maps directly from native MSI data and a supplied FWHM model.
+CPPM removes repeated exact masses and standardizes analyte intensities by
+default; its help explains these options and how to disable them.
 }
 
 \section{Public utilities}{

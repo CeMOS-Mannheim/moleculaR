@@ -676,3 +676,32 @@ reverse the offset or change its physical size. Retain the contour colors and
 visibility treatment, and check both standalone and detailed views. This is a
 legend presentation change; map values, masks and spatial coordinates stay
 unchanged.
+
+## 2026-12-03 -- D038: public MPM and CPPM convenience workflows
+
+The user authorizes implementing MPM and CPPM after the nine-case local
+feasibility comparison, and explicitly requests standardization and duplicate
+removal enabled by default for CPPM. Name the removal option deduplicate to
+make its direction clear. MPM predicts a single target width from a supplied
+FWHM model, calls searchAnalyte, then probMap. CPPM calls batchAnalyteSearch
+for target masses, or batchLipidSearch for an explicitly supplied database,
+then filterDuplicates, transformIntensity and probMap. Require exactly one
+query mode for CPPM. Do not select or load a whole lipid database implicitly.
+
+CPPM defaults to standardize = TRUE and deduplicate = TRUE. Deduplication
+keeps the first detected annotation for each exact mass and precedes analyte-
+wise z-score transformation and the existing positive range scaling. Document
+these scientific choices, the loss of repeated annotation labels, and how to
+recover untransformed/duplicate-preserving mapping. Reject constant/singleton
+analyte signals when standardization is requested rather than silently dropping
+them. Keep Shiny's existing orchestration and options unchanged in this stage.
+
+Return the existing molProbMap object, with its analyzed point pattern in
+sppMoi, and preserve the original extraction/mapping functions. Forward only
+explicit mapping arguments through ... so probMap retains its default fixed
+bandwidth and bwMethod-only automatic selection. Retain spatial-domain and
+mass-window rules, batch/cache/backend lifecycle, metadata and seed behavior.
+Report empty extraction with a clear error before calling probMap. Use readable
+cat signposts for the internal steps, controlled by verbose, and document the
+complete workflow in help, examples and the walkthrough. Preserve frozen
+scientific/API fixtures and test numerical equality with explicit workflows.

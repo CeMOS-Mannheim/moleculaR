@@ -39,7 +39,9 @@ Suggests:
     testthat (>= 3.2.0)
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-Collate: 'aggregateSpectrum.R'
+Collate: 'CPPM.R'
+ 'MPM.R'
+ 'aggregateSpectrum.R'
  'analytePointPattern.R'
  'annotation-helpers.R'
  'batchAnalyteSearch.R'
@@ -64,6 +66,7 @@ Collate: 'aggregateSpectrum.R'
  'kneePoint.R'
  'lipidSearchList.R'
  'loadSwissDB.R'
+ 'map-workflows.R'
  'molProbMap.R'
  'moleculaR.R'
  'mse.R'
