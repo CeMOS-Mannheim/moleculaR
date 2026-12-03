@@ -28,6 +28,12 @@ devtools::install_github("CeMOS-Mannheim/moleculaR", build_vignettes=TRUE)
 ```
 Note that _moleculaR_ was created with `renv`to help manage R package dependencies and computational reproducibility. for more info, check [the renv guide page](https://rstudio.github.io/renv/articles/renv.html). 
 
+**Cardinal development:** _moleculaR_ is being migrated to a Cardinal-based foundation on the `Cardinal-dev` branch, bringing Cardinal's powerful imaging tools to _moleculaR_ and enabling molecular probabilistic mapping in Cardinal workflows. The MALDIquant-based `main` branch remains the reference branch until `Cardinal-dev` is fully tested. To install the Cardinal development branch:
+
+```r
+devtools::install_github("CeMOS-Mannheim/moleculaR", ref = "Cardinal-dev")
+```
+
 ### FWHM models
 
 When a profile spectrum is unavailable, `estimateFwhm()` uses an approximate
