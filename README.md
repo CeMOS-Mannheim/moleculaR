@@ -27,7 +27,7 @@ To install this development branch with its Bioconductor dependencies:
 install.packages(c("BiocManager", "remotes"))
 BiocManager::install(c("Cardinal", "matter", "BiocParallel", "ProtGenerics"),
                      version = "3.23")
-remotes::install_github("CeMOS-Mannheim/moleculaR@Cardinal-dev",
+remotes::install_github("CeMOS-Mannheim/moleculaR", ref = "Cardinal-dev",
                         build_vignettes = TRUE)
 ```
 
@@ -41,7 +41,7 @@ model <- example$fwhmObj
 sldb <- loadSwissDB()    # current bundled, filtered SwissLipids snapshot
 mass <- 788.5447
 analyte <- searchAnalyte(mass, getFwhm(model, mass), msData)
-map <- probMap(analyte, bw = 2, seed = 1)
+map <- probMap(analyte, seed = 1) # fixed Gaussian bandwidth of 2.25
 plot(map, what = "MPM")
 
 # For your own data, keep the matching imzML/ibd files together:
@@ -49,8 +49,18 @@ plot(map, what = "MPM")
 
 collective <- batchAnalyteSearch(msData, model,
     m = c(760.5851, 788.5447), verbose = FALSE)
-collectiveMap <- probMap(collective, bw = 2, seed = 1)
+collectiveMap <- probMap(collective, seed = 1)
 ```
+
+`probMap()` defaults to a fixed Gaussian bandwidth of **2.25**, in the spatial
+coordinates' units (pixels for a unit grid). This empirical starting point skips
+the bandwidth search. Use `bw = "auto"` for the previous Moran's I elbow selection,
+`bwMethod = "scott"` for automatic Scott selection, or a numeric `bw` to choose
+your own value. Supplying a candidate vector, such as `bw = seq(0.5, 10)`, also
+retains automatic selection. Different bandwidths can change hotspot/coldspot
+classifications; assess sensitivity for your spatial structures and pixel sizes.
+The [bounded comparison](docs/Cardinal-migration/bandwidth-default.md) records
+the measured agreement, timing and limitations of the new default.
 
 `sldb <- loadSwissDB()` explicitly creates the lipid table in your workspace.
 It loads the filtered December 2026 download by default; pass a raw or filtered
