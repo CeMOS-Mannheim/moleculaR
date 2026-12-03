@@ -1004,3 +1004,22 @@ Confirmed and suspected legacy defects are tracked separately in
   retains per-test counts. Documentation generation and whitespace checks pass.
   All preceding viridis/bandwidth changes and their historical reports remain
   intact; this stage only adjusts contour-legend layout and labels.
+
+## 2026-12-03 -- Step 40: restore the main-branch README presentation
+
+- Rebuilt README.md from main at 1b2b919 (also the current origin/main README),
+  preserving its introduction, both images and their sizes, FWHM/ion-image
+  examples, data/vignette information, deployment text, citation and contacts.
+- Retained Cardinal-dev's installation commands and the requested validated
+  environment/dependency paragraph in Installation. Removed the obsolete
+  MALDIquantForeign/XML installation workaround, which does not apply here.
+- Updated the Shiny paragraph to describe both current app launchers, the
+  reduced example, paired imzML/ibd uploads and native file-backed data. Added
+  the requested Public utilities for other workflows section as one paragraph
+  mentioning the exported functions by topic, replacing the former long table
+  and branch-specific walkthrough/performance sections.
+- Verified retained sections against main, unchanged branch installation text,
+  both local image paths, utility names against NAMESPACE, and app/vignette
+  references against the current sources. The edits pass whitespace checks
+  relative to main; inherited main formatting is retained. Documentation only;
+  no runtime code, package data or tests changed.
