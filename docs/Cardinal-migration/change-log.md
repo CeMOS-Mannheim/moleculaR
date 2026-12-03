@@ -983,3 +983,24 @@ Confirmed and suspected legacy defects are tracked separately in
   palette-default exceptions. viridis-test-results.csv retains per-test counts.
   Documentation generation and whitespace checks pass. The separate testthat
   newer-build startup notice remains an environment notice.
+
+## 2026-12-03 -- Step 39: separate the contour legend from MPM images
+
+- The user reports legend/image overlap and requests the labels Hotspot and
+  Coldspot. Recorded D037 and replaced the inside-bottom legend anchor with a
+  centered bottom-margin legend whose top is 0.25 inches below the plot region.
+  Graphics coordinate conversions keep the offset correct with reversed MSI
+  axes, differing aspect ratios and detailed panels. Plot clipping is relaxed
+  only for the legend; contour colors and the surrounding graphics state remain
+  unchanged. Updated and regenerated the plotting help.
+- Refreshed the existing preview script's outputs and visually checked the
+  bundled standalone comparison, six-panel detailed view, and saved full-data
+  MPM. The shorter labels have a clear gap and remain inside the figure. The
+  optional Phase 7 pass also renders CPPM/detail PNGs through the existing
+  Shiny download helper. Saved-map checksums and the serialized example map
+  agree before/after plotting; numerical results are unchanged.
+- Existing plotting and API regressions pass 42 assertions across six tests,
+  with zero failures, errors, test warnings or skips. legend-test-results.csv
+  retains per-test counts. Documentation generation and whitespace checks pass.
+  All preceding viridis/bandwidth changes and their historical reports remain
+  intact; this stage only adjusts contour-legend layout and labels.

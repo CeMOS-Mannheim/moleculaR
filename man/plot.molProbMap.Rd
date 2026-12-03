@@ -59,7 +59,9 @@ image.}
 ion image, used for comparison. Could be generated via `moleculaR::searchAnalyte(..., wMethod = "sum")`
 and subsequently using `pixellate`.}
 
-\item{figLegend}{logical, whether to show the hotspot and coldspot legends.}
+\item{figLegend}{Whether to show the \code{Hotspot} and \code{Coldspot}
+contour legend. It is centered in the bottom margin, with its top 0.25 inches
+below the plot region. Leave enough bottom margin when customizing \code{par}.}
 
 \item{lwd.signifArea}{numeric, the width of the hotspot and coldspot contours.}
 

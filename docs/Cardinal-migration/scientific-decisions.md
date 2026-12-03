@@ -664,3 +664,15 @@ The preview also exposes a pre-existing error in the default detailed view:
 recursive calls pass obj instead of the plotting method's x argument. Correct
 those six calls and add a real default-view rendering regression so all current
 views can use the palette. Preserve view content and caller-supplied arguments.
+
+## 2026-12-03 -- D037: MPM contour legend below the plotting area
+
+The user reports the hotspot/coldspot legend touching or overlapping MPM images
+and requests the shorter labels Hotspot and Coldspot. Place the contour legend
+in the bottom plot margin with a fixed physical gap below the plot region,
+instead of anchoring it inside the plot's bottom edge. Use graphics coordinate
+conversion so reversed MSI axes, aspect ratios and detailed panels do not
+reverse the offset or change its physical size. Retain the contour colors and
+visibility treatment, and check both standalone and detailed views. This is a
+legend presentation change; map values, masks and spatial coordinates stay
+unchanged.

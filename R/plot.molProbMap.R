@@ -26,7 +26,9 @@
 #' @param ionImage an optional rastered image of type `im` of the corresponding "regular"
 #' ion image, used for comparison. Could be generated via `moleculaR::searchAnalyte(..., wMethod = "sum")`
 #' and subsequently using `pixellate`.
-#' @param figLegend logical, whether to show the hotspot and coldspot legends.
+#' @param figLegend Whether to show the \code{Hotspot} and \code{Coldspot}
+#'   contour legend. It is centered in the bottom margin, with its top 0.25 inches
+#'   below the plot region. Leave enough bottom margin when customizing \code{par}.
 #' @param lwd.signifArea numeric, the width of the hotspot and coldspot contours.
 #' @param col.hotspot Color of the dashed hotspot contour and its legend entry
 #'   (default red). A wider white underlay separates the contour from the image.
@@ -237,9 +239,16 @@ plot.molProbMap <- function(x,
             }
 
             if (figLegend) {
-                legend("bottom",
-                    legend = c("Analyte Hotspot", "Analyte Coldspot"), lty = c("dashed"),
-                    col = c(col.hotspot, col.coldspot), bty = "n", horiz = TRUE, inset = c(-0.5, 0)
+                # A physical margin gap also works with reversed MSI y axes and
+                # aspect-ratio padding; a data-relative inset can overlap tissue.
+                legendY <- graphics::grconvertY(
+                    graphics::grconvertY(0, from = "npc", to = "inches") - 0.25,
+                    from = "inches", to = "user"
+                )
+                legend(graphics::grconvertX(0.5, from = "npc", to = "user"), legendY,
+                    legend = c("Hotspot", "Coldspot"), lty = "dashed",
+                    col = c(col.hotspot, col.coldspot), bty = "n", horiz = TRUE,
+                    xjust = 0.5, yjust = 1, xpd = NA
                 )
             }
         },
