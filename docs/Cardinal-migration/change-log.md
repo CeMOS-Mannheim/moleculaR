@@ -1067,3 +1067,68 @@ Confirmed and suspected legacy defects are tracked separately in
   map-workflow-package-build/check.txt. Whitespace/protected-file checks pass.
   No full-acquisition timing or cross-platform acceptance claim is made for the
   new convenience layer.
+
+## 2026-12-03 -- Step 42: array spectrum diagnostics and spatial IS factor replacement
+
+- aggregateSpectrum now accepts native MSImagingArrays as well as shared-axis
+  experiments. It selects pixels first, validates the original observations one
+  spectrum at a time, and creates a temporary lazy Cardinal sum-bin view.
+  Bounded feature blocks compute the requested cross-pixel mean, sum or maximum;
+  the mean retains every selected pixel, including zero/empty spectra. Original
+  arrays, files and shared-axis features remain unchanged.
+- The diagnostic grid defaults to four bins per modeled FWHM, using the smallest
+  predicted relative width over 1,025 probe masses plus available model knots.
+  fwhmObj supplies the model; binsPerFwhm, binUnits, binResolution and massRange
+  expose the grid choices. Extend the final centre to cover an incomplete step
+  and record requested/actual ranges. Cardinal half-bin matching remains native;
+  this diagnostic bin view does not recalibrate masses or reconstruct profiles.
+- focusPlot derives omitted target widths from fwhmObj and delegates array ROI
+  aggregation to aggregateSpectrum, restricting its default bin range to the
+  displayed Gaussian focus. Explicit numeric widths remain supported, using a
+  local interpolation when no model is supplied. Existing positional calls and
+  shared-axis statistics remain supported.
+- IS normalization now computes the factor vector first and fills missing or
+  zero factors for nonzero spectra from the nearest originally observed positive
+  IS factor in the same run. Compiled spatial searches use Euclidean x/y
+  distances and resolve ties by input pixel order; imputed values cannot become
+  donors. A run needing replacement but lacking donors errors before an output
+  file is created. Empty/all-zero spectra stay unchanged. Applied/raw factors,
+  replacement flags and donor indices are retained in pixelData and processing
+  history records the policy. This is the user's requested spatial policy; the
+  frozen main/legacy reference actually used a median fill. D039 records the
+  intentional change from the native zero-reference behavior.
+- filterPeaks remains an optional positive-frequency recomputation utility.
+  Neither MPM nor CPPM calls it; their original-axis extraction is unchanged.
+  Expanded help, evaluated walkthrough, README utility notes and source map
+  document the new workflows. Frozen fixtures and earlier reports are preserved.
+- Regressions cover independent bin sums/statistics, model/grid derivation,
+  terminal/single-mass coverage, original pixel indices, invalid observations,
+  focused views, nearest-donor distance oracles, large ties, run isolation,
+  missing/zero standards, scale, no-donor errors, empty spectra and file checksums.
+- The final source suite passes 1,422 assertions across 96 tests, with no
+  failures, errors, test warnings or skips. diagnostic-is-test-results.csv
+  records the counts separately from earlier work. The source archive builds
+  with the evaluated walkthrough; diagnostic-is-package-build.txt records it.
+- R CMD check --no-manual reports Status OK, including all 1,422 installed
+  assertions, manual FWHM/image/Shiny checks, help examples and vignette
+  rebuilding. diagnostic-is-package-check.txt records the result. The separate
+  testthat newer-build startup notice is not a test warning. Whitespace checks
+  pass; protected fixtures, the lockfile, map algorithms and wrapper sources
+  remain unchanged. No new full-acquisition timing or platform claim is made.
+
+## 2026-12-03 -- Step 43: provisional half-FWHM diagnostic default
+
+- Following the user's proposal, aggregateSpectrum and focusPlot now default
+  to binsPerFwhm = 2. Retain the existing model/range calculation and explicit
+  overrides, including binsPerFwhm = 4 for the previous spacing. Document the
+  choice as a provisional diagnostic heuristic; peak width does not estimate
+  mass accuracy. D040 records the decision separately from the original D039.
+- Updated both help pages and the walkthrough. Regressions verify the new ppm
+  and absolute defaults, an explicit quarter-FWHM override, close-centroid
+  aggregation, measured grid spacing and focusPlot forwarding. Native sum
+  comparisons use explicit centres to avoid floating-point endpoint truncation
+  when regenerating an already computed grid.
+- All 259 assertions in 16 affected diagnostics/API tests pass with no failures,
+  errors, test warnings or skips; half-fwhm-test-results.csv records the counts.
+  Roxygen regeneration and whitespace checks pass. Earlier full-suite and
+  package-check reports are retained as historical validation of Step 42.

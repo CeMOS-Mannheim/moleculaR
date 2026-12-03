@@ -110,10 +110,10 @@ test_that("aggregation supports profiles and requires one selected run", {
     expect_identical(result$metadata$pixels, c(1L, 2L, 5L))
 })
 
-test_that("invalid selections and unaligned inputs fail with actionable errors", {
+test_that("invalid selections and missing array binning models fail with actionable errors", {
     x <- roi_experiment()
-    expect_error(aggregateSpectrum(make_msi_arrays()), "Bin/align.*Cardinal.*MSImagingExperiment")
-    expect_error(aggregateSpectrum(list()), "MSImagingExperiment")
+    expect_error(aggregateSpectrum(make_msi_arrays()), "fwhmObj.*binResolution")
+    expect_error(aggregateSpectrum(list()), "Cardinal")
     expect_error(aggregateSpectrum(Cardinal::normalize(x)), "process")
     expect_error(aggregateSpectrum(x[integer(), , drop = FALSE]), "shared mass feature")
     expect_error(aggregateSpectrum(x, method = "median"), "arg")
@@ -200,7 +200,7 @@ test_that("focused plots delegate aggregation and preserve metadata and display 
     )
     expect_identical(focusPlot(x, 101, 1, method = "sum")$metadata$nPixels, 6L)
     expect_error(focusPlot(x, 101, 1, pixel = 2, method = "mean"), "either pixel")
-    expect_error(focusPlot(make_msi_arrays(), 101, 1, method = "mean"), "Bin/align")
+    expect_identical(focusPlot(make_msi_arrays(), 101, 1, method = "mean")$metadata$nPixels, 3L)
     expect_error(focusPlot(x, 101, 1, subset = FALSE), "No acquired pixels")
     focusPlot(aggregateSpectrum(x), 101, 1, type = "p")
     expect_identical(tail(types, 1), "p")

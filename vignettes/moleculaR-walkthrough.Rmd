@@ -256,9 +256,15 @@ noisy <- superimposeNoise(msData, method = "Gaussian", mz = mass,
 
 Normalization supports TIC, RMS, median, internal standards and aligned median
 fold change. Default TIC/RMS scaling follows Cardinal; scale=1 requests division
-only. Missing/zero internal standards produce zero spectra. Frequency filtering
-and median fold change require explicit alignment. No utility silently aligns
-centroided arrays or peak-picks them.
+only. For internal-standard normalization, factors are computed first. A nonzero
+spectrum with a missing or zero IS borrows the factor from the nearest pixel
+with an observed positive IS in the same run (Euclidean x/y distance, with ties
+resolved by input order). Only original observations serve as donors. A run
+needing replacement but lacking any usable IS raises an error before writing
+output. Raw and applied factors, replacement flags and donor pixel indices are
+recorded in `pixelData()`. Empty and all-zero spectra remain unchanged.
+Frequency filtering and median fold change require explicit alignment; neither
+is part of the default MPM/CPPM workflow.
 
 shrinking retains all observations inside inclusive target windows. Noise uses
 summed per-pixel target signals as its reference, then adds a sampled signal at
@@ -280,13 +286,38 @@ recreateExData exports a portable native pair plus numeric model/metadata files.
 ### ROI spectra and focused plots
 
 `aggregateSpectrum()` produces a mean, sum or maximum spectrum for use in
-`focusPlot()` or another workflow. It requires a shared-axis
-`MSImagingExperiment`. For `MSImagingArrays`, explicitly bin/align with Cardinal
-first, choosing settings suitable for the acquisition. Aggregation does not
-perform binning, normalization or peak picking.
+`focusPlot()` or another workflow. For `MSImagingArrays`, it selects the requested
+pixels and creates a temporary Cardinal bin view. Pass the estimated FWHM model
+as `fwhmObj`; the default resolution is the smallest predicted FWHM in ppm over
+the requested mass range, divided by `binsPerFwhm = 2`. The model is evaluated at
+1,025 evenly spaced masses and any model knots in that range. This
+diagnostic grid is a provisional display choice. FWHM describes peak width; it
+does not estimate mass accuracy. The default half-FWHM bin spacing uses Cardinal's
+half-bin matching tolerance (one quarter of that FWHM on either side of a centre).
+The grid does not recalibrate masses or reconstruct profiles.
+Use `binUnits = "mz"` for absolute Da widths, or `binResolution` to override the
+model-derived resolution. A `massRange` limits the diagnostic view; otherwise
+the range covers all selected spectra. Within each pixel, observed intensities
+are summed into bins before averaging, summing or taking maxima across pixels.
+The final bin centre covers the upper range bound even when it is not an exact
+grid step. Native half-bin tolerance can include observations just outside the
+requested range; metadata records both the requested range and actual centres.
+The original data and their files remain unchanged, and MPM/CPPM still extract
+from the original axes. No normalization or peak picking is performed.
 
-The small shared-axis example below demonstrates Cardinal pixel metadata tags
-without introducing a binning choice for the bundled centroided crop:
+```{r array-roi-spectrum}
+# Inspect the centroided arrays without aligning the analysis dataset.
+arraySpectrum <- aggregateSpectrum(msData, fwhmObj = model,
+    massRange = mass + c(-0.1, 0.1), method = "mean")
+arraySpectrum$metadata$binning
+focusPlot(arraySpectrum, m = mass, fwhmObj = model)
+# Direct aggregation restricts the default bin grid to the displayed focus range.
+focusPlot(msData, m = mass, fwhmObj = model, method = "mean")
+```
+
+For a shared-axis `MSImagingExperiment`, existing feature rows are retained
+without further binning. The small example below demonstrates ROI selection and
+Cardinal pixel metadata tags:
 
 ```{r roi-spectrum}
 roiData <- Cardinal::MSImagingExperiment(
@@ -317,6 +348,9 @@ selections, multiple selected runs and pending processing raise errors.
 centroid status for a stick/line display. Explicitly supplying `method = "sum"`
 or `method = "max"` selects that statistic; `method = "mean"` without restrictions
 summarizes all pixels. Do not combine aggregation options with `pixel`.
+Supplying only `fwhmObj` derives the target widths and retains single-pixel
+plotting. For array aggregation with explicit numeric `fwhm` widths and no model,
+the widths are interpolated locally (constant beyond the supplied targets).
 The returned aggregate is an ordinary numeric mz/intensity list with selection
 metadata; it needs no backing file. Both help pages link to each other and
 provide examples of the standalone and direct plotting workflows.

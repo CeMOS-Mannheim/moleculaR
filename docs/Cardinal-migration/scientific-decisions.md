@@ -705,3 +705,48 @@ Report empty extraction with a clear error before calling probMap. Use readable
 cat signposts for the internal steps, controlled by verbose, and document the
 complete workflow in help, examples and the walkthrough. Preserve frozen
 scientific/API fixtures and test numerical equality with explicit workflows.
+
+## 2026-12-03 -- D039: FWHM-based array diagnostics and spatial IS factor filling
+
+The user authorizes temporary Cardinal binning inside array spectrum diagnostics
+and requires its resolution to come from the supplied FWHM model. Add explicit
+model, bins-per-FWHM, resolution/unit override and mass-range options. Default
+to four bins per FWHM using the smallest predicted relative width over the
+requested range (1,025 probe masses plus available model knots); default units
+are ppm. This is a conservative diagnostic grid, not a recalibration or profile
+reconstruction. Extend the final bin centre to cover an incomplete grid step;
+record the requested and actual grid ranges and retain native half-bin matching.
+Retain aligned feature rows unchanged. Select pixels before
+creating the temporary lazy bin view. focusPlot derives omitted widths from a
+supplied model and limits array aggregation to its displayed mass range. When
+only target widths are supplied, use their local linear FWHM interpolation.
+Keep original arrays, backing files and MPM/CPPM extraction unchanged.
+
+The user explicitly requests nearest-valid-pixel filling of missing IS factors.
+The preserved main/legacy/frozen implementations actually use a median fill;
+the current request is authoritative and supersedes D017's zero-fill policy.
+First compute observed factors, then fill missing/nonpositive IS factors for
+nonzero spectra from the nearest originally observed positive factor in the
+same run, using Euclidean x/y distance. Resolve equal-distance ties by original
+input pixel order. Do not propagate imputed donors or borrow across runs.
+An affected run with no valid donor fails before writing output. Empty/zero
+spectra remain unchanged. Apply the completed factor vector in the write pass,
+and record raw/applied factors, imputation flags and source pixel indices.
+Retain sorted-axis mass matching and the explicit absolute IS tolerance.
+Preserve frozen fixtures and historical reports; test the changed policy
+against independent spatial-neighbour and binning calculations.
+
+## 2026-12-03 -- D040: provisional half-FWHM diagnostic bin spacing
+
+The user proposes FWHM/2 after distinguishing spectral peak width from mass
+accuracy and questioning the unvalidated factor of four. Set binsPerFwhm = 2
+in aggregateSpectrum and focusPlot. This is a provisional diagnostic setting,
+not an empirically established optimum or an estimate of centroid mass error.
+Retain the scalar grid rule: sample the model across the requested range and
+divide its smallest predicted FWHM in the selected units by binsPerFwhm.
+With the default ppm units, the grid therefore has half-FWHM spacing at the
+narrowest modeled relative width; other modeled widths can span more bins.
+Native sum-bin tolerance is half the spacing (one quarter of that FWHM on
+either side of a centre). Explicit binsPerFwhm and binResolution overrides
+remain available. Preserve D039 and its validation reports as historical
+records. Test both the new default and explicit quarter-FWHM aggregation.

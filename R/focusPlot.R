@@ -5,7 +5,8 @@
 #' [aggregateSpectrum()] output, also work. Optionally aggregate an ROI directly.
 #' @param x A Cardinal MSI object or numeric mz/intensity list/data frame.
 #' @param m Positive target mass vector.
-#' @param fwhm Positive widths paired with m, usually from [getFwhm()].
+#' @param fwhm Positive widths paired with m, usually from [getFwhm()]. If NULL,
+#'   derive them from `fwhmObj`. Supply either widths or a model.
 #' @param sigmalim Positive number of standard deviations defining the focus.
 #'   Gaussian overlays span three standard deviations on either side.
 #' @param col Optional colors paired with the target masses.
@@ -13,7 +14,7 @@
 #' @param type Optional base graphics type; default h for centroided Cardinal
 #'   spectra (including aggregates with centroid metadata) and l otherwise.
 #' @param roi,coordinates,subset Optional [aggregateSpectrum()] pixel restrictions.
-#'   Supplying a restriction requests aggregation of an MSImagingExperiment.
+#'   Supplying a restriction requests aggregation of the selected spectra.
 #'   These arguments are named-only and cannot be combined with pixel.
 #' @param method Optional aggregation method: mean, sum or max. Explicitly
 #'   supplying method requests aggregation even without a pixel restriction.
@@ -23,14 +24,15 @@
 #'
 #' @details
 #' With no aggregation options, plot the spectrum selected by pixel, retaining
-#' support for both Cardinal MSI representations. For an MSImagingExperiment,
-#' supply roi, coordinates or subset to plot a mean spectrum over the matching
+#' support for both Cardinal MSI representations. Supply roi, coordinates or
+#' subset to plot a mean spectrum over the matching
 #' pixels. Selection criteria are intersected. Use subset for Cardinal pixelData
 #' tags, such as `subset = region == "tumour"`, or coordinate bounds.
 #'
 #' Explicit `method = "mean"`, `"sum"` or `"max"` also requests aggregation,
-#' using all pixels when no restriction is supplied. Aggregation requires an
-#' MSImagingExperiment; bin/align MSImagingArrays with Cardinal first. Do not
+#' using all pixels when no restriction is supplied. MSImagingArrays are binned
+#' temporarily using the FWHM model or supplied target widths; shared-axis
+#' experiments retain their features. Do not
 #' combine pixel with aggregation options. Empty selections, multiple selected
 #' runs and queued processing follow the errors documented in [aggregateSpectrum()].
 #'
@@ -43,9 +45,19 @@
 #' @return Invisibly, the plotted numeric spectrum and sorted target/width/color
 #'   table. Aggregate metadata are included when present. Without aggregation,
 #'   only one spectrum is retrieved. The original object is not changed.
+#' @param fwhmObj Optional FWHM model, also used to choose array diagnostic bin
+#'   resolution. If only target widths are given, array aggregation uses a local
+#'   linear interpolation of those widths (constant beyond the supplied targets).
+#' @param binsPerFwhm,binResolution,binUnits,massRange Array binning controls passed
+#'   to [aggregateSpectrum()]. Defaults are two bins per FWHM, with model-derived
+#'   ppm resolution. The default array `massRange` is the displayed Gaussian focus
+#'   range, avoiding a full-acquisition bin grid for a zoomed plot. Supplying these
+#'   controls explicitly requests aggregation; supplying only a model does not.
 #' @examples
 #' example <- readExampleData()
 #' focusPlot(example$msData, 788.5447, getFwhm(example$fwhmObj, 788.5447))
+#' # Aggregate the original arrays using temporary FWHM-based diagnostic bins.
+#' focusPlot(example$msData, 788.5447, fwhmObj = example$fwhmObj, method = "mean")
 #'
 #' # A shared-axis experiment with reusable Cardinal region tags.
 #' x <- Cardinal::MSImagingExperiment(
@@ -67,10 +79,18 @@
 #'   [readSingleSpect()] for individual numeric profiles.
 #' @md
 #' @export
-focusPlot <- function(x, m, fwhm, sigmalim = 6, col = NULL, pixel = 1L,
+focusPlot <- function(x, m, fwhm = NULL, sigmalim = 6, col = NULL, pixel = 1L,
                       type = NULL, ..., roi = NULL, coordinates = NULL,
                       subset = NULL, method = c("mean", "sum", "max"),
-                      featureChunkSize = NULL) {
+                      featureChunkSize = NULL, fwhmObj = NULL,
+                      binsPerFwhm = 2, binResolution = NULL,
+                      binUnits = c("ppm", "mz"), massRange = NULL) {
+    if (is.null(fwhm)) {
+        if (is.null(fwhmObj)) {
+            stop("Supply fwhm widths or fwhmObj.")
+        }
+        fwhm <- getFwhm(fwhmObj, m)
+    }
     queries <- .msiBatchQueries(m, fwhm, "Gaussian")
     if (!length(m)) {
         stop("Supply at least one target mass.")
@@ -88,16 +108,35 @@ focusPlot <- function(x, m, fwhm, sigmalim = 6, col = NULL, pixel = 1L,
     grDevices::col2rgb(col)
 
     aggregate <- !is.null(roi) || !is.null(coordinates) || !missing(subset) ||
-        !missing(method) || !is.null(featureChunkSize)
+        !missing(method) || !is.null(featureChunkSize) || !missing(binsPerFwhm) ||
+        !is.null(binResolution) || !missing(binUnits) || !is.null(massRange)
     if (aggregate) {
         if (!missing(pixel)) {
             stop("Choose either pixel or spectrum aggregation options, not both.")
+        }
+        if (methods::is(x, "MSImagingArrays")) {
+            if (is.null(massRange)) {
+                sigma <- queries$fwhm / (2 * sqrt(2 * log(2)))
+                massRange <- range(queries$mz - sigmalim * sigma, queries$mz + sigmalim * sigma)
+                massRange[1] <- max(.Machine$double.eps, massRange[1])
+            }
+            if (is.null(fwhmObj) && is.null(binResolution)) {
+                if (length(unique(queries$mz)) == 1L) {
+                    width <- min(queries$fwhm)
+                    interpolation <- function(mz) rep(width, length(mz))
+                } else {
+                    interpolation <- stats::approxfun(queries$mz, queries$fwhm, rule = 2, ties = min)
+                }
+                fwhmObj <- moleculaR::fwhm(interpolation)
+            }
         }
         # Preserve the unevaluated metadata expression and the caller's scope.
         # The public utility owns both selection and the spectral calculation.
         x <- do.call(aggregateSpectrum, list(
             x = x, method = method, roi = roi, coordinates = coordinates,
-            subset = substitute(subset), featureChunkSize = featureChunkSize
+            subset = substitute(subset), featureChunkSize = featureChunkSize,
+            fwhmObj = fwhmObj, binsPerFwhm = binsPerFwhm,
+            binResolution = binResolution, binUnits = binUnits, massRange = massRange
         ), envir = parent.frame())
     }
     metadata <- if (is.list(x) && is.list(x$metadata)) x$metadata else NULL

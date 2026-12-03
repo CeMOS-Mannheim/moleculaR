@@ -1,0 +1,17 @@
+"file","test","nb","failed","skipped","error","warning","passed"
+"test-aggregateSpectrum.R","shared-axis summaries match independent dense calculations and preserve input",68,0,FALSE,FALSE,0,68
+"test-aggregateSpectrum.R","ROI windows, exact coordinates and metadata expressions intersect in acquisition order",16,0,FALSE,FALSE,0,16
+"test-aggregateSpectrum.R","coordinate matching is exact and shared features are never merged or reordered",4,0,FALSE,FALSE,0,4
+"test-aggregateSpectrum.R","aggregation supports profiles and requires one selected run",7,0,FALSE,FALSE,0,7
+"test-aggregateSpectrum.R","invalid selections and missing array binning models fail with actionable errors",22,0,FALSE,FALSE,0,22
+"test-aggregateSpectrum.R","invalid selected signal is detected before aggregation can hide it",17,0,FALSE,FALSE,0,17
+"test-aggregateSpectrum.R","file-backed summaries match resident data without modifying their source",13,0,FALSE,FALSE,0,13
+"test-aggregateSpectrum.R","focused plots delegate aggregation and preserve metadata and display overrides",15,0,FALSE,FALSE,0,15
+"test-array-diagnostics-and-is.R","array diagnostic statistics sum within bins and include every selected pixel",17,0,FALSE,FALSE,0,17
+"test-array-diagnostics-and-is.R","array bin resolution follows the estimated FWHM model and explicit overrides",17,0,FALSE,FALSE,0,17
+"test-array-diagnostics-and-is.R","array diagnostics validate selected observations and binning controls",24,0,FALSE,FALSE,0,24
+"test-array-diagnostics-and-is.R","file-backed array diagnostics and focused views retain original axes and metadata",10,0,FALSE,FALSE,0,10
+"test-array-diagnostics-and-is.R","IS missing and zero factors borrow spatially nearest original donors within each run",10,0,FALSE,FALSE,0,10
+"test-array-diagnostics-and-is.R","nearest IS donor search agrees with a dense distance oracle and resolves large ties",2,0,FALSE,FALSE,0,2
+"test-array-diagnostics-and-is.R","shared-axis and file-backed IS replacement preserve signals and source files",7,0,FALSE,FALSE,0,7
+"test-public-api.R","public functions remain exported with their Phase 6 signatures",10,0,FALSE,FALSE,0,10

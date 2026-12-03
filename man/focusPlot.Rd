@@ -7,7 +7,7 @@
 focusPlot(
   x,
   m,
-  fwhm,
+  fwhm = NULL,
   sigmalim = 6,
   col = NULL,
   pixel = 1L,
@@ -17,7 +17,12 @@ focusPlot(
   coordinates = NULL,
   subset = NULL,
   method = c("mean", "sum", "max"),
-  featureChunkSize = NULL
+  featureChunkSize = NULL,
+  fwhmObj = NULL,
+  binsPerFwhm = 2,
+  binResolution = NULL,
+  binUnits = c("ppm", "mz"),
+  massRange = NULL
 )
 }
 \arguments{
@@ -25,7 +30,8 @@ focusPlot(
 
 \item{m}{Positive target mass vector.}
 
-\item{fwhm}{Positive widths paired with m, usually from \code{\link[=getFwhm]{getFwhm()}}.}
+\item{fwhm}{Positive widths paired with m, usually from \code{\link[=getFwhm]{getFwhm()}}. If NULL,
+derive them from \code{fwhmObj}. Supply either widths or a model.}
 
 \item{sigmalim}{Positive number of standard deviations defining the focus.
 Gaussian overlays span three standard deviations on either side.}
@@ -40,7 +46,7 @@ spectra (including aggregates with centroid metadata) and l otherwise.}
 \item{...}{Additional arguments to graphics::plot(), such as main or lwd.}
 
 \item{roi, coordinates, subset}{Optional \code{\link[=aggregateSpectrum]{aggregateSpectrum()}} pixel restrictions.
-Supplying a restriction requests aggregation of an MSImagingExperiment.
+Supplying a restriction requests aggregation of the selected spectra.
 These arguments are named-only and cannot be combined with pixel.}
 
 \item{method}{Optional aggregation method: mean, sum or max. Explicitly
@@ -48,6 +54,16 @@ supplying method requests aggregation even without a pixel restriction.}
 
 \item{featureChunkSize}{Optional feature rows per aggregate block; see
 \code{\link[=aggregateSpectrum]{aggregateSpectrum()}}. These options leave single-pixel plotting unchanged.}
+
+\item{fwhmObj}{Optional FWHM model, also used to choose array diagnostic bin
+resolution. If only target widths are given, array aggregation uses a local
+linear interpolation of those widths (constant beyond the supplied targets).}
+
+\item{binsPerFwhm, binResolution, binUnits, massRange}{Array binning controls passed
+to \code{\link[=aggregateSpectrum]{aggregateSpectrum()}}. Defaults are two bins per FWHM, with model-derived
+ppm resolution. The default array \code{massRange} is the displayed Gaussian focus
+range, avoiding a full-acquisition bin grid for a zoomed plot. Supplying these
+controls explicitly requests aggregation; supplying only a model does not.}
 }
 \value{
 Invisibly, the plotted numeric spectrum and sorted target/width/color
@@ -61,14 +77,15 @@ Numeric mz/intensity lists, including \code{\link[=readSingleSpect]{readSingleSp
 }
 \details{
 With no aggregation options, plot the spectrum selected by pixel, retaining
-support for both Cardinal MSI representations. For an MSImagingExperiment,
-supply roi, coordinates or subset to plot a mean spectrum over the matching
+support for both Cardinal MSI representations. Supply roi, coordinates or
+subset to plot a mean spectrum over the matching
 pixels. Selection criteria are intersected. Use subset for Cardinal pixelData
 tags, such as \code{subset = region == "tumour"}, or coordinate bounds.
 
 Explicit \code{method = "mean"}, \code{"sum"} or \code{"max"} also requests aggregation,
-using all pixels when no restriction is supplied. Aggregation requires an
-MSImagingExperiment; bin/align MSImagingArrays with Cardinal first. Do not
+using all pixels when no restriction is supplied. MSImagingArrays are binned
+temporarily using the FWHM model or supplied target widths; shared-axis
+experiments retain their features. Do not
 combine pixel with aggregation options. Empty selections, multiple selected
 runs and queued processing follow the errors documented in \code{\link[=aggregateSpectrum]{aggregateSpectrum()}}.
 
@@ -81,6 +98,8 @@ An explicit type always overrides the default inferred from centroid status.
 \examples{
 example <- readExampleData()
 focusPlot(example$msData, 788.5447, getFwhm(example$fwhmObj, 788.5447))
+# Aggregate the original arrays using temporary FWHM-based diagnostic bins.
+focusPlot(example$msData, 788.5447, fwhmObj = example$fwhmObj, method = "mean")
 
 # A shared-axis experiment with reusable Cardinal region tags.
 x <- Cardinal::MSImagingExperiment(

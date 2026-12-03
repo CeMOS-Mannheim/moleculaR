@@ -1,12 +1,13 @@
 #' Aggregate spectra over a region of interest
 #'
 #' Compute a mean, sum or maximum spectrum from selected acquired pixels of a
-#' shared-axis Cardinal experiment. The result can be passed to [focusPlot()]
+#' Cardinal dataset. Individual-axis arrays use a temporary diagnostic bin grid;
+#' shared-axis experiments retain their existing features. The result can be passed to [focusPlot()]
 #' or used independently for comparison, export and other spectral workflows.
 #'
-#' @param x A Cardinal MSImagingExperiment with completed processing. Both
-#'   centroided and profile data are supported. MSImagingArrays must first be
-#'   binned/aligned with Cardinal to produce an MSImagingExperiment.
+#' @param x A Cardinal MSImagingArrays or MSImagingExperiment with completed
+#'   processing. Both centroided and profile data are supported. Array binning
+#'   summarizes stored observations; it does not reconstruct a profile signal.
 #' @param method Summary across selected pixels: mean, sum or max.
 #' @param roi Optional spatstat owin. Select acquired pixel centres inside it,
 #'   respecting holes and disconnected regions.
@@ -21,6 +22,25 @@
 #'   uses the same byte-budget calculation as [filterPeaks()] for the selected
 #'   pixels. Statistics are computed serially through Cardinal/matter.
 #' @param verbose Logical; show feature-block progress.
+#' @param fwhmObj FWHM model for array binning, normally from [estimateFwhm()]
+#'   or [useDefaultFwhm()]. Required for arrays unless `binResolution` is supplied.
+#' @param binsPerFwhm Positive number of diagnostic bins per modeled FWHM,
+#'   default two (half-FWHM spacing). This is a provisional display/aggregation
+#'   choice. FWHM describes peak width and does not estimate mass accuracy.
+#' @param binResolution Optional positive explicit Cardinal bin resolution,
+#'   in `binUnits`. If supplied, it overrides model-based resolution.
+#' @param binUnits `"ppm"` (default) or `"mz"` (absolute Da). The model-derived
+#'   resolution is the smallest predicted FWHM in these units divided by
+#'   `binsPerFwhm`, evaluated over 1,025 equally spaced masses in `massRange`
+#'   plus model knots within that range. A uniform ppm grid therefore changes
+#'   its absolute bin width with mass. Binning controls apply only to arrays.
+#' @param massRange Optional positive increasing pair of masses for the array
+#'   diagnostic view. Defaults to the range across all selected spectra, not just
+#'   the first spectrum. Restrict it for focused diagnostics. The grid starts at
+#'   its lower bound and extends to the first centre at or above its upper bound
+#'   so an incomplete final step cannot drop the last observations. Matching uses
+#'   Cardinal's half-bin tolerance, which may include observations just outside
+#'   the requested range. Results record both requested and actual grid ranges.
 #'
 #' @details
 #' All supplied selection criteria are intersected. With no criteria, all pixels
@@ -28,9 +48,12 @@
 #' error; restrict the run using subset or native Cardinal indexing. As with
 #' other spatial utilities, select a single z plane before using this function.
 #'
-#' The shared feature order and duplicate masses are retained. The mean includes
-#' zero signal and divides by the full selected pixel count. No normalization,
-#' mass matching, binning, interpolation or peak picking is performed. Selected
+#' For experiments, shared feature order and duplicate masses are retained.
+#' For arrays, select the pixels first and call [Cardinal::bin()] with `method =
+#' "sum"` to create a temporary lazy view. Each bin sums the observed intensities
+#' in each selected spectrum before the requested cross-pixel statistic is taken.
+#' The mean includes zero signal and divides by the full selected pixel count.
+#' No normalization, peak picking or modification of the original data occurs. Selected
 #' intensities must be finite and non-negative, and at least one feature must
 #' exist. Complete any queued processing with Cardinal::process() beforehand.
 #'
@@ -42,7 +65,9 @@
 #' @return A list with numeric mz and intensity vectors and a metadata list
 #'   containing method, nPixels, acquisition-order pixel indices, run,
 #'   centroided status, and selection criteria. No backing file is required for
-#'   the returned spectrum. [focusPlot()] uses centroided status to choose its
+#'   the returned spectrum. Array results also record `metadata$binning`, including
+#'   resolution, units, mass range and the model/override source. No bins are added
+#'   to an already shared-axis input. [focusPlot()] uses centroided status to choose its
 #'   default stick or line display.
 #'
 #' @examples
@@ -59,6 +84,10 @@
 #' window <- spatstat.geom::owin(c(0.5, 2.5), c(0.5, 1.5))
 #' aggregateSpectrum(x, method = "sum", roi = window)
 #' aggregateSpectrum(x, method = "max", coordinates = data.frame(x = 1, y = 1))
+#' # Non-unified centroided arrays: temporary bins from the fitted FWHM model.
+#' example <- readExampleData()
+#' aggregateSpectrum(example$msData, fwhmObj = example$fwhmObj,
+#'                   massRange = c(788.5, 788.6))
 #'
 #' @seealso [focusPlot()], [readMsi()], [normalizeIntensity()],
 #'   [Cardinal::bin()], [Cardinal::peakAlign()]
@@ -66,10 +95,9 @@
 #' @export
 aggregateSpectrum <- function(x, method = c("mean", "sum", "max"), roi = NULL,
                               coordinates = NULL, subset = NULL,
-                              featureChunkSize = NULL, verbose = FALSE) {
-    if (!methods::is(x, "MSImagingExperiment")) {
-        stop("aggregateSpectrum requires an MSImagingExperiment. Bin/align MSImagingArrays with Cardinal to produce a shared-axis MSImagingExperiment first.")
-    }
+                              featureChunkSize = NULL, verbose = FALSE,
+                              fwhmObj = NULL, binsPerFwhm = 2, binResolution = NULL,
+                              binUnits = c("ppm", "mz"), massRange = NULL) {
     .msiCheckProcessing(x)
     method <- match.arg(method)
     if (!is.logical(verbose) || length(verbose) != 1L || is.na(verbose)) {
@@ -81,6 +109,15 @@ aggregateSpectrum <- function(x, method = c("mean", "sum", "max"), roi = NULL,
     runs <- unique(.msiRun(x)[pixels])
     if (length(runs) != 1L) {
         stop("Select a single run using subset or native Cardinal indexing before aggregating spectra.")
+    }
+    binning <- NULL
+    originalPixels <- pixels
+    if (methods::is(x, "MSImagingArrays")) {
+        prepared <- .spectrumArrayBins(.msiSelectPixels(x, pixels), fwhmObj,
+            binsPerFwhm, binResolution, binUnits, massRange)
+        x <- prepared$data
+        binning <- prepared$metadata
+        pixels <- seq_along(pixels)
     }
     masses <- as.numeric(Cardinal::mz(x))
     .msiValidateMasses(masses)
@@ -113,14 +150,89 @@ aggregateSpectrum <- function(x, method = c("mean", "sum", "max"), roi = NULL,
         }
     }
 
+    metadata <- list(
+        method = method, nPixels = length(originalPixels), pixels = originalPixels,
+        run = runs, centroided = ProtGenerics::centroided(x),
+        selection = selection[c("roi", "coordinates", "subset")]
+    )
+    if (!is.null(binning)) {
+        metadata$binning <- binning
+    }
     list(
         mz = masses, intensity = intensity,
-        metadata = list(
-            method = method, nPixels = length(pixels), pixels = pixels,
-            run = runs, centroided = ProtGenerics::centroided(x),
-            selection = selection[c("roi", "coordinates", "subset")]
-        )
+        metadata = metadata
     )
+}
+
+# Build a lazy binned view only for the selected array spectra. Validate original
+# observations before native summation could conceal invalid intensities.
+.spectrumArrayBins <- function(x, model, binsPerFwhm, resolution, units, massRange) {
+    units <- match.arg(units, c("ppm", "mz"))
+    if (!is.numeric(binsPerFwhm) || length(binsPerFwhm) != 1L ||
+        !is.finite(binsPerFwhm) || binsPerFwhm <= 0) {
+        stop("binsPerFwhm must be a positive finite number.")
+    }
+    if (is.null(resolution) && !inherits(model, "fwhm")) {
+        stop("Array aggregation requires fwhmObj or an explicit binResolution; no instrument model is assumed.")
+    }
+    measured <- c(Inf, -Inf)
+    for (i in seq_len(.msiNumberOfPixels(x))) {
+        spectrum <- .msiSpectrumVectors(x, i)
+        .msiValidateMasses(spectrum$mz)
+        .msiValidateIntensities(spectrum$intensity, spectrum$mz)
+        if (length(spectrum$mz)) {
+            measured <- c(min(measured[1], spectrum$mz), max(measured[2], spectrum$mz))
+        }
+    }
+    if (any(!is.finite(measured))) {
+        stop("At least one observed mass is required to aggregate array spectra.")
+    }
+    if (is.null(massRange)) {
+        massRange <- measured
+    }
+    if (!is.numeric(massRange) || length(massRange) != 2L ||
+        any(!is.finite(massRange)) || any(massRange <= 0) || massRange[1] > massRange[2]) {
+        stop("massRange must be two positive finite masses in increasing order.")
+    }
+    source <- "explicit binResolution"
+    probes <- numeric()
+    if (is.null(resolution)) {
+        probes <- seq(massRange[1], massRange[2], length.out = 1025L)
+        knots <- model$peaks
+        if (is.numeric(knots)) {
+            probes <- sort(unique(c(probes, knots[is.finite(knots) & knots >= massRange[1] & knots <= massRange[2]])))
+        }
+        widths <- getFwhm(model, probes)
+        if (!is.numeric(widths) || length(widths) != length(probes) ||
+            any(!is.finite(widths)) || any(widths <= 0)) {
+            stop("fwhmObj must predict one positive finite FWHM for every diagnostic probe mass.")
+        }
+        resolution <- min(if (units == "ppm") widths / probes * 1e6 else widths) / binsPerFwhm
+        source <- "minimum modeled FWHM over diagnostic probes / binsPerFwhm"
+    }
+    if (!is.numeric(resolution) || length(resolution) != 1L ||
+        !is.finite(resolution) || resolution <= 0) {
+        stop("binResolution must be a positive finite number.")
+    }
+    # Native seq() stops below an upper bound that is not an exact grid step.
+    # Include the next centre, then trim any unneeded terminal bin. This also
+    # anchors single-mass data at a centre rather than a shared half-bin edge.
+    width <- if (units == "ppm") massRange[2] * resolution * 1e-6 else resolution
+    paddedRange <- c(massRange[1], massRange[2] + width)
+    if (!is.finite(paddedRange[2]) || paddedRange[2] <= massRange[2]) {
+        stop("The diagnostic bin width cannot define a finite representable mass range.")
+    }
+    result <- Cardinal::bin(x, resolution = resolution, units = units,
+                            mass.range = paddedRange, method = "sum", verbose = FALSE)
+    centres <- as.numeric(Cardinal::mz(result))
+    last <- which(centres >= massRange[2])[1L]
+    if (is.na(last)) {
+        last <- length(centres)
+    }
+    result <- result[seq_len(last), , drop = FALSE]
+    list(data = result, metadata = list(resolution = resolution, units = units,
+        binsPerFwhm = binsPerFwhm, massRange = massRange, source = source,
+        gridRange = range(Cardinal::mz(result)), withinSpectrum = "sum", probes = length(probes)))
 }
 
 # Resolve all restrictions against acquisition-order pixel metadata. Coordinate

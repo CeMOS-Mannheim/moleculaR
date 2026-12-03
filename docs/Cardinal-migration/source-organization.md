@@ -113,10 +113,18 @@ and platform work remains separate.
 
 ## Subsequent public utilities
 
-`R/aggregateSpectrum.R` owns the shared-axis ROI spectrum utility and its private
-pixel-selection helper. `focusPlot` delegates its named-only aggregation options
+`R/aggregateSpectrum.R` owns the ROI spectrum utility, its private pixel-selection
+helper and temporary FWHM-derived array binning. Shared-axis rows are retained;
+arrays use a selected-pixel lazy Cardinal sum-bin view. `focusPlot` delegates its named-only aggregation options
 to that public function; both help pages describe and link to the other workflow.
 The feature-block helper accepts a selected pixel count to avoid a whole-matrix
 subset before bounded reads. Original callers retain the same default budget.
 The Phase 6 API fixture remains frozen; its compatibility test separately records
-the new export and named-only plotting options while preserving original args.
+the new export and named-only plotting options. Its original positional calling
+convention is retained; fwhm may now be omitted when fwhmObj supplies the widths.
+
+`R/normalizeIntensity.R` computes IS factors before writing any output. Its
+private spatial helper resolves missing/zero IS factors from original positive
+donors within each run using compiled nearest-neighbour searches, expanding only
+for distance ties. The write pass applies the completed vector and records raw
+factors, applied factors, donor input indices and replacement flags.

@@ -8,9 +8,10 @@ test_that("public functions remain exported with their Phase 6 signatures", {
     expect_true(all(vapply(functions, is.function, logical(1))))
 
     signatures <- setNames(lapply(functions, formals), names(contract))
-    # ROI plotting adds named-only options after ..., preserving every original
-    # argument/default and the original positional calling convention.
-    expect_identical(as.pairlist(signatures$focusPlot[names(contract$focusPlot)]), contract$focusPlot)
+    # Model-based widths may now be omitted; other positional arguments remain.
+    expectedFocus <- contract$focusPlot
+    expectedFocus["fwhm"] <- list(NULL)
+    expect_identical(as.pairlist(signatures$focusPlot[names(contract$focusPlot)]), as.pairlist(expectedFocus))
     expect_identical(names(signatures$focusPlot)[seq_along(contract$focusPlot)], names(contract$focusPlot))
     # The SwissLipids loader now defaults to the dated bundled snapshot, while
     # retaining the original path argument for explicit raw/historical input.

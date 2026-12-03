@@ -1,0 +1,97 @@
+"file","test","nb","failed","skipped","error","warning","passed"
+"test-aggregateSpectrum.R","shared-axis summaries match independent dense calculations and preserve input",68,0,FALSE,FALSE,0,68
+"test-aggregateSpectrum.R","ROI windows, exact coordinates and metadata expressions intersect in acquisition order",16,0,FALSE,FALSE,0,16
+"test-aggregateSpectrum.R","coordinate matching is exact and shared features are never merged or reordered",4,0,FALSE,FALSE,0,4
+"test-aggregateSpectrum.R","aggregation supports profiles and requires one selected run",7,0,FALSE,FALSE,0,7
+"test-aggregateSpectrum.R","invalid selections and missing array binning models fail with actionable errors",22,0,FALSE,FALSE,0,22
+"test-aggregateSpectrum.R","invalid selected signal is detected before aggregation can hide it",17,0,FALSE,FALSE,0,17
+"test-aggregateSpectrum.R","file-backed summaries match resident data without modifying their source",13,0,FALSE,FALSE,0,13
+"test-aggregateSpectrum.R","focused plots delegate aggregation and preserve metadata and display overrides",15,0,FALSE,FALSE,0,15
+"test-array-diagnostics-and-is.R","array diagnostic statistics sum within bins and include every selected pixel",17,0,FALSE,FALSE,0,17
+"test-array-diagnostics-and-is.R","array bin resolution follows the estimated FWHM model and explicit overrides",11,0,FALSE,FALSE,0,11
+"test-array-diagnostics-and-is.R","array diagnostics validate selected observations and binning controls",24,0,FALSE,FALSE,0,24
+"test-array-diagnostics-and-is.R","file-backed array diagnostics and focused views retain original axes and metadata",8,0,FALSE,FALSE,0,8
+"test-array-diagnostics-and-is.R","IS missing and zero factors borrow spatially nearest original donors within each run",10,0,FALSE,FALSE,0,10
+"test-array-diagnostics-and-is.R","nearest IS donor search agrees with a dense distance oracle and resolves large ties",2,0,FALSE,FALSE,0,2
+"test-array-diagnostics-and-is.R","shared-axis and file-backed IS replacement preserve signals and source files",7,0,FALSE,FALSE,0,7
+"test-cardinal-batch.R","chunked sparse extraction equals independent single queries",52,0,FALSE,FALSE,0,52
+"test-cardinal-batch.R","batch boundaries, empty spectra and numeric validation preserve single semantics",33,0,FALSE,FALSE,0,33
+"test-cardinal-batch.R","public batch output retains target order, duplicates, confirmations and acquired domain",29,0,FALSE,FALSE,0,29
+"test-cardinal-batch.R","lipid queries use one engine while preserving adduct and database metadata",46,0,FALSE,FALSE,0,46
+"test-cardinal-batch.R","file-backed chunks and batch-derived probability maps match single searches",12,0,FALSE,FALSE,0,12
+"test-cardinal-batch.R","optional cache reuses only equivalent spectra, queries and processing states",9,0,FALSE,FALSE,0,9
+"test-cardinal-batch.R","a batch reads each spectrum once and cache hits perform no spectral reads",6,0,FALSE,FALSE,0,6
+"test-cardinal-batch.R","Snow workers agree with serial extraction and respect backend ownership",13,0,FALSE,FALSE,0,13
+"test-cardinal-batch.R","batch requires native input and default chunk configuration remains usable",5,0,FALSE,FALSE,0,5
+"test-cardinal-batch.R","cache hits refresh lipid labels and confirmation without re-reading spectra",5,0,FALSE,FALSE,0,5
+"test-cardinal-extraction.R","all aggregations follow hand-calculated spectra in pixel order",12,0,FALSE,FALSE,0,12
+"test-cardinal-extraction.R","inclusive boundaries, duplicate and unsorted peaks are explicit",8,0,FALSE,FALSE,0,8
+"test-cardinal-extraction.R","invalid targets and retrieved spectral values fail clearly",31,0,FALSE,FALSE,0,31
+"test-cardinal-extraction.R","Cardinal metadata, coordinates, run selection and processing stay valid",34,0,FALSE,FALSE,0,34
+"test-cardinal-extraction.R","annotation matching uses absolute tolerance with deterministic ties",24,0,FALSE,FALSE,0,24
+"test-cardinal-import.R","processed and continuous imzML pairs support both memory modes",34,0,FALSE,FALSE,0,34
+"test-cardinal-import.R","processed profile input is imported without assuming centroid status",2,0,FALSE,FALSE,0,2
+"test-cardinal-import.R","multi-run import supports exact run selection without mixing coordinates",4,0,FALSE,FALSE,0,4
+"test-cardinal-import.R","invalid paths, missing binaries, corrupt files and options fail",14,0,FALSE,FALSE,0,14
+"test-cardinal-legacy-spatial.R","equivalent spectra reproduce the fixed legacy extraction reference",65,0,FALSE,FALSE,0,65
+"test-cardinal-legacy-spatial.R","matrix interchange is explicit and native extraction remains authoritative",2,0,FALSE,FALSE,0,2
+"test-cardinal-legacy-spatial.R","unaligned observed-peak means differ by the documented denominator",3,0,FALSE,FALSE,0,3
+"test-cardinal-legacy-spatial.R","strict mass windows quantify the nearest-index boundary difference",3,0,FALSE,FALSE,0,3
+"test-cardinal-legacy-spatial.R","unchanged probMap reproduces seeded legacy densities and classifications",26,0,FALSE,FALSE,0,26
+"test-cardinal-preprocessing.R","FTICR calibration is numeric and preserves knots, defaults and extrapolation",5,0,FALSE,FALSE,0,5
+"test-cardinal-preprocessing.R","single-spectrum TSV input is numeric, validated and independent of MALDIquant",15,0,FALSE,FALSE,0,15
+"test-cardinal-preprocessing.R","numeric half-height widths reproduce frozen legacy calculations",12,0,FALSE,FALSE,0,12
+"test-cardinal-preprocessing.R","Cardinal profile picking and native precomputed widths support both representations",19,0,FALSE,FALSE,0,19
+"test-cardinal-preprocessing.R","native TIC and RMS use Cardinal scaling and can request division-only results",30,0,FALSE,FALSE,0,30
+"test-cardinal-preprocessing.R","reference normalization replaces unusable standards within explicit tolerance",5,0,FALSE,FALSE,0,5
+"test-cardinal-preprocessing.R","median and aligned fold-change workers preserve documented observed/zero semantics",13,0,FALSE,FALSE,0,13
+"test-cardinal-preprocessing.R","normalization validates queues and output, keeps zero spectra, and preserves source files",15,0,FALSE,FALSE,0,15
+"test-cardinal-preprocessing.R","frequency filtering counts positive pixels inclusively and preserves metadata",22,0,FALSE,FALSE,0,22
+"test-cardinal-preprocessing.R","native preprocessing reaches seeded maps without MALDIquant algorithms",7,0,FALSE,FALSE,0,7
+"test-cardinal-preprocessing.R","native preprocessing workers preserve library environment and backend ownership",6,0,FALSE,FALSE,0,6
+"test-cardinal-preprocessing.R","Cardinal byte budgets remain distinct from record counts",6,0,FALSE,FALSE,0,6
+"test-cardinal-shiny.R","Shiny uploads, auxiliary files and cleanup are owned and bounded",14,0,FALSE,FALSE,0,14
+"test-cardinal-shiny.R","Shiny input parsing and mass bounds do not construct a global intensity representation",16,0,FALSE,FALSE,0,16
+"test-cardinal-shiny.R","Shiny initialization keeps file-backed data and rereads the original for normalization",17,0,FALSE,FALSE,0,17
+"test-cardinal-shiny.R","Shiny rejects unsupported MSI and validates run, ROI and profile model separately",21,0,FALSE,FALSE,0,21
+"test-cardinal-shiny.R","Shiny maps match direct native APIs and downloads remain portable",32,0,FALSE,FALSE,0,32
+"test-cardinal-shiny.R","Shiny uses fixed bandwidth by default and estimates only on request",7,0,FALSE,FALSE,0,7
+"test-cardinal-shiny.R","Shiny lipid groups preserve annotations and explicit standardization errors",15,0,FALSE,FALSE,0,15
+"test-cardinal-shiny.R","Shiny session actions invalidate correctly and close only owned files",31,0,FALSE,FALSE,0,31
+"test-cardinal-shiny.R","both Shiny interfaces use namespaced native workflows and validate launch choices",17,0,FALSE,FALSE,0,17
+"test-cardinal-utilities.R","public utilities remain discoverable without legacy spectral dependencies",13,0,FALSE,FALSE,0,13
+"test-cardinal-utilities.R","focused plots read one spectrum and preserve target-width-color pairing",20,0,FALSE,FALSE,0,20
+"test-cardinal-utilities.R","Gaussian SVG export uses a public standard device and restores the caller device",3,0,FALSE,FALSE,0,3
+"test-cardinal-utilities.R","sparse export retains feature orientation, duplicates, zeros and metadata",7,0,FALSE,FALSE,0,7
+"test-cardinal-utilities.R","mass selection streams strict intervals and retains empty acquired pixels",15,0,FALSE,FALSE,0,15
+"test-cardinal-utilities.R","all noise methods reproduce saved aligned legacy references and retain native metadata",86,0,FALSE,FALSE,0,86
+"test-cardinal-utilities.R","unaligned noise inserts theoretical peaks and derived files never overwrite inputs",7,0,FALSE,FALSE,0,7
+"test-cardinal-utilities.R","an interrupted derived writer removes only its newly owned files",3,0,FALSE,FALSE,0,3
+"test-cardinal-utilities.R","example regeneration exports a portable native pair and refuses existing files",9,0,FALSE,FALSE,0,9
+"test-loadSwissDB.R","the bundled December snapshot is the explicit-path-compatible default",13,0,FALSE,FALSE,0,13
+"test-loadSwissDB.R","Species filtering, aliases, prefixes and adduct headers produce usable metadata",15,0,FALSE,FALSE,0,15
+"test-loadSwissDB.R","prepared and compressed tables reload without duplicating derived fields",5,0,FALSE,FALSE,0,5
+"test-loadSwissDB.R","discarded invalid text cannot truncate later Species records",4,0,FALSE,FALSE,0,4
+"test-loadSwissDB.R","malformed headers, unsupported shorthand and conflicting aliases fail explicitly",11,0,FALSE,FALSE,0,11
+"test-loadSwissDB.R","the old source and cached reference remain readable with quantified grouping differences",23,0,FALSE,FALSE,0,23
+"test-loadSwissDB.R","lipid organization and live example defaults use the current canonical table",6,0,FALSE,FALSE,0,6
+"test-map-workflows.R","MPM reproduces explicit single extraction and mapping for both native representations",6,0,FALSE,FALSE,0,6
+"test-map-workflows.R","MPM forwards extraction metadata, confirmation and mapping controls",3,0,FALSE,FALSE,0,3
+"test-map-workflows.R","CPPM defaults deduplicate then standardize before collective mapping",6,0,FALSE,FALSE,0,6
+"test-map-workflows.R","CPPM can preserve raw intensities, duplicates and partially undetected panels",3,0,FALSE,FALSE,0,3
+"test-map-workflows.R","workflow forwarding retains explicit automatic and fixed bandwidth semantics",6,0,FALSE,FALSE,0,6
+"test-map-workflows.R","CPPM lipid queries preserve retained metadata and optional repeated annotations",4,0,FALSE,FALSE,0,4
+"test-map-workflows.R","CPPM reuses backed extraction caches without retaining standardized values in them",4,0,FALSE,FALSE,0,4
+"test-map-workflows.R","workflows reject empty queries and invalid options before attempting a map",29,0,FALSE,FALSE,0,29
+"test-map-workflows.R","standardization errors identify constant and singleton analytes and allow opt-out",4,0,FALSE,FALSE,0,4
+"test-map-workflows.R","workflow cat signposts describe enabled and disabled steps and can be silenced",6,0,FALSE,FALSE,0,6
+"test-plot-molProbMap.R","the default detailed view renders all panels and accepts palette overrides",2,0,FALSE,FALSE,0,2
+"test-probMap-bandwidth.R","the default map is exactly the explicit fixed-bandwidth map",3,0,FALSE,FALSE,0,3
+"test-probMap-bandwidth.R","automatic bandwidth requests preserve the existing scientific methods",5,0,FALSE,FALSE,0,5
+"test-probMap-bandwidth.R","custom bandwidth candidates and diagnostics reach the selector",7,0,FALSE,FALSE,0,7
+"test-probMap-bandwidth.R","invalid bandwidths fail before creating a random null model",16,0,FALSE,FALSE,0,16
+"test-public-api.R","public functions remain exported with their Phase 6 signatures",10,0,FALSE,FALSE,0,10
+"test-spatstat-namespaces.R","the package namespace contains no dynamic spatstat copies",9,0,FALSE,FALSE,0,9
+"test-spatstat-namespaces.R","spatial combination, image conversion, and expression evaluation work",11,0,FALSE,FALSE,0,11
+"test-spatstat-namespaces.R","all simulation shapes resolve their geometry explicitly",7,0,FALSE,FALSE,0,7
+"test-spatstat-namespaces.R","plotting and smoothing do not rely on attached spatial packages",3,0,FALSE,FALSE,0,3

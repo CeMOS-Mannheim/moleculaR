@@ -24,12 +24,25 @@
 #' @param verbose Logical; show native processing progress.
 #'
 #' @details
-#' Native TIC, RMS and reference scaling use the same exported matter rescaling
-#' functions as Cardinal. Empty/all-zero spectra remain zero. Non-finite inputs
-#' and undefined nonzero-spectrum factors raise errors. IS uses the nearest
-#' reference within tol on a sorted mass axis; absent/zero standards yield zero
-#' spectra, following Cardinal's zero-reference policy. It does not apply the
-#' legacy median imputation. Default TIC/RMS scales differ from legacy values.
+#' Native TIC and RMS use Cardinal/matter rescaling. Empty/all-zero spectra
+#' remain zero. Non-finite inputs and undefined nonzero-spectrum factors raise
+#' errors. Default TIC/RMS scales differ from legacy values.
+#'
+#' IS first matches the nearest mass within the absolute `tol` on each sorted
+#' mass axis and computes all pixel divisors. For a nonzero spectrum whose IS
+#' is absent or zero, borrow the divisor from the spatially nearest pixel with
+#' an originally observed positive IS in the same run. Distance is Euclidean
+#' in the supplied x/y coordinate units; equal-distance ties keep the earliest
+#' input pixel. Imputed values never serve as donors. If an affected run has no
+#' valid donor, stop before creating an output file. Divide each spectrum by
+#' its completed divisor (`IS intensity / scale`); do not zero the spectrum.
+#' This replaces the earlier native zero-fill policy. No median fill is used.
+#'
+#' For IS, pixelData records `moleculaRISRawFactor`, `moleculaRISFactorImputed`
+#' and `moleculaRISSourcePixel`, alongside the applied
+#' `moleculaRNormalizationFactor`. Source indices refer to input acquisition
+#' order, not a pixel name. Valid donors refer to themselves. Empty/zero spectra
+#' have applied divisor one and source NA because no division is needed.
 #' Factors are recorded in pixelData and completed processing in Cardinal history.
 #' Existing queued preprocessing must be processed explicitly before this call.
 #'
@@ -111,6 +124,17 @@ normalizeIntensity <- function(x, method, meanMethod = "mean", mz = NULL, tol = 
         BPPARAM = backend, verbose = FALSE
     )
     factors <- matrix(as.numeric(factors), nrow = 2)
+    rawFactors <- factors[1, ]
+    imputation <- if (method == "IS") {
+        .msiFillISFactors(x, rawFactors, factors[2, ] > 0)
+    }
+    if (method == "IS") {
+        factors[1, ] <- imputation$factor
+        if (verbose) {
+            cat("IS normalization: borrowed ", sum(imputation$imputed),
+                " factor(s) from nearest valid pixels within each run.\n", sep = "")
+        }
+    }
 
     # Direct native backing avoids Cardinal 3.14/matter recursion when process()
     # combines thousands of separately backed results. Only one retrieved
@@ -153,7 +177,7 @@ normalizeIntensity <- function(x, method, meanMethod = "mean", mz = NULL, tol = 
         spectrum <- .msiSpectrumVectors(x, pixel)
         value <- .msiNormalizeSpectrum(
             spectrum$intensity, spectrum$mz, method,
-            reference, mz, tol, zeroAsMissing, scale
+            reference, mz, tol, zeroAsMissing, scale, factor = factors[1, pixel]
         )
         if (arrays) {
             destination[[pixel]] <- value
@@ -167,11 +191,18 @@ normalizeIntensity <- function(x, method, meanMethod = "mean", mz = NULL, tol = 
     result <- x
     Cardinal::intensity(result) <- destination
     Cardinal::pixelData(result)$moleculaRNormalizationFactor <- factors[1, ]
+    if (method == "IS") {
+        Cardinal::pixelData(result)$moleculaRISRawFactor <- rawFactors
+        Cardinal::pixelData(result)$moleculaRISFactorImputed <- imputation$imputed
+        Cardinal::pixelData(result)$moleculaRISSourcePixel <- imputation$source
+    }
     result <- .msiRecordProcessing(
         result, "moleculaR intensity normalization",
         list(
             method = method, scale = scale, meanMethod = meanMethod,
             zeroAsMissing = zeroAsMissing, mz = mz, tol = tol,
+            missingIS = if (method == "IS") "nearest observed positive factor within run; Euclidean x/y; first input pixel breaks ties" else NULL,
+            imputedFactors = if (method == "IS") sum(imputation$imputed) else NULL,
             implementation = "Cardinal/matter rescaling; streamed native intensity backing"
         )
     )
@@ -214,7 +245,7 @@ normalizeIntensity <- function(x, method, meanMethod = "mean", mz = NULL, tol = 
 }
 
 # Scalar factor plus whether the acquired spectrum has positive signal. Raw
-# missing/zero standard factors are retained for provenance, not imputed.
+# missing/zero standard factors are retained for the spatial filling pass.
 .msiNormalizationFactor <- function(intensity, mz, method, reference, standard, tolerance,
                                     zeroAsMissing, scale) {
     # Resolve helpers explicitly so serialized Snow workers use this namespace.
@@ -258,17 +289,24 @@ normalizeIntensity <- function(x, method, meanMethod = "mean", mz = NULL, tol = 
     if (method != "IS" && positive && (!is.finite(factor) || factor <= 0)) {
         stop("Normalization factor is undefined or non-positive for a nonzero spectrum.")
     }
-    c(factor = if (positive) {
+    c(factor = if (positive || method == "IS") {
         unname(factor / scale)
     } else {
         1
     }, positive = as.numeric(positive))
 }
 
-# Apply Cardinal/matter scaling to one spectrum. Keep empty spectra unchanged;
-# an absent or zero internal standard produces zeros rather than imputation.
+# Apply the completed IS factor vector, or the existing per-spectrum methods.
 .msiNormalizeSpectrum <- function(intensity, mz, method, reference, standard, tolerance,
-                                  zeroAsMissing, scale) {
+                                  zeroAsMissing, scale, factor = NULL) {
+    if (method == "IS") {
+        if (length(factor) != 1L || !is.finite(factor) || factor <= 0) {
+            stop("IS normalization requires a resolved positive finite factor.")
+        }
+        value <- intensity / factor
+        .msiValidateIntensities(value, mz)
+        return(as.numeric(value))
+    }
     summary <- .msiNormalizationFactor(
         intensity, mz, method, reference, standard,
         tolerance, zeroAsMissing, scale
@@ -279,15 +317,65 @@ normalizeIntensity <- function(x, method, meanMethod = "mean", mz = NULL, tol = 
     value <- switch(method,
         TIC = matter::rescale_sum(intensity, scale = scale),
         RMS = matter::rescale_rms(intensity, scale = scale),
-        IS = {
-            if (is.na(summary["factor"]) || summary["factor"] == 0) {
-                rep.int(0, length(intensity))
-            } else {
-                matter::rescale_ref(intensity, ref = standard, scale = scale, domain = mz)
-            }
-        },
         intensity / summary["factor"]
     )
     .msiValidateIntensities(value, mz)
     as.numeric(value)
+}
+
+# Resolve IS divisors before any output is written. Only original observations
+# are donors, and different runs are separate spatial domains.
+.msiFillISFactors <- function(x, raw, positive) {
+    coordinates <- .msiCoordinates(x)
+    runs <- .msiRun(x)
+    applied <- raw
+    source <- rep(NA_integer_, length(raw))
+    valid <- positive & is.finite(raw) & raw > 0
+    source[valid] <- which(valid)
+    missing <- positive & !valid
+    for (run in unique(runs[missing])) {
+        targets <- which(missing & runs == run)
+        donors <- which(valid & runs == run)
+        if (!length(donors)) {
+            stop("No positive internal-standard factor is available in run '", run,
+                "'; missing factors cannot be filled. Check mz/tol or the IS signal.")
+        }
+        source[targets] <- .msiNearestISDonors(coordinates, targets, donors)
+        applied[targets] <- raw[source[targets]]
+    }
+    applied[!positive] <- 1
+    list(factor = applied, source = source, imputed = missing)
+}
+
+# Compiled nearest-neighbour searches avoid a missing-by-donor distance matrix.
+# Request additional neighbours only for ties, then choose the first input row.
+.msiNearestISDonors <- function(coordinates, targets, donors) {
+    if (length(donors) == 1L) {
+        return(rep.int(donors, length(targets)))
+    }
+    selected <- c(targets, donors)
+    window <- spatstat.geom::owin(range(coordinates$x[selected]) + c(-1, 1),
+                                 range(coordinates$y[selected]) + c(-1, 1))
+    query <- spatstat.geom::ppp(coordinates$x[targets], coordinates$y[targets], window = window, check = FALSE)
+    reference <- spatstat.geom::ppp(coordinates$x[donors], coordinates$y[donors], window = window, check = FALSE)
+    result <- integer(length(targets))
+    pending <- seq_along(targets)
+    k <- 2L
+    while (length(pending)) {
+        nearest <- spatstat.geom::nncross(query[pending], reference,
+            k = seq_len(k), squared = TRUE)
+        distance <- as.matrix(nearest[, seq_len(k), drop = FALSE])
+        indices <- as.matrix(nearest[, k + seq_len(k), drop = FALSE])
+        if (any(!is.finite(distance[, 1])) || anyNA(indices[, 1])) {
+            stop("Could not compute a finite nearest IS donor distance.")
+        }
+        for (i in seq_along(pending)) {
+            tied <- which(distance[i, ] == distance[i, 1])
+            result[pending[i]] <- min(donors[indices[i, tied]])
+        }
+        expand <- distance[, k] == distance[, 1] & k < length(donors)
+        pending <- pending[expand]
+        k <- min(2L * k, length(donors))
+    }
+    result
 }

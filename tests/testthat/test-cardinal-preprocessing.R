@@ -154,20 +154,20 @@ test_that("native TIC and RMS use Cardinal scaling and can request division-only
     }
 })
 
-test_that("reference normalization follows Cardinal zero-reference policy within explicit tolerance", {
+test_that("reference normalization replaces unusable standards within explicit tolerance", {
     x <- phase4_input(FALSE)
     actual <- normalizeIntensity(x, "IS", mz = 200, tol = 0)
-    direct <- Cardinal::process(Cardinal::normalize(x, "reference", ref = 200),
-        verbose = FALSE, BPPARAM = BiocParallel::SerialParam()
-    )
-    expect_equal(phase4_values(actual), phase4_values(direct), tolerance = 1e-10, ignore_attr = TRUE)
-    expect_equal(phase4_values(actual)[, 2], numeric(5), ignore_attr = TRUE)
+    raw <- phase4_fixture()$signal
+    divisor <- raw[which(phase4_fixture()$axis == 200), ]
+    donor <- which.min(rowSums((.msiCoordinates(x)[c(1, 3), ] -
+        .msiCoordinates(x)[rep(2, 2), ])^2))
+    divisor[2] <- divisor[c(1, 3)[donor]]
+    expect_equal(phase4_values(actual), sweep(raw, 2, divisor, "/"), ignore_attr = TRUE)
     arrays <- normalizeIntensity(phase4_input(), "IS", mz = 200, tol = 0)
-    expect_equal(phase4_values(arrays)[[2]], numeric(4))
-    expect_true(is.na(Cardinal::pixelData(arrays)$moleculaRNormalizationFactor[2]))
+    expect_equal(phase4_values(arrays)[[2]], raw[raw[, 2] > 0, 2] / divisor[2], ignore_attr = TRUE)
+    expect_equal(Cardinal::pixelData(arrays)$moleculaRNormalizationFactor, unname(divisor))
     # An outside standard cannot silently use an unrelated nearest mass.
-    absent <- normalizeIntensity(phase4_input(), "IS", mz = 500, tol = 0.1)
-    expect_true(all(unlist(phase4_values(absent)) == 0))
+    expect_error(normalizeIntensity(phase4_input(), "IS", mz = 500, tol = 0.1), "No positive internal-standard")
     expect_error(normalizeIntensity(x, "IS", mz = 200), "tol")
 })
 

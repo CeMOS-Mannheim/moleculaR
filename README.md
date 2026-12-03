@@ -103,6 +103,8 @@ plot(mpm, what = "MPM")
 
 Beyond probability mapping, _moleculaR_ provides utilities for peak width measurements and instrument models (`estimateFwhm`, `useDefaultFwhm`, `getFwhm`, `fwhm`), as well as spectral processing, inspection and aggregation (`normalizeIntensity`, `filterPeaks`, `shrinkData`, `superimposeNoise`, `focusPlot`, `gaussWeight`, `aggregateSpectrum`). Spatial simulation is supported by `simulatespp` and `createHotspotWin`; images, windows and spatial expressions by `createSpatialWindow`, `ionImage2spp`, `spp2im`, `im2spp` and `evalSpatialExpr`; and point-pattern manipulation by `analytePointPattern`, `superimposeAnalytes`, `subsetAnalytes`, `filterDuplicates` and `transformIntensity`. Spatial comparisons and visualization are available through `ncc`, `mse`, `dsc`, `plotAnalyte`, `plotImg` and `kneePoint`, while `loadSwissDB` and `batchLipidSearch` support lipid metadata and searches. These functions can be used independently of molecular probability mapping.
 
+For centroided arrays, `aggregateSpectrum` and ROI aggregation in `focusPlot` use temporary diagnostic bins whose resolution is computed from a supplied FWHM model (`fwhmObj`), with explicit grid controls. Internal-standard normalization replaces missing or zero IS factors using the nearest pixel with an observed positive IS in the same run, recording the borrowed factors and their source pixels. The [walkthrough](vignettes/moleculaR-walkthrough.Rmd) describes both workflows.
+
 ### Troubleshooting
 
 #### _GDAL_ Dependency on Linux

@@ -58,12 +58,25 @@ intensities in a new backing file.
 This normalizes spectral intensities based on a number of different methods.
 }
 \details{
-Native TIC, RMS and reference scaling use the same exported matter rescaling
-functions as Cardinal. Empty/all-zero spectra remain zero. Non-finite inputs
-and undefined nonzero-spectrum factors raise errors. IS uses the nearest
-reference within tol on a sorted mass axis; absent/zero standards yield zero
-spectra, following Cardinal's zero-reference policy. It does not apply the
-legacy median imputation. Default TIC/RMS scales differ from legacy values.
+Native TIC and RMS use Cardinal/matter rescaling. Empty/all-zero spectra
+remain zero. Non-finite inputs and undefined nonzero-spectrum factors raise
+errors. Default TIC/RMS scales differ from legacy values.
+
+IS first matches the nearest mass within the absolute \code{tol} on each sorted
+mass axis and computes all pixel divisors. For a nonzero spectrum whose IS
+is absent or zero, borrow the divisor from the spatially nearest pixel with
+an originally observed positive IS in the same run. Distance is Euclidean
+in the supplied x/y coordinate units; equal-distance ties keep the earliest
+input pixel. Imputed values never serve as donors. If an affected run has no
+valid donor, stop before creating an output file. Divide each spectrum by
+its completed divisor (\verb{IS intensity / scale}); do not zero the spectrum.
+This replaces the earlier native zero-fill policy. No median fill is used.
+
+For IS, pixelData records \code{moleculaRISRawFactor}, \code{moleculaRISFactorImputed}
+and \code{moleculaRISSourcePixel}, alongside the applied
+\code{moleculaRNormalizationFactor}. Source indices refer to input acquisition
+order, not a pixel name. Valid donors refer to themselves. Empty/zero spectra
+have applied divisor one and source NA because no division is needed.
 Factors are recorded in pixelData and completed processing in Cardinal history.
 Existing queued preprocessing must be processed explicitly before this call.
 
