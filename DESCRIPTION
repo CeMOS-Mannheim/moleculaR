@@ -4,8 +4,7 @@ Title: Spatial Probabilistic Mapping of Metabolite Ensembles in Mass Spectrometr
 Version: 0.9.7
 Author: Denis Abu Sammour
 Maintainer: 
-    Denis Abu Sammour <d.abu-sammour@hs-mannheim.de>
-    James L. Cairns <j.cairns@hs-mannheim.de> 
+    Denis Abu Sammour <d.abu-sammour@th-mannheim.de>
 Description: a computational framework  that introduces probabilistic mapping and point-for-point statistical 
     testing of metabolites in tissue. It enables collective molecular projections and consequently spatially-
     resolved investigation of ion milieus, lipid pathways or user-defined biomolecular ensembles within the 
