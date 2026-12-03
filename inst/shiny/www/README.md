@@ -38,6 +38,10 @@ The Lipids tab supports class, (lyso)GPL ion and saturation groups. Load the bun
 
 Download current results as a portable analysis RDS, an intensity/metadata CSV or a probability-map PNG. The RDS contains numeric spatial results, FWHM and provenance, without the live MSI object. Each tab owns its copied uploads, cache and derived files; session closure removes those private files. Computation is synchronous within each R worker, with staged progress. Configure `options(shiny.maxRequestSize = ...)` before launch to choose an upload limit; the app supplies a 48 GiB default only when that option is unset.
 
+Image and point views, including downloaded probability-map PNGs, use viridis.
+MPM/CPPM hotspot contours are dashed red and coldspot contours dashed blue,
+both drawn over a wider white outline to remain visible across the palette.
+
 
 ### Citing _moleculaR_
 

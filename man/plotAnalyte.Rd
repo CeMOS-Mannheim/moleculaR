@@ -6,7 +6,7 @@
 \usage{
 plotAnalyte(
   obj,
-  colourPal = "inferno",
+  colourPal = "viridis",
   uniformCol = NULL,
   transpFactor = 1,
   rescale = TRUE,
@@ -21,7 +21,8 @@ plotAnalyte(
 \arguments{
 \item{obj}{S3 object of type `analytePointPattern` (and `spp`).}
 
-\item{colourPal}{the colourmap to be used, see `?viridis::viridis_pal`.}
+\item{colourPal}{Palette name passed to \code{viridis::viridis_pal}.
+Defaults to \code{"viridis"}; use \code{"inferno"} for the previous palette.}
 
 \item{uniformCol}{a character specifying a single colour. This will override `colourPal`.}
 

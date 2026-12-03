@@ -8,10 +8,12 @@
 #' @param densityAsBase a logical, if set to `TRUE`, the base image, ontop of which
 #' hotspot/coldspot contours are plotted, is taken from the estimated density image
 #' of m/z MOI. Otherwise (default), the Gaussian-weighted ion image is used.
-#' @param sppArgs a named list of arguments to be passed to `plotAnalyte` or plotting
-#' "analytePointPattern" and "csrPointPattern". There are sensible defaults.
-#' @param imageArgs a named list of arguments to be passed to `spatstat.geom::plot.im` for plotting
-#' "analyteDensityImage", "csrDensityImage" and "MPM". There are sensible defaults.
+#' @param sppArgs A named list of arguments passed to \code{plotAnalyte} for
+#'   "analytePointPattern" and "csrPointPattern". The default palette is viridis;
+#'   use \code{list(colourPal = "inferno")} for the previous palette.
+#' @param imageArgs A named list of arguments passed to \code{plotImg} for
+#'   "analyteDensityImage", "csrDensityImage" and "MPM". The default palette is
+#'   viridis; use \code{list(colourPal = "inferno")} for the previous palette.
 #' @param fArgs a named list of arguments to be passed to `base::plot` for plotting
 #' "kdeIntensitiesDistr". There are sensible defaults.
 #' @param rescale logical, whether to scale the intensities of the output plot
@@ -26,8 +28,10 @@
 #' and subsequently using `pixellate`.
 #' @param figLegend logical, whether to show the hotspot and coldspot legends.
 #' @param lwd.signifArea numeric, the width of the hotspot and coldspot contours.
-#' @param col.hotspot a character specifying the color of the hotspot contour.
-#' @param col.coldspot a character specifying the color of the coldspot contour.
+#' @param col.hotspot Color of the dashed hotspot contour and its legend entry
+#'   (default red). A wider white underlay separates the contour from the image.
+#' @param col.coldspot Color of the dashed coldspot contour and its legend entry
+#'   (default blue). A wider white underlay separates the contour from the image.
 #' @param ... Additional image plotting arguments, merged with imageArgs.
 #'
 #' @return nothing, plots only.
@@ -221,6 +225,7 @@ plot.molProbMap <- function(x,
             # call the plotting function
             do.call(plotImg, c(list(obj = imgMpm), imageArgs))
 
+            # Keep a wider white underlay for contrast across the full palette.
             if (signifArea == "both" | signifArea == "hotspot") {
                 spatstat.geom::plot.owin(obj$hotspotpp$window, col = rgb(1, 1, 1, 0.0), border = "white", lwd = lwd.signifArea, add = TRUE)
                 spatstat.geom::plot.owin(obj$hotspotpp$window, col = rgb(1, 1, 1, 0.0), border = col.hotspot, lwd = lwd.signifArea / 2, lty = "dashed", add = TRUE)
@@ -234,7 +239,7 @@ plot.molProbMap <- function(x,
             if (figLegend) {
                 legend("bottom",
                     legend = c("Analyte Hotspot", "Analyte Coldspot"), lty = c("dashed"),
-                    col = c("red", "blue"), bty = "n", horiz = TRUE, inset = c(-0.5, 0)
+                    col = c(col.hotspot, col.coldspot), bty = "n", horiz = TRUE, inset = c(-0.5, 0)
                 )
             }
         },
@@ -246,7 +251,7 @@ plot.molProbMap <- function(x,
             par(mfrow = c(3, 2))
 
             plot(
-                obj = obj, what = "csrPointPattern",
+                x = obj, what = "csrPointPattern",
                 densityAsBase = densityAsBase,
                 sppArgs = sppArgs,
                 imageArgs = imageArgs,
@@ -261,7 +266,7 @@ plot.molProbMap <- function(x,
             )
 
             plot(
-                obj = obj, what = "analytePointPattern",
+                x = obj, what = "analytePointPattern",
                 densityAsBase = densityAsBase,
                 sppArgs = sppArgs,
                 imageArgs = imageArgs,
@@ -276,7 +281,7 @@ plot.molProbMap <- function(x,
             )
 
             plot(
-                obj = obj, what = "csrDensityImage",
+                x = obj, what = "csrDensityImage",
                 densityAsBase = densityAsBase,
                 sppArgs = sppArgs,
                 imageArgs = imageArgs,
@@ -291,7 +296,7 @@ plot.molProbMap <- function(x,
             )
 
             plot(
-                obj = obj, what = "analyteDensityImage",
+                x = obj, what = "analyteDensityImage",
                 densityAsBase = densityAsBase,
                 sppArgs = sppArgs,
                 imageArgs = imageArgs,
@@ -307,7 +312,7 @@ plot.molProbMap <- function(x,
 
             if (identical(ionImage, NA)) {
                 plot(
-                    obj = obj, what = "kdeIntensitiesDistr",
+                    x = obj, what = "kdeIntensitiesDistr",
                     densityAsBase = densityAsBase,
                     sppArgs = sppArgs,
                     imageArgs = imageArgs,
@@ -323,7 +328,7 @@ plot.molProbMap <- function(x,
             }
 
             plot(
-                obj = obj, what = "MPM",
+                x = obj, what = "MPM",
                 densityAsBase = densityAsBase,
                 sppArgs = sppArgs,
                 imageArgs = imageArgs,

@@ -20,7 +20,14 @@ test_that("public functions remain exported with their Phase 6 signatures", {
     expectedProbMap <- contract$probMap
     expectedProbMap$bw <- 2.25
     expect_identical(signatures$probMap, expectedProbMap)
-    unchanged <- setdiff(names(signatures), c("focusPlot", "loadSwissDB", "probMap"))
+    # Current visualizations intentionally default to viridis. Preserve every
+    # other argument and the historical signature fixture for both helpers.
+    for (name in c("plotImg", "plotAnalyte")) {
+        expectedPlot <- contract[[name]]
+        expectedPlot$colourPal <- "viridis"
+        expect_identical(signatures[[name]], expectedPlot)
+    }
+    unchanged <- setdiff(names(signatures), c("focusPlot", "loadSwissDB", "probMap", "plotImg", "plotAnalyte"))
     expect_identical(signatures[unchanged], contract[unchanged])
     expect_true(is.function(getExportedValue("moleculaR", "aggregateSpectrum")))
 })

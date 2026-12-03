@@ -33,11 +33,13 @@
 hotspot/coldspot contours are plotted, is taken from the estimated density image
 of m/z MOI. Otherwise (default), the Gaussian-weighted ion image is used.}
 
-\item{sppArgs}{a named list of arguments to be passed to `plotAnalyte` or plotting
-"analytePointPattern" and "csrPointPattern". There are sensible defaults.}
+\item{sppArgs}{A named list of arguments passed to \code{plotAnalyte} for
+"analytePointPattern" and "csrPointPattern". The default palette is viridis;
+use \code{list(colourPal = "inferno")} for the previous palette.}
 
-\item{imageArgs}{a named list of arguments to be passed to `spatstat.geom::plot.im` for plotting
-"analyteDensityImage", "csrDensityImage" and "MPM". There are sensible defaults.}
+\item{imageArgs}{A named list of arguments passed to \code{plotImg} for
+"analyteDensityImage", "csrDensityImage" and "MPM". The default palette is
+viridis; use \code{list(colourPal = "inferno")} for the previous palette.}
 
 \item{fArgs}{a named list of arguments to be passed to `base::plot` for plotting
 "kdeIntensitiesDistr". There are sensible defaults.}
@@ -61,9 +63,11 @@ and subsequently using `pixellate`.}
 
 \item{lwd.signifArea}{numeric, the width of the hotspot and coldspot contours.}
 
-\item{col.hotspot}{a character specifying the color of the hotspot contour.}
+\item{col.hotspot}{Color of the dashed hotspot contour and its legend entry
+(default red). A wider white underlay separates the contour from the image.}
 
-\item{col.coldspot}{a character specifying the color of the coldspot contour.}
+\item{col.coldspot}{Color of the dashed coldspot contour and its legend entry
+(default blue). A wider white underlay separates the contour from the image.}
 
 \item{...}{Additional image plotting arguments, merged with imageArgs.}
 }

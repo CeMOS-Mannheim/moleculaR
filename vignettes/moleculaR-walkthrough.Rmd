@@ -102,6 +102,11 @@ map <- probMap(analyte, seed = 1, verbose = FALSE)
 plot(map, what = "MPM")
 ```
 
+Current image and point plots use viridis. Hotspot/coldspot contours stay red
+and blue, with a wider white outline underneath for contrast against the image.
+For the previous palette, use
+`plot(map, what = "MPM", imageArgs = list(colourPal = "inferno"))`.
+
 `probMap()` now uses a fixed Gaussian bandwidth of 2.25 by default, skipping
 bandwidth selection. The bandwidth is a standard deviation in coordinate units:
 2.25 pixels on a unit grid, with a physical smoothing scale that depends on the

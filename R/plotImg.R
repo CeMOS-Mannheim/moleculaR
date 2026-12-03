@@ -4,7 +4,8 @@
 #' pre-defined defaults. For more control over the plotting please use `plot.im`.
 #'
 #' @param obj S3 object of type `im`.
-#' @param colourPal the colourmap to be used, see `?viridis::viridis_pal`.
+#' @param colourPal Palette name passed to \code{viridis::viridis_pal}.
+#'   Defaults to \code{"viridis"}; use \code{"inferno"} for the previous palette.
 #' @param uniformCol a character specifying a single colour. This will override `colourPal`.
 #' @param rescale logical, whether to scale the intensities of the output plot
 #' to the existing (0,10] display interval.
@@ -27,7 +28,7 @@
 #' @export
 #'
 #'
-plotImg <- function(obj, colourPal = "inferno", uniformCol = NULL,
+plotImg <- function(obj, colourPal = "viridis", uniformCol = NULL,
                     rescale = TRUE, smooth = FALSE, transpFactor = 1,
                     irange = NULL, ribargs = list(las = 2, cex.axis = 1.25),
                     ribsep = 0.05, ...) {

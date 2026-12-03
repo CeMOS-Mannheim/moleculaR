@@ -4,7 +4,8 @@
 #' pre-defined defaults. For more control over the plotting please use `plot.ppp`.
 #'
 #' @param obj S3 object of type `analytePointPattern` (and `spp`).
-#' @param colourPal the colourmap to be used, see `?viridis::viridis_pal`.
+#' @param colourPal Palette name passed to \code{viridis::viridis_pal}.
+#'   Defaults to \code{"viridis"}; use \code{"inferno"} for the previous palette.
 #' @param uniformCol a character specifying a single colour. This will override `colourPal`.
 #' @param transpFactor Transparency fraction. Numerical value or vector of values between 0 and 1,
 #' giving the opaqueness of a colour. A fully opaque colour has `transpFactor=1`.
@@ -22,7 +23,7 @@
 #'
 #' @export
 #'
-plotAnalyte <- function(obj, colourPal = "inferno", uniformCol = NULL, transpFactor = 1,
+plotAnalyte <- function(obj, colourPal = "viridis", uniformCol = NULL, transpFactor = 1,
                         rescale = TRUE, pch = 19, size = 0.4, main = NULL,
                         leg.side = "right", leg.args = list(cex = 3, cex.axis = 1.25), ...) {
     if (!("analytePointPattern" %in% class(obj))) {

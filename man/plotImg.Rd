@@ -6,7 +6,7 @@
 \usage{
 plotImg(
   obj,
-  colourPal = "inferno",
+  colourPal = "viridis",
   uniformCol = NULL,
   rescale = TRUE,
   smooth = FALSE,
@@ -20,7 +20,8 @@ plotImg(
 \arguments{
 \item{obj}{S3 object of type `im`.}
 
-\item{colourPal}{the colourmap to be used, see `?viridis::viridis_pal`.}
+\item{colourPal}{Palette name passed to \code{viridis::viridis_pal}.
+Defaults to \code{"viridis"}; use \code{"inferno"} for the previous palette.}
 
 \item{uniformCol}{a character specifying a single colour. This will override `colourPal`.}
 

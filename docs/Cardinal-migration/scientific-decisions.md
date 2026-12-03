@@ -644,3 +644,23 @@ Keep numeric-bandwidth scientific algorithms and frozen fixtures unchanged.
 Document coordinate units, physical pixel-size implications, the scientific
 behavior change, and the call that recovers the former default. Existing
 Phase 7 timings used explicit bw = 2 and are not rerun or relabelled.
+
+## 2026-12-03 -- D036: viridis plotting defaults with visible significance contours
+
+The user requests viridis instead of inferno throughout current result
+visualizations, conditional on retaining visible hotspot/coldspot contours.
+Change the shared plotImg and plotAnalyte defaults to viridis so MPMs, CPPMs,
+density/ion images, point plots and Shiny views/PNG exports inherit one palette.
+Keep explicit colourPal choices, including inferno, available. Retain the red
+hotspot and blue coldspot dashed contours with the existing wider white
+underlay; verify them visually on both dark and bright viridis regions and on
+saved full-acquisition MPM/CPPM results. Make legend colors follow the caller's
+contour colors rather than hard-coded red/blue. This is a presentation change:
+do not recompute or alter map values, masks, coordinates or display scaling.
+Preserve frozen API/scientific fixtures and historical figures/reports; document
+the intentional palette-default exceptions in the current API regression.
+
+The preview also exposes a pre-existing error in the default detailed view:
+recursive calls pass obj instead of the plotting method's x argument. Correct
+those six calls and add a real default-view rendering regression so all current
+views can use the palette. Preserve view content and caller-supplied arguments.

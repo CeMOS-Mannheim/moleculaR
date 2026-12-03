@@ -951,3 +951,35 @@ Confirmed and suspected legacy defects are tracked separately in
   testthat newer-build startup notice is separate from test warnings. Whitespace
   checks pass; cross-platform and full-acquisition bandwidth validation remain
   outside this bounded comparison.
+
+## 2026-12-03 -- Step 38: viridis defaults and visible MPM contours
+
+- The user requests viridis throughout current result visualizations while
+  retaining visible hotspot/coldspot contours. Recorded D036 before changing
+  plotImg and plotAnalyte defaults. MPMs/CPPMs, density/ion images, point plots
+  and Shiny views/PNG exports inherit viridis; explicit inferno and other
+  colourPal choices remain available.
+- Retained the existing red hotspot/blue coldspot dashed contours with a wider
+  white underlay. Corrected the MPM legend to use caller-supplied contour colors
+  rather than hard-coded red/blue. Updated plotting help, README, walkthrough
+  and the Shiny guide; regenerated the three affected help pages.
+- Previewing the default detailed view exposed an existing error: its six
+  recursive plot calls passed obj instead of the method's x argument. Corrected
+  the argument names and added a real rendering regression for the default
+  six-panel view, explicit inferno overrides and an optional ion-image panel.
+- preview-viridis.R generates a same-map inferno/viridis comparison, a labeled
+  illustrative full-range contrast guide, detailed/default/custom-color views,
+  and optional existing Phase 7 MPM/CPPM PNG downloads and zoomed density views.
+  Visually inspected contours on the palette range, bundled example, full MPM
+  and CPPM detail; both contour colors remain distinguishable. Custom legend
+  colors match their contours. Outputs stay in renv/local/viridis-preview.
+- The actual Shiny PNG helper rerenders the saved full-acquisition results
+  without recomputing maps. Input RDS checksums agree before/after; the example
+  map is identical before/after plotting. Scientific values, masks, coordinates,
+  display scaling, frozen fixtures and historical figures/reports are preserved.
+- Focused plotting, API and Shiny regressions pass 212 assertions across 15
+  tests, with zero failures, errors, test warnings or skips. The frozen API
+  fixture stays unchanged; its test explicitly records the two intentional
+  palette-default exceptions. viridis-test-results.csv retains per-test counts.
+  Documentation generation and whitespace checks pass. The separate testthat
+  newer-build startup notice remains an environment notice.

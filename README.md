@@ -62,6 +62,12 @@ classifications; assess sensitivity for your spatial structures and pixel sizes.
 The [bounded comparison](docs/Cardinal-migration/bandwidth-default.md) records
 the measured agreement, timing and limitations of the new default.
 
+Plots use **viridis** by default. MPM/CPPM hotspots remain red and coldspots blue,
+with dashed contours over a wider white outline to keep them visible across the
+intensity range. To recover the previous palette, use
+`plot(map, what = "MPM", imageArgs = list(colourPal = "inferno"))`;
+`plotImg()` and `plotAnalyte()` also accept `colourPal = "inferno"` directly.
+
 `sldb <- loadSwissDB()` explicitly creates the lipid table in your workspace.
 It loads the filtered December 2026 download by default; pass a raw or filtered
 TSV path to use another source. The September 2020 snapshot remains bundled for
