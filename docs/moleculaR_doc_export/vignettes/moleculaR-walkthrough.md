@@ -262,12 +262,12 @@ head(lipidHits$metaData)
 ```
 
     ##          idx   mzVals mzConfirmed     mode adduct       lipidID sumformula
-    ## 1 1796389762 327.1567        TRUE positive    M+H SLM:000055220  C13H25O7P
-    ## 2 1796349220 593.3578        TRUE positive   M+Na SLM:000055261  C31H53O7P
-    ## 3 1796280796 299.1254        TRUE positive    M+H SLM:000055283  C11H21O7P
-    ## 4 1796328580 496.3398        TRUE positive    M+H SLM:000055318 C24H50NO7P
-    ## 5 1796193976 518.3217        TRUE positive   M+Na SLM:000055318 C24H50NO7P
-    ## 6 1796359886 494.3241        TRUE positive    M+H SLM:000055319 C24H48NO7P
+    ## 1 1796390610 327.1567        TRUE positive    M+H SLM:000055220  C13H25O7P
+    ## 2 1796350068 593.3578        TRUE positive   M+Na SLM:000055261  C31H53O7P
+    ## 3 1796281644 299.1254        TRUE positive    M+H SLM:000055283  C11H21O7P
+    ## 4 1796329428 496.3398        TRUE positive    M+H SLM:000055318 C24H50NO7P
+    ## 5 1796194824 518.3217        TRUE positive   M+Na SLM:000055318 C24H50NO7P
+    ## 6 1796360734 494.3241        TRUE positive    M+H SLM:000055319 C24H48NO7P
     ##      abbrev numDoubleBonds lipidClass chainLength
     ## 1 LPA(10:0)              0   LPA(x:x)          10
     ## 2 LPA(28:4)              4   LPA(x:x)          28

@@ -5,7 +5,7 @@
 "man/analytePointPattern.Rd","reference/analytePointPattern.md","b514f8a9e52621fea43fcf522217b7c2"
 "man/batchAnalyteSearch.Rd","reference/batchAnalyteSearch.md","25fbe7090f2e8f02d9c9a207db29f3e9"
 "man/batchLipidSearch.Rd","reference/batchLipidSearch.md","b8519cf3ca7703ee3bc44fc5bc2511cd"
-"man/binByFwhm.Rd","reference/binByFwhm.md","60830974c0ad335786deabcba1483fa3"
+"man/binByFwhm.Rd","reference/binByFwhm.md","1531a0f517f06729a3c2e9aa3a9ec8ae"
 "man/createHotspotWin.Rd","reference/createHotspotWin.md","b28fa604c5bb1c6389b2d0887f57fd50"
 "man/createSparseMat.Rd","reference/createSparseMat.md","7ae7951b048604a51d2c3143d1a59433"
 "man/createSpatialWindow.Rd","reference/createSpatialWindow.md","d1d120141bb0da5185f19465e480d977"

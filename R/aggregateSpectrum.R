@@ -114,7 +114,7 @@ aggregateSpectrum <- function(x, method = c("mean", "sum", "max"), roi = NULL,
     originalPixels <- pixels
     if (methods::is(x, "MSImagingArrays")) {
         prepared <- .msiFwhmBins(.msiSelectPixels(x, pixels), fwhmObj,
-            binsPerFwhm, binResolution, binUnits, massRange)
+            binsPerFwhm, binResolution, binUnits, massRange, validate = TRUE)
         x <- prepared$data
         binning <- prepared$metadata
         pixels <- seq_along(pixels)

@@ -17,6 +17,10 @@
 #' @param method Within-spectrum aggregation passed to Cardinal: sum (default),
 #'   mean, max or min.
 #' @param verbose Logical; show Cardinal binning messages.
+#' @param validate Logical; default FALSE. If TRUE, read and validate all
+#'   original spectra before binning: masses must be positive and finite, and
+#'   intensities must be finite, non-negative and match the mass-vector lengths.
+#'   This optional moleculaR policy adds a full read of the input spectra.
 #'
 #' @details The resolution is the smallest predicted FWHM in the chosen units
 #'   divided by `binsPerFwhm`, evaluated at 1,025 equally spaced probe masses
@@ -32,7 +36,12 @@
 #'   Binning can combine observations and change downstream extraction results.
 #'   It does not reconstruct profile signals or recalibrate measured masses.
 #'
-#'   Original masses and intensities are validated one spectrum at a time.
+#'   By default, no intensity values are read by the wrapper. With an explicit
+#'   `massRange`, no mass values are read by the wrapper either. Without it,
+#'   only masses are read to determine the range across all spectra (the shared
+#'   mass axis of an experiment is read once). Cardinal handles construction
+#'   and subsequent access to the binned view. Use `validate = TRUE` to request
+#'   the additional original-spectrum checks, one spectrum at a time.
 #'   The returned intensity storage is a lazy Cardinal/matter view; no full
 #'   intensity matrix is materialized or source file overwritten. Use native
 #'   Cardinal subsetting before calling to restrict pixels or runs. Execute any
@@ -59,11 +68,10 @@
 binByFwhm <- function(x, fwhmObj = NULL, binsPerFwhm = 2,
                       binResolution = NULL, binUnits = c("ppm", "mz"),
                       massRange = NULL, method = c("sum", "mean", "max", "min"),
-                      verbose = FALSE) {
+                      verbose = FALSE, validate = FALSE) {
     if (!.msiIsObject(x)) {
         stop("x must be a Cardinal MSImagingArrays or MSImagingExperiment object.")
     }
-    methods::validObject(x)
     if (length(ProtGenerics::processingData(x))) {
         stop("Run Cardinal::process() to execute queued preprocessing first.")
     }
@@ -72,17 +80,20 @@ binByFwhm <- function(x, fwhmObj = NULL, binsPerFwhm = 2,
         stop("verbose must be TRUE or FALSE.")
     }
     prepared <- .msiFwhmBins(x, fwhmObj, binsPerFwhm, binResolution,
-                             binUnits, massRange, method, verbose)
+                             binUnits, massRange, method, verbose, validate)
     result <- prepared$data
     S4Vectors::metadata(result)$moleculaRBinning <- prepared$metadata
     result
 }
 
-# Build a lazy binned view for either Cardinal representation. Validate original
-# observations before native summation could conceal invalid intensities.
+# Build a lazy binned view for either Cardinal representation. Diagnostics opt
+# into original-spectrum validation; the public wrapper defers to Cardinal.
 .msiFwhmBins <- function(x, model, binsPerFwhm, resolution, units, massRange,
-                          method = "sum", verbose = FALSE) {
+                          method = "sum", verbose = FALSE, validate = FALSE) {
     units <- match.arg(units, c("ppm", "mz"))
+    if (!is.logical(validate) || length(validate) != 1L || is.na(validate)) {
+        stop("validate must be TRUE or FALSE.")
+    }
     if (!is.numeric(binsPerFwhm) || length(binsPerFwhm) != 1L ||
         !is.finite(binsPerFwhm) || binsPerFwhm <= 0) {
         stop("binsPerFwhm must be a positive finite number.")
@@ -90,20 +101,35 @@ binByFwhm <- function(x, fwhmObj = NULL, binsPerFwhm = 2,
     if (is.null(resolution) && !inherits(model, "fwhm")) {
         stop("Binning requires fwhmObj or an explicit binResolution; no instrument model is assumed.")
     }
-    measured <- c(Inf, -Inf)
-    for (i in seq_len(.msiNumberOfPixels(x))) {
-        spectrum <- .msiSpectrumVectors(x, i)
-        .msiValidateMasses(spectrum$mz)
-        .msiValidateIntensities(spectrum$intensity, spectrum$mz)
-        if (length(spectrum$mz)) {
-            measured <- c(min(measured[1], spectrum$mz), max(measured[2], spectrum$mz))
+    if (validate || is.null(massRange)) {
+        arrays <- methods::is(x, "MSImagingArrays")
+        masses <- Cardinal::mz(x)
+        if (!arrays) {
+            masses <- as.numeric(masses)
+            if (validate) .msiValidateMasses(masses)
         }
-    }
-    if (any(!is.finite(measured))) {
-        stop("At least one observed mass is required to bin spectra.")
-    }
-    if (is.null(massRange)) {
-        massRange <- measured
+        measured <- c(Inf, -Inf)
+        # A shared axis needs only one range calculation. Read intensity values
+        # only when validation is explicitly requested, retaining bounded memory.
+        n <- if (arrays || validate) .msiNumberOfPixels(x) else 1L
+        for (i in seq_len(n)) {
+            mz <- if (arrays) as.numeric(masses[[i]]) else masses
+            if (validate) {
+                if (arrays) .msiValidateMasses(mz)
+                intensity <- if (arrays) as.numeric(Cardinal::intensity(x)[[i]]) else
+                    as.numeric(Cardinal::intensity(x)[, i])
+                .msiValidateIntensities(intensity, mz)
+            }
+            if (is.null(massRange) && length(mz)) {
+                measured <- c(min(measured[1], mz), max(measured[2], mz))
+            }
+        }
+        if (is.null(massRange)) {
+            if (any(!is.finite(measured))) {
+                stop("At least one observed mass with a finite range is required to bin spectra.")
+            }
+            massRange <- measured
+        }
     }
     if (!is.numeric(massRange) || length(massRange) != 2L ||
         any(!is.finite(massRange)) || any(massRange <= 0) || massRange[1] > massRange[2]) {

@@ -55,7 +55,7 @@ test_that("FWHM binning validates models and controls and honors overrides", {
     single <- make_msi_arrays(list(100), list(3), data.frame(x = 1, y = 1))
     expect_equal(as.numeric(Cardinal::intensity(binByFwhm(single, model))), 3)
     Cardinal::intensity(x)[1, 1] <- -1
-    expect_error(binByFwhm(x, model), "finite, non-negative")
+    expect_error(binByFwhm(x, model, validate = TRUE), "finite, non-negative")
 })
 
 test_that("FWHM binning retains file backing and leaves imzML sources untouched", {
@@ -72,4 +72,65 @@ test_that("FWHM binning retains file backing and leaves imzML sources untouched"
         expect_equal(colSums(as.matrix(Cardinal::intensity(result))), c(16, 12))
     }
     expect_identical(tools::md5sum(files), before)
+})
+
+test_that("default binning defers intensity access and checks to Cardinal", {
+    model <- fwhm(function(mz) rep(0.1, length(mz)))
+    for (x in list(make_msi_arrays(), make_msi_experiment())) {
+        # Fail on intensity access by the wrapper, while allowing Cardinal to
+        # build its view through its own native spectra accessors.
+        testthat::local_mocked_bindings(
+            intensity = function(...) stop("intensity values requested"),
+            .package = "Cardinal")
+        expect_no_error(binByFwhm(x, model))
+        expect_no_error(binByFwhm(x, model, massRange = c(100, 101)))
+        expect_error(binByFwhm(x, model, validate = TRUE), "intensity values requested")
+    }
+})
+
+test_that("mass access is skipped for an explicit range and shared axes are read once", {
+    model <- fwhm(function(mz) rep(0.1, length(mz)))
+    originalMz <- Cardinal::mz
+    reads <- 0L
+    x <- make_msi_experiment()
+    testthat::local_mocked_bindings(mz = function(object, ...) {
+        if (identical(object, x)) reads <<- reads + 1L
+        originalMz(object, ...)
+    }, .package = "Cardinal")
+    binByFwhm(x, model, massRange = c(100, 101))
+    expect_identical(reads, 0L)
+    binByFwhm(x, model)
+    expect_identical(reads, 1L)
+    x <- make_msi_arrays(list(100, 102), list(1, 2), data.frame(x = 1:2, y = 1))
+    reads <- 0L
+    binByFwhm(x, model, massRange = c(100, 101))
+    expect_identical(reads, 0L)
+    result <- binByFwhm(x, model)
+    expect_equal(S4Vectors::metadata(result)$moleculaRBinning$massRange, c(100, 102))
+})
+
+test_that("optional validation adds moleculaR's strict spectral policy", {
+    model <- fwhm(function(mz) rep(0.1, length(mz)))
+    shared <- make_msi_experiment()
+    arrays <- make_msi_arrays()
+    for (x in list(shared, arrays)) {
+        ordinary <- binByFwhm(x, model)
+        validated <- binByFwhm(x, model, validate = TRUE)
+        expect_equal(as.matrix(Cardinal::intensity(ordinary)),
+            as.matrix(Cardinal::intensity(validated)))
+        for (bad in list(NA, 1, logical(), c(TRUE, FALSE))) {
+            expect_error(binByFwhm(x, model, validate = bad), "validate")
+        }
+    }
+    Cardinal::intensity(shared)[1, 1] <- -1
+    Cardinal::intensity(arrays)[[1]][1] <- -1
+    for (x in list(shared, arrays)) {
+        result <- binByFwhm(x, model)
+        direct <- Cardinal::bin(x, ref = Cardinal::mz(result), tolerance =
+            S4Vectors::metadata(result)$moleculaRBinning$resolution / 2,
+            units = "ppm", method = "sum", verbose = FALSE)
+        expect_equal(as.matrix(Cardinal::intensity(result)),
+            as.matrix(Cardinal::intensity(direct)))
+        expect_error(binByFwhm(x, model, validate = TRUE), "finite, non-negative")
+    }
 })

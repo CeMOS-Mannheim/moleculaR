@@ -12,7 +12,8 @@ binByFwhm(
   binUnits = c("ppm", "mz"),
   massRange = NULL,
   method = c("sum", "mean", "max", "min"),
-  verbose = FALSE
+  verbose = FALSE,
+  validate = FALSE
 )
 }
 \arguments{
@@ -36,6 +37,11 @@ Defaults to the range of all observed masses. Equal bounds are supported.}
 mean, max or min.}
 
 \item{verbose}{Logical; show Cardinal binning messages.}
+
+\item{validate}{Logical; default FALSE. If TRUE, read and validate all
+original spectra before binning: masses must be positive and finite, and
+intensities must be finite, non-negative and match the mass-vector lengths.
+This optional moleculaR policy adds a full read of the input spectra.}
 }
 \value{
 A Cardinal MSImagingExperiment on the new shared mass grid, retaining
@@ -63,7 +69,12 @@ spacing (one quarter of the narrowest modeled FWHM with the default).
 Binning can combine observations and change downstream extraction results.
 It does not reconstruct profile signals or recalibrate measured masses.
 
-Original masses and intensities are validated one spectrum at a time.
+By default, no intensity values are read by the wrapper. With an explicit
+\code{massRange}, no mass values are read by the wrapper either. Without it,
+only masses are read to determine the range across all spectra (the shared
+mass axis of an experiment is read once). Cardinal handles construction
+and subsequent access to the binned view. Use \code{validate = TRUE} to request
+the additional original-spectrum checks, one spectrum at a time.
 The returned intensity storage is a lazy Cardinal/matter view; no full
 intensity matrix is materialized or source file overwritten. Use native
 Cardinal subsetting before calling to restrict pixels or runs. Execute any

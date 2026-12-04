@@ -1185,3 +1185,26 @@ Confirmed and suspected legacy defects are tracked separately in
   This is an export of existing documentation, not a new independent behavior
   specification. No package check or full regression rerun was needed for this
   documentation-only addition.
+
+## 2026-12-04 -- Step 46: defer FWHM binning data checks to Cardinal by default
+
+- binByFwhm now defaults to validate = FALSE. Removed the redundant explicit
+  S4 validObject call; kept grid/model checks and completed-processing policy.
+  The wrapper does not retrieve original intensity values unless validation is
+  requested. An explicit massRange skips original mass reads too; otherwise
+  only masses are scanned, with a shared experiment axis read once.
+- validate = TRUE opts into the previous positive-mass/non-negative-intensity
+  validation policy, bounded to one spectrum at a time. Cardinal still creates
+  the same native lazy bin view. aggregateSpectrum explicitly keeps strict
+  validation to preserve its diagnostic behavior. D042 records the change.
+- Updated source help, generated Rd, README usage and the portable Markdown
+  export. The export rerenders the vignette and validates local links/assets.
+- All 339 assertions in 22 affected tests pass on Cardinal 3.14.0, with no
+  failures, errors, test warnings or skips; fwhm-binning-test-results.csv records
+  the new counts. Tests verify deferred intensity access, absence of original
+  mass reads with an explicit range for both classes, one shared-axis read,
+  native equivalence for negative intensities, optional validation and preserved
+  diagnostic/file-backed behavior. Roxygen and whitespace checks pass.
+- No new large-acquisition timing, platform check or full R CMD check was run.
+  Optional validation remains a moleculaR-specific stricter data policy; the
+  default now leaves those data decisions to Cardinal.

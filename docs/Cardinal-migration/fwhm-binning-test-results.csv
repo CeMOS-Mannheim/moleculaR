@@ -17,4 +17,7 @@
 "test-binByFwhm.R","FWHM binning gives both Cardinal layouts the same shared sum grid",30,0,FALSE,FALSE,0,30
 "test-binByFwhm.R","FWHM binning validates models and controls and honors overrides",21,0,FALSE,FALSE,0,21
 "test-binByFwhm.R","FWHM binning retains file backing and leaves imzML sources untouched",5,0,FALSE,FALSE,0,5
+"test-binByFwhm.R","default binning defers intensity access and checks to Cardinal",6,0,FALSE,FALSE,0,6
+"test-binByFwhm.R","mass access is skipped for an explicit range and shared axes are read once",4,0,FALSE,FALSE,0,4
+"test-binByFwhm.R","optional validation adds moleculaR's strict spectral policy",14,0,FALSE,FALSE,0,14
 "test-public-api.R","public functions remain exported with their Phase 6 signatures",10,0,FALSE,FALSE,0,10

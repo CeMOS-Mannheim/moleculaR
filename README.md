@@ -172,3 +172,6 @@ Use `binsPerFwhm = 4` for quarter-FWHM spacing, or `binUnits = "mz"` for an
 absolute grid. Inspect `S4Vectors::metadata(binned)$moleculaRBinning` for the
 chosen resolution and ranges. Binning can combine peaks and change subsequent
 analyte extraction; the original dataset and backing files remain unchanged.
+By default the wrapper only reads masses to infer an omitted range and leaves
+intensity access to Cardinal. Supply `massRange` to skip that mass scan, or
+`validate = TRUE` to request full original-spectrum validation.

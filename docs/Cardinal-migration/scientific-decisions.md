@@ -765,3 +765,19 @@ spectra one at a time, require completed processing, and leave source files
 unchanged. Retain the provisional interpretation, half-spacing native tolerance,
 probe/knots sampling and terminal-centre coverage described in D039/D040.
 No automatic preprocessing or spatial analysis changes are introduced.
+
+## 2026-12-04 -- D042: optional full validation for FWHM binning
+
+The user requests closer adherence to Cardinal's implementation after review of
+binByFwhm's full spectral scan. Default validate = FALSE delegates data handling
+to Cardinal without the wrapper's full original-spectrum checks or redundant
+validObject call. Retain the FWHM/grid checks and explicit completed-processing
+requirement. With massRange supplied, the wrapper reads no original masses or
+intensities; otherwise it reads only mass axes to find the full range, reading a
+shared experiment axis once. validate = TRUE opts into finite positive masses,
+finite non-negative intensities and matching vector lengths, one spectrum at a
+time. Negative intensities are no longer rejected by default in this wrapper.
+Cardinal still constructs and accesses the bin view using its own rules.
+Keep aggregateSpectrum's strict validation enabled explicitly, since its
+non-negative spectral summaries retain their documented diagnostic policy.
+Preserve D040's grid resolution, endpoint coverage and binning metadata.
