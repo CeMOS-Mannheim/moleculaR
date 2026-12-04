@@ -1,0 +1,9 @@
+Help topics: 56
+Documented help aliases: 58
+Namespace exports covered: 51
+Evaluated current vignettes: 1
+Markdown files: 58
+Local links and image references checked: 169
+Broken local links: 0
+Source hashes: manifest.csv
+Validation: PASS

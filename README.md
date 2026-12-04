@@ -42,6 +42,11 @@ remotes::install_github("CeMOS-Mannheim/moleculaR", ref = "Cardinal-dev",
                         build_vignettes = TRUE)
 ```
 
+For a portable Markdown reference for projects and AI agents, see the
+[documentation export](docs/moleculaR_doc_export/README.md). It includes all
+current function help and the evaluated walkthrough with its figures. Copy the
+whole export directory to preserve local links and images.
+
 ### FWHM models
 
 When a profile spectrum is unavailable, `estimateFwhm()` uses an approximate

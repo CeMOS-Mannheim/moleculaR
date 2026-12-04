@@ -1158,3 +1158,30 @@ Confirmed and suspected legacy defects are tracked separately in
 - No full package check, large-acquisition benchmark or cross-platform run was
   performed for this addition. Half-FWHM remains a provisional grid choice;
   explicitly rebinning aligned data can change downstream extraction results.
+
+## 2026-12-04 -- Step 45: portable Markdown documentation export
+
+- Added docs/export-documentation.R and docs/moleculaR_doc_export. The export
+  contains every current man/*.Rd help topic (56), including package help,
+  compatibility/internal topics and documented S3 methods. The index identifies
+  exported aliases and links to individual references. R's Rd renderer and
+  Pandoc preserve help sections, signatures, argument tables and examples;
+  package links resolve within the portable folder.
+- Rendered the current moleculaR-walkthrough.Rmd against the source checkout,
+  exporting Markdown with evaluated output and ten PNG figures. eval=FALSE
+  examples stay illustrative. Historical/backup/ignored vignette sources are
+  excluded and that scope is explicit in the index. No package implementation
+  or source help/vignette content was changed by the export.
+- Added source MD5/output manifest, rendering environment and validation report;
+  linked the export from README.md. Regeneration is documented in its index.
+  The script requires the development dependencies and Pandoc; the resulting
+  folder can be read without R and copied into other projects in full.
+- Validation checks every namespace export has a help alias and every local
+  Markdown link/figure resolves. The evaluated vignette also exercises its
+  current package workflows. See docs/moleculaR_doc_export/validation.txt for
+  final counts: 56 topics, 58 help aliases, all 51 namespace exports covered,
+  and 169 local links/image references checked with zero broken targets.
+  External dependency documentation remains linked remotely.
+  This is an export of existing documentation, not a new independent behavior
+  specification. No package check or full regression rerun was needed for this
+  documentation-only addition.

@@ -1,0 +1,49 @@
+R version 4.6.1 (2026-06-24 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26200)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] C
+system code page: 65001
+
+time zone: Europe/Berlin
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] moleculaR_0.9.7 testthat_3.3.2 
+
+loaded via a namespace (and not attached):
+ [1] gtable_0.3.6           xfun_0.62              ggplot2_4.0.4         
+ [4] raster_3.6-32          Biobase_2.72.0         spatstat.sparse_3.2-0 
+ [7] lattice_0.22-9         vctrs_0.7.3            tools_4.6.1           
+[10] spatstat.utils_3.2-6   generics_0.1.4         goftest_1.2-3         
+[13] stats4_4.6.1           parallel_4.6.1         Matrix_1.7-5          
+[16] RColorBrewer_1.1-3     S7_1.0.0               desc_1.4.3            
+[19] S4Vectors_0.50.3       lifecycle_1.0.5        compiler_4.6.1        
+[22] farver_2.1.2           deldir_2.0-4           brio_1.1.5            
+[25] terra_1.9-60           codetools_0.2-20       spatstat.explore_3.8-3
+[28] httpuv_1.6.17          htmltools_0.5.9        yaml_2.3.12           
+[31] later_1.4.8            BiocParallel_1.46.0    spatstat.univar_3.2-0 
+[34] viridis_0.6.5          abind_1.4-8            vioplot_0.5.1         
+[37] nlme_3.1-169           mime_0.13              spatstat.geom_3.8-3   
+[40] digest_0.6.39          polyclip_1.10-7        rprojroot_2.1.1       
+[43] fastmap_1.2.0          grid_4.6.1             cli_3.6.6             
+[46] magrittr_2.0.5         pkgbuild_1.4.8         sm_2.2-6.0            
+[49] spatstat.data_3.1-9    withr_3.0.3            matter_2.14.0         
+[52] tensor_1.5.1           scales_1.4.0           promises_1.5.0        
+[55] sp_2.2-4               rmarkdown_2.32         otel_0.3.0            
+[58] Cardinal_3.14.0        gridExtra_2.3.1        zoo_1.9-1             
+[61] evaluate_1.0.5         shiny_1.15.0           knitr_1.52            
+[64] irlba_2.4.1            viridisLite_0.4.3      CardinalIO_1.10.0     
+[67] rlang_1.3.0            Rcpp_1.1.2             ontologyIndex_2.12    
+[70] spatstat.random_3.5-2  xtable_1.8-8           glue_1.8.1            
+[73] BiocGenerics_0.58.1    pkgload_1.5.3          R6_2.6.1              
+[76] ProtGenerics_1.44.0   
+
+Pandoc: 3.10
