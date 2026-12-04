@@ -1,6 +1,6 @@
 test_that("public functions remain exported with their Phase 6 signatures", {
     contract <- readRDS(testthat::test_path("..", "fixtures", "public-api.rds"))
-    expect_setequal(getNamespaceExports("moleculaR"), c(names(contract), "aggregateSpectrum", "MPM", "CPPM"))
+    expect_setequal(getNamespaceExports("moleculaR"), c(names(contract), "aggregateSpectrum", "MPM", "CPPM", "binByFwhm"))
 
     functions <- lapply(names(contract), function(name) {
         getExportedValue("moleculaR", name)

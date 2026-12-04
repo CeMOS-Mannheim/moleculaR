@@ -750,3 +750,18 @@ Native sum-bin tolerance is half the spacing (one quarter of that FWHM on
 either side of a centre). Explicit binsPerFwhm and binResolution overrides
 remain available. Preserve D039 and its validation reports as historical
 records. Test both the new default and explicit quarter-FWHM aggregation.
+
+## 2026-12-04 -- D041: explicit FWHM binning for loaded Cardinal datasets
+
+Expose binByFwhm for MSImagingArrays and MSImagingExperiment. Reuse D040's
+scalar resolution rule and default binsPerFwhm = 2, ppm units and native sum
+aggregation. Explicit binning also replaces an experiment's existing feature
+grid; this can change subsequent extraction results. Keep diagnostic aggregation
+behavior unchanged, including its preservation of aligned experiment features.
+Support explicit resolution, units, range and sum/mean/max/min aggregation.
+Return a lazy shared-axis Cardinal dataset with pixel metadata and binning
+provenance in S4Vectors::metadata(result)$moleculaRBinning. Validate original
+spectra one at a time, require completed processing, and leave source files
+unchanged. Retain the provisional interpretation, half-spacing native tolerance,
+probe/knots sampling and terminal-centre coverage described in D039/D040.
+No automatic preprocessing or spatial analysis changes are introduced.

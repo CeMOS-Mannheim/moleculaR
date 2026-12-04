@@ -1132,3 +1132,29 @@ Confirmed and suspected legacy defects are tracked separately in
   errors, test warnings or skips; half-fwhm-test-results.csv records the counts.
   Roxygen regeneration and whitespace checks pass. Earlier full-suite and
   package-check reports are retained as historical validation of Step 42.
+
+## 2026-12-04 -- Step 44: public FWHM binning convenience function
+
+- Added exported binByFwhm in R/binByFwhm.R, with help in man/binByFwhm.Rd,
+  package collation/export entries, README usage and decision D041. It accepts
+  loaded MSImagingArrays and MSImagingExperiment and returns Cardinal's lazy
+  shared-axis view, with grid provenance in S4Vectors metadata. Defaults follow
+  D040: two bins per narrowest modeled FWHM, ppm units and native sum binning.
+  Expose resolution, units, range and sum/mean/max/min overrides.
+- Moved the existing grid helper out of aggregateSpectrum into .msiFwhmBins,
+  shared by diagnostics and the new wrapper. Existing diagnostic behavior and
+  scientific/API fixtures remain unchanged. Pixel metadata/order are retained;
+  queued preprocessing and invalid spectra/controls fail explicitly. Validation
+  reads one spectrum at a time; it does not allocate a full intensity matrix.
+- Added independent half/quarter-FWHM sum checks, direct Cardinal comparisons,
+  both representations, explicit overrides, processing/input errors and imzML
+  source checksums. File-backed round trips use an aligned fixture so native
+  import coercion does not introduce a separate alignment difference.
+- On R 4.6.1 / Cardinal 3.14.0, all 315 assertions in 19 affected tests pass,
+  with no failures, errors, test warnings or skips. Reproduce using
+  validate-fwhm-binning.R; fwhm-binning-test-results.csv records the counts.
+  Roxygen regeneration and whitespace checks pass. Host locale and testthat
+  newer-build notices occur at startup, outside the test results.
+- No full package check, large-acquisition benchmark or cross-platform run was
+  performed for this addition. Half-FWHM remains a provisional grid choice;
+  explicitly rebinning aligned data can change downstream extraction results.

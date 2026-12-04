@@ -158,3 +158,12 @@ You are welcome to:
 See [license document](LICENSE.md).
 
 
+
+To bin a loaded Cardinal dataset explicitly, use
+`binned <- binByFwhm(msData, fwhmObj)` for either `MSImagingArrays` or
+`MSImagingExperiment`. This returns a lazy shared-axis dataset with provisional
+half-FWHM spacing at the narrowest modeled relative width (ppm by default).
+Use `binsPerFwhm = 4` for quarter-FWHM spacing, or `binUnits = "mz"` for an
+absolute grid. Inspect `S4Vectors::metadata(binned)$moleculaRBinning` for the
+chosen resolution and ranges. Binning can combine peaks and change subsequent
+analyte extraction; the original dataset and backing files remain unchanged.

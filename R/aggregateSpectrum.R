@@ -113,7 +113,7 @@ aggregateSpectrum <- function(x, method = c("mean", "sum", "max"), roi = NULL,
     binning <- NULL
     originalPixels <- pixels
     if (methods::is(x, "MSImagingArrays")) {
-        prepared <- .spectrumArrayBins(.msiSelectPixels(x, pixels), fwhmObj,
+        prepared <- .msiFwhmBins(.msiSelectPixels(x, pixels), fwhmObj,
             binsPerFwhm, binResolution, binUnits, massRange)
         x <- prepared$data
         binning <- prepared$metadata
@@ -162,77 +162,6 @@ aggregateSpectrum <- function(x, method = c("mean", "sum", "max"), roi = NULL,
         mz = masses, intensity = intensity,
         metadata = metadata
     )
-}
-
-# Build a lazy binned view only for the selected array spectra. Validate original
-# observations before native summation could conceal invalid intensities.
-.spectrumArrayBins <- function(x, model, binsPerFwhm, resolution, units, massRange) {
-    units <- match.arg(units, c("ppm", "mz"))
-    if (!is.numeric(binsPerFwhm) || length(binsPerFwhm) != 1L ||
-        !is.finite(binsPerFwhm) || binsPerFwhm <= 0) {
-        stop("binsPerFwhm must be a positive finite number.")
-    }
-    if (is.null(resolution) && !inherits(model, "fwhm")) {
-        stop("Array aggregation requires fwhmObj or an explicit binResolution; no instrument model is assumed.")
-    }
-    measured <- c(Inf, -Inf)
-    for (i in seq_len(.msiNumberOfPixels(x))) {
-        spectrum <- .msiSpectrumVectors(x, i)
-        .msiValidateMasses(spectrum$mz)
-        .msiValidateIntensities(spectrum$intensity, spectrum$mz)
-        if (length(spectrum$mz)) {
-            measured <- c(min(measured[1], spectrum$mz), max(measured[2], spectrum$mz))
-        }
-    }
-    if (any(!is.finite(measured))) {
-        stop("At least one observed mass is required to aggregate array spectra.")
-    }
-    if (is.null(massRange)) {
-        massRange <- measured
-    }
-    if (!is.numeric(massRange) || length(massRange) != 2L ||
-        any(!is.finite(massRange)) || any(massRange <= 0) || massRange[1] > massRange[2]) {
-        stop("massRange must be two positive finite masses in increasing order.")
-    }
-    source <- "explicit binResolution"
-    probes <- numeric()
-    if (is.null(resolution)) {
-        probes <- seq(massRange[1], massRange[2], length.out = 1025L)
-        knots <- model$peaks
-        if (is.numeric(knots)) {
-            probes <- sort(unique(c(probes, knots[is.finite(knots) & knots >= massRange[1] & knots <= massRange[2]])))
-        }
-        widths <- getFwhm(model, probes)
-        if (!is.numeric(widths) || length(widths) != length(probes) ||
-            any(!is.finite(widths)) || any(widths <= 0)) {
-            stop("fwhmObj must predict one positive finite FWHM for every diagnostic probe mass.")
-        }
-        resolution <- min(if (units == "ppm") widths / probes * 1e6 else widths) / binsPerFwhm
-        source <- "minimum modeled FWHM over diagnostic probes / binsPerFwhm"
-    }
-    if (!is.numeric(resolution) || length(resolution) != 1L ||
-        !is.finite(resolution) || resolution <= 0) {
-        stop("binResolution must be a positive finite number.")
-    }
-    # Native seq() stops below an upper bound that is not an exact grid step.
-    # Include the next centre, then trim any unneeded terminal bin. This also
-    # anchors single-mass data at a centre rather than a shared half-bin edge.
-    width <- if (units == "ppm") massRange[2] * resolution * 1e-6 else resolution
-    paddedRange <- c(massRange[1], massRange[2] + width)
-    if (!is.finite(paddedRange[2]) || paddedRange[2] <= massRange[2]) {
-        stop("The diagnostic bin width cannot define a finite representable mass range.")
-    }
-    result <- Cardinal::bin(x, resolution = resolution, units = units,
-                            mass.range = paddedRange, method = "sum", verbose = FALSE)
-    centres <- as.numeric(Cardinal::mz(result))
-    last <- which(centres >= massRange[2])[1L]
-    if (is.na(last)) {
-        last <- length(centres)
-    }
-    result <- result[seq_len(last), , drop = FALSE]
-    list(data = result, metadata = list(resolution = resolution, units = units,
-        binsPerFwhm = binsPerFwhm, massRange = massRange, source = source,
-        gridRange = range(Cardinal::mz(result)), withinSpectrum = "sum", probes = length(probes)))
 }
 
 # Resolve all restrictions against acquisition-order pixel metadata. Coordinate
